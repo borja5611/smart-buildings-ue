@@ -70,12 +70,13 @@ def main() -> None:
     velocidad = leer_velocidad()
     if velocidad:
         pico = max(float(v["ram_pico_mb"]) for v in velocidad.values()) / 1024
-        ram_proc = max(1.0, round(pico * 1.25, 2))
+        # M1 solo llega a 7 días; un episodio de 30 acumula más historial.
+        ram_proc = max(1.2, round(pico * 1.25, 2))
         tasa_media = (sum(float(v["s_paso_por_zona"]) for v in velocidad.values())
                       / len(velocidad))
         origen = "velocidad medida en este PC (`results/metrics/velocidad.csv`)"
         nota_ram = (f"pico medido en M1: {pico:.2f} GB; presupuesto por proceso con "
-                    f"margen del 25 %: {ram_proc:.2f} GB")
+                    f"margen para episodios de 30 días: {ram_proc:.2f} GB")
     else:
         ram_proc, tasa_media = RAM_PROCESO_GB, SPASO_REF / ZONAS_REF
         origen = (f"referencia de {SPASO_REF} s/paso con {ZONAS_REF} zonas, escalada por "
@@ -92,7 +93,7 @@ def main() -> None:
     n_por_bloque, filas = {}, []
     for bloque in J.BLOCKS:
         trabajos = J.jobs(bloque)
-        n = max(1, min(fisicos - 1, n_ram, len(trabajos)))
+        n = max(1, min(fisicos, n_ram, len(trabajos)))
         n_por_bloque[bloque] = n
         total = sum(map(segundos, trabajos))
         cargas = [sum(map(segundos, lista)) for lista in J.assign(bloque, n)]
@@ -127,19 +128,19 @@ def main() -> None:
         "",
         "## 3. Número de terminales recomendado",
         "",
-        "`N = min(núcleos físicos − 1, floor(RAM disponible × 0,7 / RAM por proceso), nº de trabajos)`. "
-        "Se reserva un núcleo para el sistema.",
+        "`N = min(núcleos físicos, floor(RAM disponible × 0,7 / RAM por proceso), nº de trabajos)`. "
+        "Se usan todos los núcleos físicos; el sistema se apoya en los hilos lógicos que sobran.",
         "",
-        f"Aquí: min({fisicos - 1}, {n_ram}, nº de trabajos) → "
+        f"Aquí: min({fisicos}, {n_ram}, nº de trabajos) → "
         + ", ".join(f"**{b}: N = {n}**" for b, n in n_por_bloque.items()) + ".",
         "",
         "La RAM disponible es la del momento de medir: si cierras el navegador y otros programas "
         "pesados antes de lanzar, vuelve a ejecutar este script y saldrá un N mayor. "
-        f"Para N = {fisicos - 1} hacen falta {(fisicos - 1) * ram_proc / 0.7:.0f} GB disponibles.",
+        f"Para N = {fisicos} hacen falta {fisicos * ram_proc / 0.7:.0f} GB disponibles.",
         "",
-        "**M2 y M3 a la vez:** solo si N_M2 + N_M3 ≤ núcleos físicos − 1 "
-        f"({fisicos - 1}). Con los N recomendados "
-        + ("**sí** caben." if n_por_bloque["M2"] + n_por_bloque["M3"] <= fisicos - 1
+        "**M2 y M3 a la vez:** solo si N_M2 + N_M3 ≤ núcleos físicos "
+        f"({fisicos}). Con los N recomendados "
+        + ("**sí** caben." if n_por_bloque["M2"] + n_por_bloque["M3"] <= fisicos
            else "**no** caben: lanza M3 cuando termine M2."),
         "",
         "## 4. Variables de entorno por proceso",

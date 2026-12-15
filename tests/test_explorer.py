@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from helpers import meta_sintetico, obs_sintetica
 
-from sbue.explorer import ExplorerPolicy, explorer_seed
+from sbue.explorer import ExplorerPolicy, ExplorerV1Policy, explorer_seed
 from sbue.obsmap import ObsMap
 from sbue.recorder import comprobar_alineacion, meta_serializable
 
@@ -54,6 +54,29 @@ def test_reproducible_por_escenario():
     np.testing.assert_array_equal(a, b)
     assert not np.array_equal(a, otro)
     assert explorer_seed(None, None) == 42
+
+
+def test_explorer_v1_perturba_tambien_marcha_y_presion():
+    meta = meta_sintetico()
+    om = ObsMap(meta)
+    esc = {"building": "building_train_8", "weather": "atlanta_1", "base": Falsa()}
+    pol, obs = ExplorerV1Policy(meta, None, **esc), obs_sintetica(meta)
+    acc = [pol.get_action(obs) for _ in range(2400)]
+    c = np.stack([a["continuous_action"] for a in acc])
+    d = np.stack([a["discrete_action"] for a in acc])
+    assert (np.abs(c) <= 1).all() and set(np.unique(d)) == {0, 1}
+    assert (d[:, om.water_run] == 1).all()  # la bomba no se toca
+    assert 0.03 < (d[:, : om.K] != [1, 0]).mean() < 0.2
+    assert np.ptp(c[:, [a.act_pressure for a in om.ahus]]) > 0.5
+    assert pol.seed != ExplorerPolicy(meta, None, **esc).seed
+    bloques = d.reshape(-1, 12, d.shape[1])
+    assert (bloques == bloques[:, :1]).all()
+
+
+def test_explorer_v1_envuelve_a_v1():
+    meta = meta_sintetico()
+    a = ExplorerV1Policy(meta, None).get_action(obs_sintetica(meta))
+    assert a["continuous_action"].dtype == np.float32 and a["discrete_action"].dtype == np.int32
 
 
 def test_alineacion_une_por_vav():

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sbue import jobs as J
 from sbue.paths import DATA_RAW, DATA_RAW_MINI, LOGS, METRICS
-from sbue.registry import evaluar, read_csv
+from sbue.registry import evaluar, read_csv, write_csv
 
 KV = {"building_train_1": (4, 39), "building_train_2": (9, 85), "building_train_4": (6, 54),
       "building_train_5": (8, 79), "building_train_7": (4, 36), "building_train_8": (3, 30)}
@@ -157,13 +157,39 @@ def cierre_m1() -> tuple[list, str]:
     return c, ""
 
 
+def frente_a_publicado(ref: dict) -> tuple:
+    """Compara los episodios de las 4 baselines con los totales que publica el kit."""
+    filas = []
+    for m in sorted(DATA_RAW.glob("*/*/*/meta.json")):
+        e = json.loads(m.read_text(encoding="utf-8"))
+        esc = f"{e['building']}/{e['weather']}"
+        if e["policy"] in ref[esc]:
+            dif, v = evaluar(e["total_reward"], ref[esc][e["policy"]], relativo=True)
+            filas.append({"escenario": esc, "politica": e["policy"], "pasos": e["steps"],
+                          "total_reward": e["total_reward"], "publicado": ref[esc][e["policy"]],
+                          "diferencia_relativa": dif, "evaluacion": v})
+    write_csv(METRICS / "baselines_reproducidas.csv", filas)
+    n = {v: sum(f["evaluacion"] == v for f in filas) for v in ("OK", "OK plataforma", "FALLO")}
+    peor = max(filas, key=lambda f: f["diferencia_relativa"], default=None)
+    texto = (f"{n['OK']} OK, {n['OK plataforma']} OK plataforma, {n['FALLO']} por encima; peor "
+             f"{peor['diferencia_relativa']:.1e} ({peor['politica']} {peor['escenario']})"
+             if peor else "sin datos")
+    # No bloquea el cierre: si hay diferencias, se estudian en baselines_reproducidas.csv.
+    return ("Baselines frente a lo publicado (relativo)", "120 episodios", texto,
+            "OK" if len(filas) == 120 and not n["FALLO"] else "REVISAR")
+
+
 def cierre_m2() -> tuple[list, str]:
     f, fila = determinismo(8640)
     ref = json.loads((ROOT / "baseline_returns.json").read_text(encoding="utf-8"))
-    c = [alineacion(DATA_RAW, 150), fila,
+    episodios = len(J.SCENARIOS) * len(J.DATASET_POLICIES)
+    c = [alineacion(DATA_RAW, episodios), fila, frente_a_publicado(ref),
          numerica("pid_water building_train_8/atlanta_1 frente a baseline_returns.json (relativo)",
                   ref["building_train_8/atlanta_1"]["pid_water"], f, "total_reward", True)]
     tam = sum(x.stat().st_size for x in DATA_RAW.rglob("*") if x.is_file()) / 1024**3
+    for s in read_csv(METRICS / "sensibilidad.csv"):
+        c.append((f"Sensibilidad al redondeo: {s['politica']} en {s['escenario']}", "—",
+                  f"cambio de la media {float(s['cambio']):.1e}", "INFO"))
     c.append(("Espacio en disco de data/raw", "—", f"{tam:.2f} GB", "INFO"))
     return c, ""
 

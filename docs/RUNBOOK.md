@@ -62,3 +62,75 @@ cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M1 --finali
 
 Cómo saber que ha ido bien: `RESUMEN_M1.md` empieza por **Resultado: HECHO**. «OK plataforma»
 significa una diferencia pequeña por usar otra CPU u otro sistema operativo, y es aceptable.
+
+## M2 — cómo lanzarlo
+
+Dataset ampliado: 30 escenarios × 8 políticas × 30 días (8640 pasos), más la prueba de determinismo completa y
+cinco pruebas de sensibilidad al redondeo. Son 246 trabajos y 2,1 millones de pasos de simulación.
+
+- **Terminales:** 8, más una de seguimiento. Necesita unos 14 GB de RAM libres; con menos, usa 6 en todas.
+- **Duración estimada:** 5–6 horas. La cifra viva es la ETA de `--watch`.
+- **Disco:** unos 10 GB entre episodios y tablas.
+- **Al terminar:** lanza `--finalize` y Siguiente paso: «M2 terminado, reanuda»**.
+- El PC se puede usar mientras tanto. Si va lento, cierra una terminal con Ctrl+C y relánzala más tarde.
+
+**Windows, todo de una vez:** este comando abre las 8 ventanas.
+
+```powershell
+1..8 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker $_ --of 8" }
+```
+
+O una a una:
+
+**Windows (PowerShell)**
+
+```powershell
+# Terminal 1
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 1 --of 8
+# Terminal 2
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 2 --of 8
+# Terminal 3
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 3 --of 8
+# Terminal 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 4 --of 8
+# Terminal 5
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 5 --of 8
+# Terminal 6
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 6 --of 8
+# Terminal 7
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 7 --of 8
+# Terminal 8
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 8 --of 8
+# Terminal de seguimiento
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M2 --watch
+# Al terminar todas, una sola vez
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M2 --finalize
+```
+
+**macOS/Linux (bash)**
+
+```bash
+# Terminal 1
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 1 --of 8
+# Terminal 2
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 2 --of 8
+# Terminal 3
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 3 --of 8
+# Terminal 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 4 --of 8
+# Terminal 5
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 5 --of 8
+# Terminal 6
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 6 --of 8
+# Terminal 7
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 7 --of 8
+# Terminal 8
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 8 --of 8
+# Terminal de seguimiento
+cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --watch
+# Al terminar todas, una sola vez
+cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --finalize
+```
+
+Cómo saber que ha ido bien: `RESUMEN_M2.md` empieza por **Resultado: HECHO**. Además de la alineación y el
+determinismo, compara los 120 episodios de las baselines con los totales que publica el kit.

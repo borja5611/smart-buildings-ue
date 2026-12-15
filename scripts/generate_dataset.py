@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from sbue.jobs import DATASET_POLICIES, MINI_SCENARIOS, MINI_STEPS, ZONES
+from sbue.jobs import CORE_POLICIES, DATASET_POLICIES, DATASET_STEPS, MINI_SCENARIOS, MINI_STEPS, ZONES
 from sbue.kitenv import list_scenarios, parse_scenario
 from sbue.paths import METRICS
 from sbue.recorder import record_episode
@@ -32,8 +32,7 @@ def main() -> int:
     ap.add_argument("--scenario", help="edificio/clima (un solo episodio, junto con --policy)")
     ap.add_argument("--policy", choices=DATASET_POLICIES)
     ap.add_argument("--buildings", nargs="*", default=list(ZONES))
-    ap.add_argument("--policies", nargs="*", default=list(DATASET_POLICIES),
-                    choices=DATASET_POLICIES)
+    ap.add_argument("--policies", nargs="*", choices=DATASET_POLICIES)
     ap.add_argument("--steps", type=int)
     ap.add_argument("--out")
     ap.add_argument("--mini", action="store_true", help="los 15 episodios de M1-05…19")
@@ -43,7 +42,8 @@ def main() -> int:
     if bool(args.scenario) != bool(args.policy):
         ap.error("--scenario y --policy van juntos")
 
-    steps = args.steps or (MINI_STEPS if args.mini else 2016)
+    steps = args.steps or (MINI_STEPS if args.mini else DATASET_STEPS)
+    politicas = args.policies or (CORE_POLICIES if args.mini else DATASET_POLICIES)
     out = ROOT / (args.out or ("data/raw_mini" if args.mini else "data/raw"))
     if args.scenario:
         pares = [(*parse_scenario(args.scenario), args.policy)]
@@ -51,7 +51,7 @@ def main() -> int:
     else:
         esc = MINI_SCENARIOS if args.mini else [
             (b, w) for b, w in list_scenarios() if b in args.buildings]
-        pares = [(b, w, p) for b, w in esc for p in args.policies]
+        pares = [(b, w, p) for b, w in esc for p in politicas]
         nombre = f"dataset_{out.name}_{steps}"
     iniciar_log(nombre, args.log_dir)
 

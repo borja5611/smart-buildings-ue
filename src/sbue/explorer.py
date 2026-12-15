@@ -1,8 +1,13 @@
-"""Política exploradora: `pid_water` con perturbaciones aleatorias.
+"""Políticas exploradoras: un controlador con perturbaciones aleatorias.
 
 Con un solo controlador la acción es función del estado, y los datos no permiten
 separar el efecto de la acción del efecto del estado. Las perturbaciones rompen
 esa confusión. Se mantienen una hora para que la zona tenga tiempo de responder.
+
+- `explorer`: perturba `pid_water`. No toca la marcha de los equipos.
+- `explorer_v1`: perturba la política v1. Como v1 apaga mucho los equipos, además
+  cambia la presión e invierte a veces la marcha de cada AHU; así hay datos de
+  climatizadoras encendidas sin necesidad y apagadas cuando hacían falta.
 """
 
 import zlib
@@ -26,7 +31,7 @@ def explorer_seed(building: str | None, weather: str | None) -> int:
 
 
 class ExplorerPolicy:
-    """Envuelve a `PIDWaterResetPolicy` (u otra `base`) y perturba sus consignas."""
+    """`explorer`. Envuelve a `PIDWaterResetPolicy` (u otra `base`) y perturba sus consignas."""
 
     name = "explorer"
 
@@ -61,3 +66,35 @@ class ExplorerPolicy:
         c[self.om.water_temp] += self._d_water
         return {"continuous_action": np.clip(c, -1.0, 1.0).astype(np.float32),
                 "discrete_action": np.array(accion["discrete_action"], dtype=np.int32)}
+
+
+AHU_PRESSURE = 0.5
+AHU_FLIP_P = 0.1
+
+
+class ExplorerV1Policy(ExplorerPolicy):
+    """`explorer_v1`. Perturba la política v1, incluida la marcha de las AHU."""
+
+    name = "explorer_v1"
+
+    def __init__(self, building_meta_data, action_spec, building=None, weather=None, base=None):
+        if base is None:
+            from smart_buildings.baselines.transfer_policy import TransferPolicy
+            base = TransferPolicy(building_meta_data, action_spec)
+        super().__init__(building_meta_data, action_spec, building, weather, base)
+        # Otra secuencia que la de `explorer` en el mismo escenario.
+        self.seed += 100_000
+        self.rng = np.random.default_rng(self.seed)
+        self._i_press = np.array([a.act_pressure for a in self.om.ahus])
+
+    def _sample(self) -> None:
+        super()._sample()
+        self._d_press = self.rng.uniform(-AHU_PRESSURE, AHU_PRESSURE, self.om.K)
+        self._flip_ahu = self.rng.random(self.om.K) < AHU_FLIP_P
+
+    def get_action(self, obs):
+        accion = super().get_action(obs)
+        c, d = accion["continuous_action"], accion["discrete_action"]
+        c[self._i_press] = np.clip(c[self._i_press] + self._d_press, -1.0, 1.0)
+        d[: self.om.K] = np.where(self._flip_ahu, 1 - d[: self.om.K], d[: self.om.K])
+        return accion

@@ -19,7 +19,8 @@ HORIZON = 12  # una hora
 TEST_BUILDING = "building_train_7"
 TRAINVAL = ["building_train_1", "building_train_2", "building_train_4",
             "building_train_5", "building_train_8"]
-POLICIES = ["pid_water", "fixed_setpoint", "all_off", "explorer", "v1"]
+POLICIES = ["pid_water", "fixed_setpoint", "all_off", "explorer", "v1", "pid", "bang_bang",
+            "explorer_v1"]
 STATIONS = ["atlanta", "denver", "fairbanks", "phoenix", "singapore"]
 SAMPLE_ROWS = 200_000
 SEED = 42

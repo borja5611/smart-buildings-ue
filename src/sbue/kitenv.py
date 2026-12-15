@@ -42,8 +42,11 @@ def load_scenario(building: str, weather: str):
     return env, tracker, meta
 
 
-def simulate(building: str, weather: str, policy: str, steps: int):
-    """Ejecuta una política de POLICY_MAP desde cero. Devuelve (tracker, s/paso)."""
+def simulate(building: str, weather: str, policy: str, steps: int, ver=lambda obs: obs):
+    """Ejecuta una política de POLICY_MAP desde cero. Devuelve (tracker, s/paso).
+
+    `ver` transforma lo que ve la política, sin tocar el simulador.
+    """
     import time
 
     from smart_buildings.evaluate import POLICY_MAP, initialize_policy, validate_action
@@ -55,7 +58,7 @@ def simulate(building: str, weather: str, policy: str, steps: int):
     obs = tracker.last_obs
     t0 = time.perf_counter()
     for _ in range(steps):
-        obs, _, terminated, truncated, _ = tracker.step(validate_action(pol.get_action(obs), spec))
+        obs, _, terminated, truncated, _ = tracker.step(validate_action(pol.get_action(ver(obs)), spec))
         if terminated or truncated:
             break
     segundos = (time.perf_counter() - t0) / steps

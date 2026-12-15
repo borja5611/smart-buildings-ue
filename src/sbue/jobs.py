@@ -45,7 +45,9 @@ WEATHERS = {
 }
 SCENARIOS = tuple((b, w) for b, ws in WEATHERS.items() for w in ws)
 
-DATASET_POLICIES = ("pid_water", "fixed_setpoint", "all_off", "explorer", "v1")
+CORE_POLICIES = ("pid_water", "fixed_setpoint", "all_off", "explorer", "v1")
+# Dataset ampliado: dos baselines más y una segunda fuente de exploración.
+DATASET_POLICIES = CORE_POLICIES + ("pid", "bang_bang", "explorer_v1")
 MINI_SCENARIOS = (
     ("building_train_8", "atlanta_1"),
     ("building_train_8", "phoenix_4"),
@@ -57,8 +59,9 @@ SHORT_SCENARIOS = (
     ("building_train_4", "denver_2"),
     ("building_train_2", "singapore_1"),
 )
-FULL_STEPS = 8640
-DATASET_STEPS = 2016
+FULL_STEPS = 8640  # 30 días: el episodio completo
+DATASET_STEPS = FULL_STEPS
+SHORT_STEPS = 2016  # 7 días
 MINI_STEPS = 288
 FULL_RESULTS = REPO_ROOT / "smart_buildings" / "results" / "full_v1"
 
@@ -123,7 +126,7 @@ def _m1() -> list[Job]:
     ]
     n = 5
     for b, w in MINI_SCENARIOS:
-        for p in DATASET_POLICIES:
+        for p in CORE_POLICIES:
             js.append(_episodio(f"M1-{n:02d}", "M1", b, w, p, MINI_STEPS, DATA_RAW_MINI))
             n += 1
     for b, w in SHORT_SCENARIOS:
@@ -131,11 +134,11 @@ def _m1() -> list[Job]:
             js.append(Job(
                 f"M1-{n:02d}", "M1",
                 _script("short_compare.py", "--scenario", f"{b}/{w}", "--policy", p,
-                        "--steps", str(DATASET_STEPS)),
-                DATASET_STEPS * ZONES[b], METRICS / "short_compare.csv", marker_kind="csv",
+                        "--steps", str(SHORT_STEPS)),
+                SHORT_STEPS * ZONES[b], METRICS / "short_compare.csv", marker_kind="csv",
                 marker_args={"escenario": f"{b}/{w}", "politica": p,
-                             "pasos": str(DATASET_STEPS)},
-                building=b, steps=DATASET_STEPS))
+                             "pasos": str(SHORT_STEPS)},
+                building=b, steps=SHORT_STEPS))
             n += 1
     js += [
         Job("M1-28", "M1",
@@ -160,7 +163,19 @@ def _m2() -> list[Job]:
         for p in DATASET_POLICIES:
             js.append(_episodio(f"M2-{n:03d}", "M2", b, w, p, DATASET_STEPS, DATA_RAW))
             n += 1
-    return js + [_determinismo("M2-151", "M2", FULL_STEPS)]
+    js.append(_determinismo(f"M2-{n}", "M2", FULL_STEPS))
+    # ¿Explica el redondeo las diferencias de v1 entre máquinas? pid_water es el control.
+    for (b, w), p in [(e, "transfer") for e in SHORT_SCENARIOS] + [
+            (("building_train_1", "fairbanks_1"), "pid_water")]:
+        n += 1
+        js.append(Job(
+            f"M2-{n}", "M2",
+            _script("check_sensitivity.py", "--scenario", f"{b}/{w}", "--policy", p,
+                    "--steps", str(SHORT_STEPS)),
+            SHORT_STEPS * ZONES[b], METRICS / "sensibilidad.csv", marker_kind="csv",
+            marker_args={"escenario": f"{b}/{w}", "politica": p, "pasos": str(SHORT_STEPS)},
+            building=b, steps=SHORT_STEPS))
+    return js
 
 
 def _m3() -> list[Job]:

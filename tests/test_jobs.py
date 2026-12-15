@@ -12,7 +12,7 @@ from sbue.paths import REPO_ROOT
 from sbue.registry import append_row, read_csv
 
 
-@pytest.mark.parametrize("block,n_trabajos", [("M1", 30), ("M2", 151), ("M3", 30)])
+@pytest.mark.parametrize("block,n_trabajos", [("M1", 30), ("M2", 246), ("M3", 30)])
 def test_tamano_y_ids(block, n_trabajos):
     js = J.jobs(block)
     assert len(js) == n_trabajos == len({j.id for j in js})
@@ -42,6 +42,15 @@ def test_ids_del_contrato():
                                        "politica": "pid_water", "pasos": "2016"}
     assert m1["M1-29"].depends_on == [f"M1-{i}" for i in range(20, 28)]
     assert len(m1["M1-30"].depends_on) == 15
+
+
+def test_m2_ampliado():
+    m2 = {j.id: j for j in J.jobs("M2")}
+    episodios = [j for j in m2.values() if j.marker_kind == "meta"]
+    assert len(episodios) == 240 and {j.steps for j in episodios} == {8640}
+    assert len({j.done_marker for j in episodios}) == 240
+    assert m2["M2-241"].marker_args["pasos"] == "8640"
+    assert "scripts/check_sensitivity.py" in m2["M2-246"].cmd
 
 
 def test_los_ficheros_de_los_trabajos_existen():

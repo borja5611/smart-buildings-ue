@@ -47,10 +47,12 @@ def crear_politica(clave_o_clase, meta, spec, building: str, weather: str):
     """Devuelve (nombre en el dataset, política). 'v1' es `transfer`."""
     from smart_buildings.evaluate import POLICY_MAP, initialize_policy
 
-    from sbue.explorer import ExplorerPolicy
+    from sbue.explorer import ExplorerPolicy, ExplorerV1Policy
 
     if clave_o_clase in ("explorer", ExplorerPolicy):
         return "explorer", ExplorerPolicy(meta, spec, building, weather)
+    if clave_o_clase in ("explorer_v1", ExplorerV1Policy):
+        return "explorer_v1", ExplorerV1Policy(meta, spec, building, weather)
     if isinstance(clave_o_clase, str):
         clase = POLICY_MAP["transfer" if clave_o_clase == "v1" else clave_o_clase]
         return clave_o_clase, initialize_policy(clase, meta, spec)
