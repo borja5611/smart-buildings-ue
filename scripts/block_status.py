@@ -32,7 +32,7 @@ REF_2016 = {
 }
 SIGUIENTE = {
     "M1": "Siguiente paso: «M1 terminado, reanuda». Procesará los resultados y anunciará M2.",
-    "M2": "Siguiente paso: «M2 terminado, reanuda». Construirá las tablas y anunciará M3.",
+    "M2": "Siguiente paso: «M2 terminado, reanuda». Analizará los datos y anunciará M3.",
     "M3": "Siguiente paso: «M3 terminado, reanuda». Cerrará los resultados y el informe.",
 }
 
@@ -186,6 +186,11 @@ def cierre_m2() -> tuple[list, str]:
     c = [alineacion(DATA_RAW, episodios), fila, frente_a_publicado(ref),
          numerica("pid_water building_train_8/atlanta_1 frente a baseline_returns.json (relativo)",
                   ref["building_train_8/atlanta_1"]["pid_water"], f, "total_reward", True)]
+    import pyarrow.parquet as pq
+    tabla = ROOT / "data/processed/zona_paso.parquet"
+    filas = pq.ParquetFile(tabla).metadata.num_rows if tabla.exists() else 0
+    esperadas = sum(v for _, v in KV.values()) * 5 * len(J.DATASET_POLICIES) * J.DATASET_STEPS
+    c.append(("Filas de zona_paso", f"{esperadas:,}", f"{filas:,}", si_no(filas == esperadas)))
     tam = sum(x.stat().st_size for x in DATA_RAW.rglob("*") if x.is_file()) / 1024**3
     for s in read_csv(METRICS / "sensibilidad.csv"):
         c.append((f"Sensibilidad al redondeo: {s['politica']} en {s['escenario']}", "—",

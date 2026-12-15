@@ -12,7 +12,7 @@ from sbue.paths import REPO_ROOT
 from sbue.registry import append_row, read_csv
 
 
-@pytest.mark.parametrize("block,n_trabajos", [("M1", 30), ("M2", 246), ("M3", 30)])
+@pytest.mark.parametrize("block,n_trabajos", [("M1", 30), ("M2", 247), ("M3", 30)])
 def test_tamano_y_ids(block, n_trabajos):
     js = J.jobs(block)
     assert len(js) == n_trabajos == len({j.id for j in js})
@@ -51,6 +51,7 @@ def test_m2_ampliado():
     assert len({j.done_marker for j in episodios}) == 240
     assert m2["M2-241"].marker_args["pasos"] == "8640"
     assert "scripts/check_sensitivity.py" in m2["M2-246"].cmd
+    assert len(m2["M2-247"].depends_on) == 240
 
 
 def test_los_ficheros_de_los_trabajos_existen():

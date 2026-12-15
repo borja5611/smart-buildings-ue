@@ -4,7 +4,8 @@ import pandas as pd
 
 from sbue.paths import DATA_PROCESSED, DATA_SAMPLE, FIGURES, REPO_ROOT
 
-# Un color fijo por política, en todas las figuras.
+# Un color fijo por política, en todas las figuras. Las otras tres (pid, bang_bang y
+# explorer_v1) solo salen en las tablas: con ocho colores no se distinguirían.
 COLOR = {"v1": "#257de0", "pid_water": "#f47230", "fixed_setpoint": "#00b894",
          "all_off": "#f2a600", "explorer": "#ee7fac"}
 AZUL, NARANJA, GRIS, TINTA = "#257de0", "#f47230", "#b8b8b8", "#191919"
@@ -48,7 +49,22 @@ def carpeta_datos():
 
 
 def cargar(tabla: str, columnas=None) -> pd.DataFrame:
+    """Tabla entera. Para `zona_paso` usa `cargar_zonas`: completa no cabe en memoria."""
     return pd.read_parquet(carpeta_datos() / f"{tabla}.parquet", columns=columnas)
+
+
+def cargar_zonas(columnas=None, max_filas: int = 4_000_000, filtro: str | None = None) -> pd.DataFrame:
+    """`zona_paso`, o una muestra proporcional por episodio si tiene más filas."""
+    from sbue.dataset import sample_rows
+
+    return sample_rows(carpeta_datos() / "zona_paso.parquet", max_filas, columnas,
+                       filtro=filtro).to_pandas()
+
+
+def cargar_episodio(episode_id: str) -> pd.DataFrame:
+    """Todas las filas de un episodio de `zona_paso`."""
+    return pd.read_parquet(carpeta_datos() / "zona_paso.parquet",
+                           filters=[("episode_id", "==", episode_id)])
 
 
 def aviso_datos() -> None:
@@ -56,10 +72,10 @@ def aviso_datos() -> None:
     from IPython.display import Markdown, display
 
     if carpeta_datos() == DATA_PROCESSED:
-        texto = "**Datos: dataset completo** (`data/processed`, 150 episodios de 7 días)."
+        texto = "**Datos: dataset completo** (`data/processed`, 240 episodios de 30 días)."
     else:
         texto = ("**Datos: mini-dataset** (`data/sample`, 15 episodios de un día, 2 edificios). "
-                 "Las conclusiones son **provisionales** hasta usar el dataset completo.")
+                 "Ese día es domingo: **no hay horario de confort ni ocupación**. Las conclusiones son **provisionales** hasta usar el dataset completo.")
     display(Markdown("> " + texto))
 
 

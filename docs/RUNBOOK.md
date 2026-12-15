@@ -66,11 +66,12 @@ significa una diferencia pequeña por usar otra CPU u otro sistema operativo, y 
 ## M2 — cómo lanzarlo
 
 Dataset ampliado: 30 escenarios × 8 políticas × 30 días (8640 pasos), más la prueba de determinismo completa y
-cinco pruebas de sensibilidad al redondeo. Son 246 trabajos y 2,1 millones de pasos de simulación.
+cinco pruebas de sensibilidad al redondeo y la construcción de las tablas. Son 247 trabajos y 2,1 millones de pasos de simulación.
 
 - **Terminales:** 8, más una de seguimiento. Necesita unos 14 GB de RAM libres; con menos, usa 6 en todas.
 - **Duración estimada:** 5–6 horas. La cifra viva es la ETA de `--watch`.
 - **Disco:** unos 10 GB entre episodios y tablas.
+- Al final, una terminal espera a las demás para construir las tablas: es normal que diga «M2-247 espera a…».
 - **Al terminar:** lanza `--finalize` y Siguiente paso: «M2 terminado, reanuda»**.
 - El PC se puede usar mientras tanto. Si va lento, cierra una terminal con Ctrl+C y relánzala más tarde.
 

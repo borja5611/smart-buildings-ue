@@ -1,6 +1,6 @@
 # Plan de recursos del PC
 
-Generado por `scripts/plan_recursos.py` el 15/12/2026 09:26. Vuelve a ejecutarlo si cambias de máquina.
+Generado por `scripts/plan_recursos.py` el 15/12/2026 09:30. Vuelve a ejecutarlo si cambias de máquina.
 
 ## 1. Ficha del PC
 
@@ -9,7 +9,7 @@ Generado por `scripts/plan_recursos.py` el 15/12/2026 09:26. Vuelve a ejecutarlo
 | Sistema operativo | Windows 11 (10.0.22631) |
 | CPU | AMD Ryzen 7 7800X3D 8-Core Processor |
 | Núcleos físicos / hilos lógicos | 8 / 16 |
-| RAM total / disponible al medir | 31.2 GB / 14.9 GB |
+| RAM total / disponible al medir | 31.2 GB / 14.5 GB |
 | Disco libre en la unidad del repo | 1521 GB de 1863 GB |
 | GPU | NVIDIA GeForce RTX 4060 Ti, 16380 MiB |
 
@@ -40,7 +40,7 @@ Origen: velocidad medida en este PC (`results/metrics/velocidad.csv`).
 | Bloque | Trabajos | Pasos simulados | 1 proceso | N | Con N terminales | Trabajo más largo |
 |---|---|---|---|---|---|---|
 | M1 | 30 | 22,464 | 0.34 h | 8 | 0.05 h | M1-26 (building_train_2, 3 min) |
-| M2 | 246 | 2,100,960 | 36.28 h | 8 | 4.56 h | M2-041 (building_train_2, 14 min) |
+| M2 | 247 | 2,100,960 | 36.54 h | 8 | 4.60 h | M2-247 (varios, 15 min) |
 | M3 | 30 | 259,200 | 4.50 h | 8 | 0.58 h | M3-06 (building_train_2, 14 min) |
 
 Con varios procesos a la vez cada uno va algo más lento (comparten caché y memoria), y la estimación no incluye la carga de cada escenario ni las gráficas. La cifra viva es la ETA de `block_status.py --watch`.

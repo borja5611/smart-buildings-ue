@@ -271,46 +271,61 @@ def build_tables(raw: Path, out: Path, log=print) -> dict:
             "zona_estatica": len(c)}
 
 
-def stratified_sample(df: pd.DataFrame, n: int, by: list[str], seed: int = SEED) -> pd.DataFrame:
-    """Muestra proporcional por estratos; devuelve todo si hay menos de n filas."""
-    if len(df) <= n:
-        return df.reset_index(drop=True)
-    partes = [g.sample(n=max(1, round(n * len(g) / len(df))), random_state=seed)
-              for _, g in df.groupby(by, observed=True)]
-    return pd.concat(partes).sort_index().reset_index(drop=True)
+def iter_episodios(tabla: Path, columnas: list[str] | None = None):
+    """Recorre la tabla A episodio a episodio (un grupo de filas cada uno)."""
+    f = pq.ParquetFile(tabla)
+    for g in range(f.num_row_groups):
+        yield f.read_row_group(g, columns=columnas).to_pandas()
 
 
-def write_row_sample(tabla: Path, destino: Path, n: int, by: list[str], seed: int = SEED,
-                     filtro: str | None = None, con_retardos: bool = False) -> int:
-    """Muestra estratificada de una tabla A que puede no caber en memoria.
+def _elegir_filas(f: pq.ParquetFile, n: int, seed: int, filtro: str | None,
+                  paso_min: int) -> list[np.ndarray]:
+    """Filas de cada grupo para una muestra de n, proporcional por episodio."""
+    validas = []
+    for g in range(f.num_row_groups):
+        t = f.read_row_group(g, columns=["split", "step"]).to_pandas()
+        validas.append(np.flatnonzero((t["step"] >= paso_min)
+                                      & ((t["split"] == filtro) if filtro else True)))
+    tam = np.array([len(v) for v in validas])
+    if tam.sum() <= n:
+        return validas
+    # Reparto exacto: parte entera y, lo que falte, a los restos mayores.
+    ideal = n * tam / tam.sum()
+    cupo = np.floor(ideal).astype(int)
+    cupo[np.argsort(cupo - ideal, kind="stable")[:n - cupo.sum()]] += 1
+    rng = np.random.default_rng(seed)
+    return [np.sort(rng.choice(v, c, replace=False)) if c else v[:0]
+            for v, c in zip(validas, cupo)]
 
-    Primero elige las filas leyendo solo las columnas de estrato; luego recorre
-    el fichero por grupos (un episodio cada uno) y se queda con ellas. Con
-    `con_retardos` añade antes los retardos de `features.py`, que en una muestra
+
+def sample_rows(tabla: Path, n: int, columnas: list[str] | None = None, seed: int = SEED,
+                filtro: str | None = None, con_retardos: bool = False) -> pa.Table:
+    """Muestra de una tabla A que no cabe en memoria, proporcional por episodio.
+
+    Al conservar la proporción de cada episodio conserva también la de cada edificio,
+    clima y política. Si la tabla tiene menos de n filas válidas, las devuelve todas.
+    Con `con_retardos` añade antes los retardos de `features.py`, que en una muestra
     de filas sueltas ya no se podrían calcular, y solo elige filas que los tengan.
     """
     from sbue.features import LAGS, anadir_retardos
 
-    claves = pd.read_parquet(tabla, columns=[*by, "split", "step"])
-    if filtro:
-        claves = claves[claves["split"] == filtro]
-    if con_retardos:
-        claves = claves[claves["step"] >= max(LAGS)]
-    claves["fila"] = claves.index
-    elegidas = np.sort(stratified_sample(claves, n, by, seed)["fila"].to_numpy())
-    f, inicio, partes = pq.ParquetFile(tabla), 0, []
-    for g in range(f.num_row_groups):
-        filas = f.metadata.row_group(g).num_rows
-        dentro = elegidas[(elegidas >= inicio) & (elegidas < inicio + filas)] - inicio
-        if len(dentro):
-            grupo = f.read_row_group(g)
-            if con_retardos:
-                df = anadir_retardos(grupo.to_pandas()).sort_index()
-                for k in LAGS:
-                    grupo = grupo.append_column(
-                        f"zone_temp_lag{k}_c",
-                        pa.array(df[f"zone_temp_lag{k}_c"], pa.float32(), from_pandas=True))
-            partes.append(grupo.take(pa.array(dentro)))
-        inicio += filas
-    pq.write_table(pa.concat_tables(partes).unify_dictionaries(), destino, compression="zstd")
-    return len(elegidas)
+    f, partes = pq.ParquetFile(tabla), []
+    for g, filas in enumerate(_elegir_filas(f, n, seed, filtro, max(LAGS) if con_retardos else 0)):
+        if not len(filas):
+            continue
+        grupo = f.read_row_group(g, columns=columnas)
+        if con_retardos:
+            df = anadir_retardos(grupo.to_pandas()).sort_index()
+            for k in LAGS:
+                grupo = grupo.append_column(
+                    f"zone_temp_lag{k}_c",
+                    pa.array(df[f"zone_temp_lag{k}_c"], pa.float32(), from_pandas=True))
+        partes.append(grupo.take(pa.array(filas)))
+    return pa.concat_tables(partes).unify_dictionaries()
+
+
+def write_row_sample(tabla: Path, destino: Path, n: int, **kw) -> int:
+    """Guarda en `destino` una muestra de `sample_rows`. Devuelve sus filas."""
+    muestra = sample_rows(tabla, n, **kw)
+    pq.write_table(muestra, destino, compression="zstd")
+    return len(muestra)

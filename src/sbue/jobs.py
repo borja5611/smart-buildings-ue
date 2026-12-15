@@ -15,7 +15,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from sbue.paths import DATA_RAW, DATA_RAW_MINI, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT
+from sbue.paths import DATA_PROCESSED, DATA_RAW, DATA_RAW_MINI, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT
 
 # Un hilo por proceso: el paralelismo lo ponen las terminales.
 THREAD_ENV = {
@@ -175,6 +175,11 @@ def _m2() -> list[Job]:
             SHORT_STEPS * ZONES[b], METRICS / "sensibilidad.csv", marker_kind="csv",
             marker_args={"escenario": f"{b}/{w}", "politica": p, "pasos": str(SHORT_STEPS)},
             building=b, steps=SHORT_STEPS))
+    # Las tablas, cuando estén todos los episodios. Coste nominal: unos 15 minutos.
+    js.append(Job(f"M2-{n + 1}", "M2", _script("build_tables.py", "--raw", "data/raw",
+                                               "--out", "data/processed"), 800_000,
+                  DATA_PROCESSED / "zona_paso.parquet",
+                  depends_on=[j.id for j in js if j.marker_kind == "meta"]))
     return js
 
 

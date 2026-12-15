@@ -36,7 +36,7 @@ def main() -> int:
     muestra = DATA_SAMPLE / "zona_paso_muestra.parquet"
     muestra.parent.mkdir(parents=True, exist_ok=True)
     for n in (SAMPLE_ROWS, SAMPLE_ROWS // 2):
-        filas = write_row_sample(out / "zona_paso.parquet", muestra, n, ["building", "policy"])
+        filas = write_row_sample(out / "zona_paso.parquet", muestra, n)
         mb = muestra.stat().st_size / 1024**2
         print(f"zona_paso_muestra: {filas:,} filas, {mb:.1f} MB")
         if mb < LIMITE_MB:

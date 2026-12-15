@@ -109,23 +109,33 @@ def test_tablas_b_y_c(tablas):
 def test_muestra_estratificada(tablas):
     a, _, _, _, raiz = tablas
     for n in (60, 10_000):
-        D.write_row_sample(raiz / "out" / "zona_paso.parquet", raiz / "m.parquet", n,
-                           ["building", "policy"])
+        D.write_row_sample(raiz / "out" / "zona_paso.parquet", raiz / "m.parquet", n)
         m = pd.read_parquet(raiz / "m.parquet")
         assert len(m) == min(n, len(a)) and list(m.columns) == list(a.columns)
         assert m["building"].value_counts().loc[["building_train_7", "building_train_8"]].nunique() == 1
         unido = m.merge(a, on=["episode_id", "step", "vav_id"], suffixes=("", "_a"))
         np.testing.assert_array_equal(unido["dT_next"], unido["dT_next_a"])
     D.write_row_sample(raiz / "out" / "zona_paso.parquet", raiz / "m.parquet", 10_000,
-                       ["building", "policy"], filtro="trainval")
+                       filtro="trainval")
     assert set(pd.read_parquet(raiz / "m.parquet")["split"]) == {"trainval"}
 
     D.write_row_sample(raiz / "out" / "zona_paso.parquet", raiz / "m.parquet", 50,
-                       ["building", "policy"], con_retardos=True)
+                       con_retardos=True)
     m = pd.read_parquet(raiz / "m.parquet")
     z = m[m["vav_id"] == "VAV_1"]
     assert len(z) and m["zone_temp_lag3_c"].notna().all()
     np.testing.assert_allclose(z["zone_temp_c"] - z["zone_temp_lag3_c"], 0.3, atol=1e-3)
+
+
+def test_muestra_proporcional_por_episodio(tablas):
+    a, _, _, _, raiz = tablas
+    tabla = raiz / "out" / "zona_paso.parquet"
+    m = D.sample_rows(tabla, 101, columnas=["episode_id", "step"]).to_pandas()
+    frac = m["episode_id"].value_counts() / a["episode_id"].value_counts() * len(a) / 101
+    assert len(m) == 101 and frac.between(0.95, 1.05).all()
+    assert m.equals(D.sample_rows(tabla, 101, columnas=["episode_id", "step"]).to_pandas())
+    assert sum(len(e) for e in D.iter_episodios(tabla, ["step"])) == len(a)
+    assert all(e["episode_id"].nunique() == 1 for e in D.iter_episodios(tabla, ["episode_id"]))
 
 
 @pytest.mark.skipif(not (DATA_SAMPLE / "zona_paso.parquet").exists(),
