@@ -120,6 +120,13 @@ def test_muestra_estratificada(tablas):
                        ["building", "policy"], filtro="trainval")
     assert set(pd.read_parquet(raiz / "m.parquet")["split"]) == {"trainval"}
 
+    D.write_row_sample(raiz / "out" / "zona_paso.parquet", raiz / "m.parquet", 50,
+                       ["building", "policy"], con_retardos=True)
+    m = pd.read_parquet(raiz / "m.parquet")
+    z = m[m["vav_id"] == "VAV_1"]
+    assert len(z) and m["zone_temp_lag3_c"].notna().all()
+    np.testing.assert_allclose(z["zone_temp_c"] - z["zone_temp_lag3_c"], 0.3, atol=1e-3)
+
 
 @pytest.mark.skipif(not (DATA_SAMPLE / "zona_paso.parquet").exists(),
                     reason="data/sample lo genera M1-30")

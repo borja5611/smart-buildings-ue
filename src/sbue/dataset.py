@@ -280,15 +280,21 @@ def stratified_sample(df: pd.DataFrame, n: int, by: list[str], seed: int = SEED)
 
 
 def write_row_sample(tabla: Path, destino: Path, n: int, by: list[str], seed: int = SEED,
-                     filtro: str | None = None) -> int:
+                     filtro: str | None = None, con_retardos: bool = False) -> int:
     """Muestra estratificada de una tabla A que puede no caber en memoria.
 
     Primero elige las filas leyendo solo las columnas de estrato; luego recorre
-    el fichero por grupos y se queda con ellas.
+    el fichero por grupos (un episodio cada uno) y se queda con ellas. Con
+    `con_retardos` añade antes los retardos de `features.py`, que en una muestra
+    de filas sueltas ya no se podrían calcular, y solo elige filas que los tengan.
     """
-    claves = pd.read_parquet(tabla, columns=[*by, "split"])
+    from sbue.features import LAGS, anadir_retardos
+
+    claves = pd.read_parquet(tabla, columns=[*by, "split", "step"])
     if filtro:
         claves = claves[claves["split"] == filtro]
+    if con_retardos:
+        claves = claves[claves["step"] >= max(LAGS)]
     claves["fila"] = claves.index
     elegidas = np.sort(stratified_sample(claves, n, by, seed)["fila"].to_numpy())
     f, inicio, partes = pq.ParquetFile(tabla), 0, []
@@ -296,7 +302,14 @@ def write_row_sample(tabla: Path, destino: Path, n: int, by: list[str], seed: in
         filas = f.metadata.row_group(g).num_rows
         dentro = elegidas[(elegidas >= inicio) & (elegidas < inicio + filas)] - inicio
         if len(dentro):
-            partes.append(f.read_row_group(g).take(pa.array(dentro)))
+            grupo = f.read_row_group(g)
+            if con_retardos:
+                df = anadir_retardos(grupo.to_pandas()).sort_index()
+                for k in LAGS:
+                    grupo = grupo.append_column(
+                        f"zone_temp_lag{k}_c",
+                        pa.array(df[f"zone_temp_lag{k}_c"], pa.float32(), from_pandas=True))
+            partes.append(grupo.take(pa.array(dentro)))
         inicio += filas
     pq.write_table(pa.concat_tables(partes).unify_dictionaries(), destino, compression="zstd")
     return len(elegidas)
