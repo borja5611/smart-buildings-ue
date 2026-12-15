@@ -1,0 +1,100 @@
+# Política v1: control por reglas
+
+Código: `smart_buildings/baselines/transfer_policy.py` (rol P3). Es la referencia que P4 intentará mejorar.
+
+## Objetivo
+
+Mantener cada zona dentro de su banda de temperatura gastando lo mínimo, con reglas que se puedan explicar y
+que sirvan para un edificio de cualquier tamaño.
+
+## Reglas
+
+1. **¿Qué banda toca?** Si es horario de confort **o lo va a ser pronto** (`comfort_mode_now` o
+   `comfort_mode_soon`), cada zona debe estar en la banda de confort del edificio. Si no, cada zona usa su
+   propia banda activa (sus consignas observadas de calefacción y refrigeración), con una excepción: el límite
+   superior nunca pasa del límite superior de confort. De noche se deja enfriar el edificio para ahorrar, pero
+   no se le deja calentar, porque recuperar un edificio caliente por la mañana sale muy caro y la penalización
+   crece de forma cuadrática.
+2. **Error de cada zona:** cuánto está por encima de su límite superior (positivo), por debajo del inferior
+   (negativo) o 0 si está dentro.
+3. **Cada zona decide su caja (VAV):** la compuerta se abre en proporción al error (0 % sin error, 100 % a 2 K
+   de error; el simulador garantiza el 10 % mínimo). La válvula de recalentamiento se abre del todo si la zona
+   está fría y se cierra si no.
+4. **Cada climatizadora (AHU) mira sus zonas:** si todas están en banda (técnicamente: media de errores
+   exactamente 0 y ninguna zona a más de 1 K), se apaga (temperatura y presión al mínimo, recirculación al
+   máximo). Si alguna está fuera, se enciende. La intensidad sale de la **media** de los errores de sus zonas
+   (si la media es exactamente 0, del error de mayor magnitud): aire más frío y más presión cuanto más calor
+   sobra, y aire sin enfriar si sobra frío. Esfuerzo máximo a 2 K. Recirculación siempre al máximo permitido
+   (70 %).
+5. **Agua caliente:** la bomba funciona si alguna zona necesita calor o alguna AHU está en marcha. La
+   temperatura del agua sube con la mayor falta de calor (máximo a 2 K de falta). La presión del agua va al
+   máximo si la bomba funciona.
+6. **En banda no se hace nada innecesario:** sin consumo de climatizadora ni de agua cuando todo está dentro.
+
+## De la observación a la decisión
+
+| Variable observada | Significado | Decisión en v1 |
+|---|---|---|
+| `VAV_n_zone_air_temperature_sensor` | Temperatura de la zona | Error de la zona: mueve compuerta, recalentamiento, AHU y agua |
+| `VAV_n_zone_air_heating_temperature_setpoint_sensor` | Límite inferior de su banda activa | Límite inferior fuera del horario de confort |
+| `VAV_n_zone_air_cooling_temperature_setpoint_sensor` | Límite superior de su banda activa | Límite superior fuera del horario de confort, con el tope de confort |
+| `comfort_mode_now` | Es horario de confort | Usa la banda de confort |
+| `comfort_mode_soon` | Lo será dentro de una hora | Usa ya la banda de confort: prepara el edificio |
+| `num_occupants` | Personas en el edificio | **No se usa.** Solo hay un total por edificio, no dice qué zona está ocupada, y el horario ya aporta casi la misma información |
+| `ahs_ahu_1_outside_air_temperature_sensor` | Temperatura exterior | **No se usa.** La AHU solo enfría y la recirculación va siempre al máximo. Mejora para P4: un economizador que enfríe con aire exterior cuando está más frío que el edificio |
+| `VAV_n_supply_air_damper_percentage_command` | Posición real de la compuerta | **No se usa.** La orden depende solo del error, no de la posición anterior |
+| `VAV_n_reheat_valve_percentage_command` | Posición real del recalentamiento | **No se usa**, por el mismo motivo |
+
+## Parámetros
+
+| Parámetro | Valor | Por qué |
+|---|---|---|
+| `ZONE_FULL_K` | 2 K | Compuerta a tope a 2 K de error, muy por debajo de los 5 K donde la penalización pasa a ser cuadrática |
+| `AHU_FULL_K` | 2 K | Igual que la zona, para que las dos capas saturen a la vez. Es también el punto de saturación del `pid` del kit |
+| `WATER_FULL_K` | 2 K | Agua al máximo solo si alguna zona lo necesita de verdad |
+| Banda nocturna asimétrica | inferior: consigna de la zona; superior: el menor entre su consigna y el tope de confort | Enfriarse de noche ahorra; calentarse obliga a recuperar con el edificio ya ocupado |
+
+## Cómo ejecutarla
+
+```
+python -m smart_buildings.evaluate --policies transfer --buildings building_train_8 --weathers phoenix_4 --steps 2016
+python scripts/short_compare.py --scenario building_train_8/phoenix_4 --policy transfer --steps 2016
+python -m pytest -m "not sim" tests/test_policy_v1.py
+```
+
+## Resultados con 2016 pasos (7 días)
+
+Media de recompensa por paso; más cerca de 0 es mejor. **No son comparables con la puntuación de episodios
+completos de 8640 pasos.** Los valores de referencia se midieron en otra máquina.
+
+| Escenario | v1 (referencia) | `pid_water` (referencia) | v1 (PC de Borja) | `pid_water` (PC de Borja) |
+|---|---|---|---|---|
+| building_train_8/phoenix_4 | **−0,05844** | −0,14179 | pendiente de M1 | pendiente de M1 |
+| building_train_1/fairbanks_1 | **−0,23948** | −0,37867 | pendiente de M1 | pendiente de M1 |
+| building_train_4/denver_2 | **−0,03694** | −0,04885 | pendiente de M1 | pendiente de M1 |
+| building_train_2/singapore_1 | −0,02358 | **−0,02318** | pendiente de M1 | pendiente de M1 |
+
+En phoenix_4, `pid` obtiene −0,14632 y `fixed_setpoint` −0,08058.
+
+v1 gana a `pid_water` en tres de los cuatro escenarios y pierde por muy poco en Singapur.
+
+### Comprobaciones de comportamiento
+
+| Comprobación | Resultado |
+|---|---|
+| Dimensiones y tipos correctos en los 6 edificios | pendiente de M1 |
+| Sin errores en 4 climas y 4 tamaños | pendiente de M1 |
+| phoenix_4: pasos en horario de confort con alguna zona fuera de banda | pendiente de M1 |
+
+## Limitaciones
+
+- No anticipa la inercia térmica más allá de la hora que da `comfort_mode_soon`.
+- No aprovecha el aire exterior frío (sin economizador).
+- El recalentamiento es todo o nada, así que puede pasarse de temperatura.
+- Los parámetros son los mismos en todos los climas.
+- Por ahora solo está probada con 7 días en 4 escenarios.
+
+## Para P4 y P5
+
+La comparación válida con las baselines es la de los 30 escenarios con 8640 pasos, que hace el bloque M3 y
+puntúa `score_leaderboard.py`. Cualquier variante de v1 debe compararse con esos mismos pasos y escenarios.
