@@ -17,6 +17,9 @@ CONTINUAS = [
     "zone_temp_lag1_c", "zone_temp_lag3_c", "dT_prev",
 ]
 ESTATICAS = ["passive_drift_c_per_h", "passive_coupling", "drift_std"]
+# El sensor de zona va un paso por detrás: lo que se nota ahora es la orden anterior.
+# Estas columnas vienen en data/sample/p4_trainval.parquet y p5_test.parquet.
+FISICAS = ["aire_prev_c", "aire_prev2_c", "caudal_prev_w_k", "superficie_m2"]
 META = ["building", "weather", "station", "policy", "episode_id", "vav_id", "ahu_id",
         "timestamp", "step", "split", "cv_group", "valid_cls"]
 OBJETIVOS = ["dT_next", "out_of_band_next_1h", "zone_temp_next_c"]
@@ -68,6 +71,9 @@ def construir_features(df_zona: pd.DataFrame, df_estatica: pd.DataFrame | None =
         for c in ESTATICAS:
             df[c] = unida[c].to_numpy(dtype="float32")
         columnas = CONTINUAS + ESTATICAS + BINARIAS
+
+    if set(FISICAS) <= set(df.columns):
+        columnas = FISICAS + columnas
 
     X = df[columnas].astype({c: "float32" for c in columnas if c not in BINARIAS}
                             | {c: "int8" for c in BINARIAS})

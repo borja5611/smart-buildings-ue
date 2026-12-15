@@ -36,8 +36,8 @@ r = cross_validate(modelo, X, y_reg, groups=grupos, cv=GroupKFold(n_splits=5),
 print(-r["test_neg_mean_absolute_error"].mean(), r["test_r2"].mean())
 ```
 
-Debe salir un error medio de **0,48 °C** y un R² de **0,80**. Suponer que la temperatura no cambia da 0,73 °C. Ese es el
-suelo: cualquier modelo tiene que mejorarlo. Para clasificar, usad `y_cls` quitando antes los nulos con `y_cls.notna()`.
+Debe salir un error medio de **0,12 °C** y un R² de **0,985**. Suponer que la temperatura no cambia da 0,73 °C. Con
+`HistGradientBoostingRegressor` sin ajustar sale 0,058 °C y 0,995. Para clasificar, usad `y_cls` quitando antes los nulos con `y_cls.notna()`.
 
 ## Qué datos hay
 
@@ -51,6 +51,10 @@ suelo: cualquier modelo tiene que mejorarlo. Para clasificar, usad `y_cls` quita
 
 Las columnas están explicadas en [CONTRATO_DATOS](CONTRATO_DATOS.md). Los datos ya están revisados: sin duplicados, sin nulos
 inesperados y bien alineados en el tiempo (notebook [05](../notebooks/05_preprocesamiento.ipynb)).
+
+**Usad las cuatro columnas `aire_prev_c`, `aire_prev2_c`, `caudal_prev_w_k` y `superficie_m2`.** El sensor de zona va un paso por detrás: lo que
+cambia ahora se debe a la orden anterior, y esas columnas la resumen. Sin ellas, la misma ridge se queda en 0,48 °C. Solo están en
+los dos ficheros de `data/sample` para P4 y P5. Comparar con y sin ellas es un buen experimento para el informe.
 
 ## Tres reglas que no se pueden romper
 
@@ -66,8 +70,8 @@ inesperados y bien alineados en el tiempo (notebook [05](../notebooks/05_preproc
 - [ ] Lo mismo para `out_of_band_next_1h`.
 - [ ] Ajustar hiperparámetros con búsqueda y `GroupKFold`, y enseñar el error de entrenamiento junto al de validación.
 - [ ] Justificar por escrito cada elección.
-- [ ] Opcional y con mucho valor: usar el modelo para que la política deje de oscilar. Es el defecto principal de v1
-      ([página de v1](POLITICA_V1_RESUMEN.md)): el modelo predice si una acción se va a pasar, y se elige otra más suave.
+- [ ] Contar en el informe la política v2 ([una página](POLITICA_V2_RESUMEN.md)): usa un modelo **ya entrenado** para no pasarse de
+      temperatura. Está hecha y falta su resultado en el simulador, que llega con el bloque M5.
 
 Cada experimento cambia **una sola cosa** y tiene su ficha ([plantilla](../experimentos/EXP-000_plantilla.md)).
 
@@ -112,6 +116,7 @@ muestra de un solo día y sobrescriben las figuras de `results/figures/`.
 | El problema y la métrica | notebook `00` |
 | Cómo son los datos y qué se ve en ellos | notebooks `03` y `04` |
 | Preprocesamiento y particiones | notebook `05` y `src/sbue/features.py` |
+| La política v2 y su modelo entrenado | [una página](POLITICA_V2_RESUMEN.md) y `models/termico_v2.json` |
 | La política v1 | [una página](POLITICA_V1_RESUMEN.md), [detalle](POLITICA_V1.md) y notebook `06` |
 | Por qué se decidió algo | [DECISIONES](DECISIONES.md) |
 | Quién hace qué y para cuándo | [TABLERO](TABLERO.md) |

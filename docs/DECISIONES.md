@@ -28,6 +28,17 @@ las de esta versión son del 15/12/2026.
 | D30 | M4 añade 8 edificios del generador del kit y 18 climas sin usar | El EDA mostró dos límites: solo 5 edificios de entrenamiento, y cada edificio visto en una única época por ciudad |
 | D31 | Test ampliado, fijado antes de simular: `building_0513`, `building_0521` y la ciudad de Minneapolis | Permite medir por separado edificio nuevo, clima nuevo y ambos a la vez |
 | D32 | Dos muestras en git, `p4_trainval` y `p5_test`, con los retardos calculados | El dataset completo no cabe en git, y así P4 y P5 empiezan sin simular. El test va en un fichero aparte para no usarlo por error |
+| D33 | Los ficheros de P4 y P5 llevan el efecto de la orden anterior (`aire_prev_c` y tres columnas más) | El sensor va un paso por detrás. Con esas columnas, la misma ridge pasa de 0,48 a 0,12 °C de error en validación |
+| D34 | H1, H2 y H4 se repiten con el retardo, también en `building_train_7`, y se conserva la prueba original | La revisión se plantea con los datos ya vistos. Solo vale si sale en los dos grupos: H2 pasa a sostenerse; H1 y H4, no |
+
+## Política v2
+
+| ID | Decisión | Motivo |
+|---|---|---|
+| D35 | v2 es una política aparte (`src/sbue/policy_v2.py`); v1 no se modifica | v1 ya está medida en 30 escenarios y es la referencia del equipo |
+| D36 | El modelo térmico se entrena sin `building_train_7` y los parámetros se tantean con escenarios de entrenamiento | El edificio de test tiene que seguir sirviendo para medir v2 |
+| D37 | Los resultados del gemelo no se presentan como resultados | Comparte ecuaciones con v2 y la favorece. La cifra válida es la del simulador (M5) |
+| D38 | M6 compara cuatro variantes de v2 solo en los 25 escenarios de entrenamiento | Dice qué aporta cada pieza y evita elegir la variante mirando el test |
 
 ## Política v1
 

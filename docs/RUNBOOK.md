@@ -136,18 +136,38 @@ cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --finali
 Cómo saber que ha ido bien: `RESUMEN_M2.md` empieza por **Resultado: HECHO**. Además de la alineación y el
 determinismo, compara los 120 episodios de las baselines con los totales que publica el kit.
 
-## M3 y M4 — cómo lanzarlos (noche del 15/12/2026)
+## La noche del 15/12/2026: M5, M3, M4 y M6
 
-M3 evalúa v1 con el programa oficial en los 30 escenarios. M4 genera 173 episodios de 30 días: 108 en edificios y
-climas nuevos y 65 con el kit de octubre. Estimación con 8 terminales: unas 6 horas en total, sin confirmar, porque los edificios
-nuevos son más grandes.
+Con 8 terminales, estimado en unas 12 horas. Cada terminal hace los cuatro bloques seguidos, los más importantes primero.
 
-| Paso | Windows (PowerShell) | macOS/Linux (bash) |
+| Bloque | Qué hace | Episodios |
 |---|---|---|
-| 1. Preparar (no simula; ya hecho en el PC de Borja) | `.\.venv\Scripts\python.exe scripts\prepare_extension.py` | `.venv/bin/python scripts/prepare_extension.py` |
-| 2. Ensayo (estimado: 10 min) | `.\.venv\Scripts\python.exe scripts\rehearse_night.py` | `.venv/bin/python scripts/rehearse_night.py` |
-| 3. Lanzar | Pegar el comando que imprime el ensayo | En cada terminal k: `.venv/bin/python scripts/run_block.py M3 --worker k --of N; .venv/bin/python scripts/run_block.py M4 --worker k --of N` |
-| 4. Seguir | `.\.venv\Scripts\python.exe scripts\block_status.py M4 --watch` | `.venv/bin/python scripts/block_status.py M4 --watch` |
-| 5. Cerrar | `block_status.py M3 --finalize` y `block_status.py M4 --finalize` | Igual |
+| M5 | Política v2 en los 30 escenarios del kit y los 36 nuevos | 66 |
+| M3 | v1 con el programa oficial | 30 |
+| M4 | v1, `pid_water` y exploradores en edificios y climas nuevos, y v1 con el kit de octubre | 173 |
+| M6 | Cuatro variantes de v2, para saber qué aporta cada pieza | 100 |
 
-Si se corta, se repite el paso 3 con el mismo N: lo hecho se salta.
+**Windows (PowerShell)**
+
+```powershell
+# 1. Prueba corta de v2 (unos 4 min). Seguir solo si acaba en «PRUEBA V2 OK»
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\try_v2.py
+
+# 2. Lanzar la noche: abre 8 ventanas
+1..8 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\night.py --worker $_ --of 8" }
+
+# 3. Al terminar todas
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\night.py --cerrar
+```
+
+**macOS/Linux (bash)**
+
+```bash
+.venv/bin/python scripts/try_v2.py
+for k in $(seq 8); do .venv/bin/python scripts/night.py --worker $k --of 8 > noche_$k.log 2>&1 & done
+.venv/bin/python scripts/night.py --cerrar
+```
+
+Si se corta, se repite el paso 2 con el mismo número de terminales: lo hecho se salta. En un equipo nuevo, antes hay que generar los escenarios
+con `scripts/prepare_extension.py`.
+
