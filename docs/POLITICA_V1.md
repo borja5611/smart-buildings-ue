@@ -79,8 +79,8 @@ En phoenix_4, `pid` obtiene −0,14632 y `fixed_setpoint` −0,08058.
 v1 gana a `pid_water` en tres de los cuatro escenarios y pierde por muy poco en Singapur.
 
 Los valores de v1 en Fairbanks y Denver difieren de la referencia en 0,0044 y 0,0006, dentro de la tolerancia,
-mientras que `pid_water` coincide. La explicación probable es que v1 enciende o apaga justo en el límite de la
-banda, y ahí un error de redondeo cambia la decisión. M2 lo mide con `scripts/check_sensitivity.py`.
+mientras que `pid_water` coincide. Hipótesis: v1 enciende o apaga justo en el límite de la banda, y ahí un error
+de redondeo cambia la decisión. No está confirmada; M2 la mide con `scripts/check_sensitivity.py`.
 
 ### Comprobaciones de comportamiento
 
@@ -96,6 +96,8 @@ banda, y ahí un error de redondeo cambia la decisión. M2 lo mide con `scripts/
 - No aprovecha el aire exterior frío (sin economizador).
 - **Gasta con el edificio vacío.** Mantiene la banda nocturna de cada zona también en fin de semana: el primer
   domingo en Fairbanks consume energía y `pid_water`, casi nada. Es una mejora clara para P4.
+- **Enciende y apaga mucho.** En la muestra de Phoenix hay 106 cambios de marcha en un día, porque no tiene margen
+  entre encender y apagar. `pid_water` hace aún más (156). Añadir histéresis es otra mejora posible.
 - El recalentamiento es todo o nada, así que puede pasarse de temperatura.
 - Los parámetros son los mismos en todos los climas.
 - Por ahora solo está probada con 7 días en 4 escenarios.

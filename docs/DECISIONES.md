@@ -84,4 +84,5 @@ Bloque M1, media de recompensa por paso con 2016 pasos:
 
 La de Fairbanks está cerca del límite. El código de v1 se ha revisado línea a línea contra su especificación y
 coincide. Hipótesis: v1 decide encender o apagar justo en el borde de la banda y amplifica el redondeo. **Sin
-confirmar hasta M2.**
+confirmar hasta M2:** `pid_water` también conmuta a menudo (156 cambios de marcha en un día en Phoenix, frente a
+106 de v1) y aun así coincide, así que conmutar no basta como explicación.

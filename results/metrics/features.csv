@@ -1,0 +1,34 @@
+nombre,tipo,origen,justificacion
+outside_temp_c,continua,columna directa,Clima
+zone_temp_c,continua,columna directa,Estado térmico
+band_low_c,continua,columna directa,Banda activa
+band_high_c,continua,columna directa,Banda activa
+dist_to_band_c,continua,columna directa,Cuánto se aleja del confort
+delta_out_c,continua,outside_temp_c − zone_temp_c,Diferencia que empuja el intercambio con el exterior
+occupants,continua,columna directa,Calor interno y horario de uso
+hour_sin,continua,hour,Hora cíclica
+hour_cos,continua,hour,Hora cíclica
+dow_sin,continua,dow,Día cíclico
+dow_cos,continua,dow,Día cíclico
+damper_obs_frac,continua,columna directa,Aire que entra de verdad
+reheat_obs_frac,continua,columna directa,Calor que entra de verdad
+damper_cmd_frac,continua,columna directa,Acción sobre la zona
+reheat_cmd_frac,continua,columna directa,Acción sobre la zona
+ahu_sat_cmd_c,continua,columna directa,Acción de la climatizadora
+ahu_pressure_cmd_frac,continua,columna directa,Acción: caudal disponible
+ahu_recirc_cmd_frac,continua,columna directa,Acción: aire exterior
+ahu_supply_temp_c,continua,columna directa,Temperatura real del aire impulsado
+hw_temp_cmd_c,continua,columna directa,Calor disponible para recalentar
+supply_minus_zone_c,continua,ahu_supply_temp_c − zone_temp_c,Capacidad del aire impulsado para enfriar la zona
+ahu_zone_count,continua,columna directa,Reparto del aire entre zonas
+zone_temp_lag1_c,continua,zone_temp_c en t−1,Inercia a corto plazo
+zone_temp_lag3_c,continua,zone_temp_c en t−3,Inercia de 15 minutos
+dT_prev,continua,zone_temp_c − zone_temp_lag1_c,Tendencia actual de la temperatura
+comfort_now,binaria,columna directa,Horario
+comfort_soon,binaria,columna directa,Anticipa el cambio de banda
+is_weekday,binaria,columna directa,Horario
+ahu_on_cmd,binaria,columna directa,Acción: hay o no aire
+hw_pump_cmd,binaria,columna directa,Acción: hay o no calor
+passive_drift_c_per_h,continua (opcional),zona_estatica.parquet,Firma térmica de la zona; exige simular antes el edificio apagado
+passive_coupling,continua (opcional),zona_estatica.parquet,Firma térmica de la zona; exige simular antes el edificio apagado
+drift_std,continua (opcional),zona_estatica.parquet,Firma térmica de la zona; exige simular antes el edificio apagado
