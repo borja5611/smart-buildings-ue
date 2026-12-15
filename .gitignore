@@ -50,3 +50,5 @@ results/logs/**/jobs/*.log
 .ipynb_checkpoints/
 # El kit ignora results/ en cualquier nivel; la de la raiz es nuestra y se versiona
 !/results/
+# El kit ignora env/ (entornos virtuales); results/env/ son nuestras versiones
+!/results/env/

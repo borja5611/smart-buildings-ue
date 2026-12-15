@@ -1,0 +1,2 @@
+3.12.11 | packaged by conda-forge | (main, Jun  4 2025, 14:29:09) [MSC v.1943 64 bit (AMD64)]
+Windows-11-10.0.22631-SP0
