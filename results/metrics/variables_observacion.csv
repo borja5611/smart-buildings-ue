@@ -1,0 +1,34 @@
+campo_patron,nivel,escala,unidades,como_desnormalizar,se_usa_en_dataset,nombre_columna_dataset
+VAV_<n>_reheat_valve_percentage_command,zona,"normalizada [-1, 1]",fracción,(x + 1) / 2,sí,reheat_obs_frac
+VAV_<n>_supply_air_damper_percentage_command,zona,"normalizada [-1, 1]",fracción,(x + 1) / 2,sí,damper_obs_frac
+VAV_<n>_supply_air_flowrate_setpoint,zona,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_air_flowrate_setpoint_raw
+VAV_<n>_zone_air_cooling_temperature_setpoint_sensor,zona,sin normalizar,K,"K − 273,15",sí,band_high_c
+VAV_<n>_zone_air_heating_temperature_setpoint_sensor,zona,sin normalizar,K,"K − 273,15",sí,band_low_c
+VAV_<n>_zone_air_temperature_sensor,zona,normalizada,K,x·5 + 295,sí,zone_temp_c
+ahs_ahu_<k>_cooling_request_count,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,cooling_request_count_raw
+ahs_ahu_<k>_discharge_fan_speed_percentage_command,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,discharge_fan_speed_percentage_command_raw
+ahs_ahu_<k>_exhaust_fan_run_command,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,exhaust_fan_run_command_raw
+ahs_ahu_<k>_outside_air_flowrate_sensor,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,outside_air_flowrate_sensor_raw
+ahs_ahu_<k>_outside_air_temperature_sensor,AHU,sin normalizar,K,"K − 273,15 (se usa la de ahu_1)",sí,outside_temp_c
+ahs_ahu_<k>_recirculation_percentage_command,AHU,fracción sin normalizar,fracción,directo,no,
+ahs_ahu_<k>_supervisor_run_command,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supervisor_run_command_raw
+ahs_ahu_<k>_supply_air_flowrate_sensor,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_air_flowrate_sensor_raw
+ahs_ahu_<k>_supply_air_flowrate_setpoint,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_air_flowrate_setpoint_raw
+ahs_ahu_<k>_supply_air_static_pressure_sensor,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_air_static_pressure_sensor_raw
+ahs_ahu_<k>_supply_air_static_pressure_setpoint,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_air_static_pressure_setpoint_raw
+ahs_ahu_<k>_supply_air_temperature_sensor,AHU,sin normalizar,K,"K − 273,15",no,
+ahs_ahu_<k>_supply_air_temperature_setpoint,AHU,sin normalizar,K,"K − 273,15",no,
+ahs_ahu_<k>_supply_fan_run_command,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_fan_run_command_raw
+ahs_ahu_<k>_supply_fan_speed_percentage_command,AHU,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supply_fan_speed_percentage_command_raw
+hws_differential_pressure_sensor,agua caliente,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,differential_pressure_sensor_raw
+hws_differential_pressure_setpoint,agua caliente,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,differential_pressure_setpoint_raw
+hws_heating_request_count,agua caliente,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,heating_request_count_raw
+hws_run_status,agua caliente,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,run_status_raw
+hws_supervisor_run_command,agua caliente,sin verificar,,sin verificar: se conserva en obs.npy y no se usa como feature,no,supervisor_run_command_raw
+hws_supply_water_temperature_sensor,agua caliente,sin normalizar,K,"K − 273,15",no,
+hws_supply_water_temperature_setpoint,agua caliente,sin normalizar,K,"K − 273,15",no,
+"hod_sin_<i>, hod_cos_<i>",tiempo,seno y coseno,,"hora = floor(24·θ/2π), θ = atan2(hod_sin_000, hod_cos_000)",sí,hour
+"dow_sin_<i>, dow_cos_<i>",tiempo,seno y coseno,,día = floor(7·θ/2π); 0–4 laborable,sí,dow
+comfort_mode_now,edificio,0/1,,directo,sí,comfort_now
+comfort_mode_soon,edificio,0/1,,directo (confort dentro de 60 min),sí,comfort_soon
+num_occupants,edificio,recuento sin normalizar,personas,directo,sí,occupants

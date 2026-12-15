@@ -1,0 +1,2 @@
+fecha,commit,maquina,escenario,politica,pasos,determinista,max_diferencia,total_reward,esperado,diferencia_relativa,evaluacion,resultado,s_paso
+2026-12-15T09:19:06,d98fb73,PCBORJA,building_train_8/atlanta_1,pid_water,576,True,0.0,-14.120100212050602,,,sin valor esperado,OK,0.023528797569444433

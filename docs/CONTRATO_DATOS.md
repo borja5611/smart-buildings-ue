@@ -5,8 +5,8 @@ Cualquier cambio aquí se avisa antes a todo el equipo.
 
 ## Cómo se genera
 
-Se simulan 30 escenarios (6 edificios × 5 climas) con 5 políticas, 2016 pasos cada uno (7 días, un paso
-cada 5 minutos): **150 episodios**. `generate_dataset.py` guarda la observación completa y la acción de cada
+Se simulan 30 escenarios (6 edificios × 5 climas) con 8 políticas, 8640 pasos cada uno (30 días, un paso
+cada 5 minutos): **240 episodios**. `generate_dataset.py` guarda la observación completa y la acción de cada
 paso, y `build_tables.py` las convierte en tablas.
 
 | Política | Qué es | Por qué está |
@@ -16,6 +16,17 @@ paso, y `build_tables.py` las convierte en tablas.
 | `all_off` | Todo apagado | Dinámica pasiva del edificio |
 | `explorer` | `pid_water` con perturbaciones aleatorias de una hora | Separa el efecto de la acción del efecto del estado |
 | `v1` | La política del equipo (`transfer`) | Lo que se quiere mejorar |
+| `pid` | Baseline del kit | Otro controlador continuo; valida los datos |
+| `bang_bang` | Baseline del kit, todo o nada | Acciones extremas |
+| `explorer_v1` | v1 con perturbaciones, también en la marcha de las AHU | AHU encendidas sin necesidad o apagadas cuando hacían falta |
+
+Cada escenario empieza un domingo a las 06:00 en una fecha distinta, repartidas por todo 2023. Dos
+consecuencias:
+
+- El **primer día nunca tiene horario de confort**. El mini-dataset solo contiene ese día: sirve para probar
+  código, no para sacar conclusiones de confort.
+- Cada combinación de edificio y clima se ve en **una sola época del año**. Comparar climas mezcla clima y
+  estación.
 
 ## Regla de alineación
 
@@ -31,7 +42,9 @@ La fila del paso **t** reúne:
 
 ## Tabla A — `zona_paso.parquet`
 
-Una fila por escenario, política, paso y zona. Tamaño estimado: unos 16 millones de filas.
+Una fila por escenario, política, paso y zona. Tamaño previsto: 111,6 millones de filas, de las que 12,4 son del test.
+**No la cargues entera con pandas:** lee solo las columnas que necesites, por grupos de filas (cada uno es un
+episodio), o usa la muestra.
 Temperaturas en °C y posiciones en fracción de 0 a 1.
 
 | Columna | Tipo | Fuente | Definición |

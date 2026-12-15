@@ -69,27 +69,33 @@ completos de 8640 pasos.** Los valores de referencia se midieron en otra máquin
 
 | Escenario | v1 (referencia) | `pid_water` (referencia) | v1 (PC de Borja) | `pid_water` (PC de Borja) |
 |---|---|---|---|---|
-| building_train_8/phoenix_4 | **−0,05844** | −0,14179 | pendiente de M1 | pendiente de M1 |
-| building_train_1/fairbanks_1 | **−0,23948** | −0,37867 | pendiente de M1 | pendiente de M1 |
-| building_train_4/denver_2 | **−0,03694** | −0,04885 | pendiente de M1 | pendiente de M1 |
-| building_train_2/singapore_1 | −0,02358 | **−0,02318** | pendiente de M1 | pendiente de M1 |
+| building_train_8/phoenix_4 | **−0,05844** | −0,14179 | **−0,05846** | −0,14179 |
+| building_train_1/fairbanks_1 | **−0,23948** | −0,37867 | **−0,24389** | −0,37867 |
+| building_train_4/denver_2 | **−0,03694** | −0,04885 | **−0,03756** | −0,04885 |
+| building_train_2/singapore_1 | −0,02358 | **−0,02318** | −0,02358 | **−0,02318** |
 
 En phoenix_4, `pid` obtiene −0,14632 y `fixed_setpoint` −0,08058.
 
 v1 gana a `pid_water` en tres de los cuatro escenarios y pierde por muy poco en Singapur.
 
+Los valores de v1 en Fairbanks y Denver difieren de la referencia en 0,0044 y 0,0006, dentro de la tolerancia,
+mientras que `pid_water` coincide. La explicación probable es que v1 enciende o apaga justo en el límite de la
+banda, y ahí un error de redondeo cambia la decisión. M2 lo mide con `scripts/check_sensitivity.py`.
+
 ### Comprobaciones de comportamiento
 
 | Comprobación | Resultado |
 |---|---|
-| Dimensiones y tipos correctos en los 6 edificios | pendiente de M1 |
-| Sin errores en 4 climas y 4 tamaños | pendiente de M1 |
-| phoenix_4: pasos en horario de confort con alguna zona fuera de banda | pendiente de M1 |
+| Dimensiones y tipos correctos en los 6 edificios | correcto (tests con simulador) |
+| Sin errores en 4 climas y 4 tamaños | correcto |
+| phoenix_4: pasos en horario de confort con alguna zona fuera de banda | pendiente de M2: el día del mini-dataset es domingo y no tiene horario de confort |
 
 ## Limitaciones
 
 - No anticipa la inercia térmica más allá de la hora que da `comfort_mode_soon`.
 - No aprovecha el aire exterior frío (sin economizador).
+- **Gasta con el edificio vacío.** Mantiene la banda nocturna de cada zona también en fin de semana: el primer
+  domingo en Fairbanks consume energía y `pid_water`, casi nada. Es una mejora clara para P4.
 - El recalentamiento es todo o nada, así que puede pasarse de temperatura.
 - Los parámetros son los mismos en todos los climas.
 - Por ahora solo está probada con 7 días en 4 escenarios.

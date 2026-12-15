@@ -4,7 +4,7 @@
 |---|---|
 | Autor | Borja (P3) |
 | Fecha | 15/12/2026 |
-| Estado | en marcha: faltan M1 (7 días) y M3 (30 escenarios completos) |
+| Estado | en marcha: prueba corta hecha; falta M3 (30 escenarios completos) |
 | Versión del código | `e57466e` |
 
 ## Hipótesis
@@ -35,23 +35,24 @@ devuelve la acción cero. Reglas en [`docs/POLITICA_V1.md`](../docs/POLITICA_V1.
 ## Resultado
 
 ### Prueba corta, 2016 pasos
-Media de recompensa por paso; más cerca de 0 es mejor. Valores de referencia, medidos en otra máquina.
+Media de recompensa por paso; más cerca de 0 es mejor. Medido en el PC de Borja (M1).
 
 | Escenario | `pid_water` | v1 | Mejora |
 |---|---|---|---|
-| building_train_8/phoenix_4 | −0,14179 | **−0,05844** | 59 % |
-| building_train_1/fairbanks_1 | −0,37867 | **−0,23948** | 37 % |
-| building_train_4/denver_2 | −0,04885 | **−0,03694** | 24 % |
+| building_train_8/phoenix_4 | −0,14179 | **−0,05846** | 59 % |
+| building_train_1/fairbanks_1 | −0,37867 | **−0,24389** | 36 % |
+| building_train_4/denver_2 | −0,04885 | **−0,03756** | 23 % |
 | building_train_2/singapore_1 | **−0,02318** | −0,02358 | −2 % |
 
-Repetición en el PC de Borja: pendiente de M1.
+Diferencias con la máquina de referencia: en [`docs/DECISIONES.md`](../docs/DECISIONES.md).
 
 ### Evaluación completa, 8640 pasos
 Pendiente de M3. No se puede deducir de la prueba corta.
 
 ## Conclusión
 Provisional: la hipótesis se cumple en tres de los cuatro escenarios probados. En Singapur las dos políticas
-quedan casi empatadas. La conclusión definitiva sale de M3.
+quedan casi empatadas. Un día sin ocupación, v1 gasta más que
+`pid_water`: conviene revisar la banda nocturna en fin de semana. La conclusión definitiva sale de M3.
 
 ## Registro
 `results/metrics/short_compare.csv` (M1) y `results/metrics/runs.csv` (M3).

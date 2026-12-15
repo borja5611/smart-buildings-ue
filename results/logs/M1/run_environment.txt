@@ -1,0 +1,126 @@
+Loading scenario: smart_buildings\training_scenarios\building_train_1\fairbanks_1\config.gin
+
+=== Action spec ===
+=== ACTION SPEC ===
+
+action = {
+    'discrete_action': [  # shape: (5,)
+        # [0] ahs_ahu_1_supervisor_run_command -> Off=0, On=1
+        # [1] ahs_ahu_2_supervisor_run_command -> Off=0, On=1
+        # [2] ahs_ahu_3_supervisor_run_command -> Off=0, On=1
+        # [3] ahs_ahu_4_supervisor_run_command -> Off=0, On=1
+        # [4] hws_supervisor_run_command -> Off=0, On=1
+    ],
+    'continuous_action': [  # shape: (92,)
+        # [0] ahs_ahu_1_supply_air_temperature_setpoint -> [285, 305.0] K
+        # [1] ahs_ahu_1_supply_air_static_pressure_setpoint -> [0, 2000.0] Pa
+        # [2] ahs_ahu_1_recirculation_percentage_command -> [0.0, 1.0] Pa
+        # [3] ahs_ahu_2_supply_air_temperature_setpoint -> [285, 305.0] K
+        # [4] ahs_ahu_2_supply_air_static_pressure_setpoint -> [0, 2000.0] Pa
+        # [5] ahs_ahu_2_recirculation_percentage_command -> [0.0, 1.0] Pa
+        # [6] ahs_ahu_3_supply_air_temperature_setpoint -> [285, 305.0] K
+        # [7] ahs_ahu_3_supply_air_static_pressure_setpoint -> [0, 2000.0] Pa
+        # [8] ahs_ahu_3_recirculation_percentage_command -> [0.0, 1.0] Pa
+        # [9] ahs_ahu_4_supply_air_temperature_setpoint -> [285, 305.0] K
+        # [10] ahs_ahu_4_supply_air_static_pressure_setpoint -> [0, 2000.0] Pa
+        # [11] ahs_ahu_4_recirculation_percentage_command -> [0.0, 1.0] Pa
+        # [12] hws_supply_water_temperature_setpoint -> [310, 350.0] K
+        # [13] hws_differential_pressure_setpoint -> [0, 20.0] Pa
+        # [14] VAV_1_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [15] VAV_1_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [16] VAV_10_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [17] VAV_10_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [18] VAV_11_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [19] VAV_11_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [20] VAV_12_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [21] VAV_12_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [22] VAV_13_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [23] VAV_13_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [24] VAV_14_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [25] VAV_14_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [26] VAV_15_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [27] VAV_15_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [28] VAV_16_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [29] VAV_16_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [30] VAV_17_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [31] VAV_17_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [32] VAV_18_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [33] VAV_18_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [34] VAV_19_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [35] VAV_19_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [36] VAV_2_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [37] VAV_2_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [38] VAV_20_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [39] VAV_20_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [40] VAV_21_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [41] VAV_21_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [42] VAV_22_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [43] VAV_22_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [44] VAV_23_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [45] VAV_23_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [46] VAV_24_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [47] VAV_24_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [48] VAV_25_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [49] VAV_25_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [50] VAV_26_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [51] VAV_26_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [52] VAV_27_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [53] VAV_27_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [54] VAV_28_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [55] VAV_28_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [56] VAV_29_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [57] VAV_29_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [58] VAV_3_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [59] VAV_3_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [60] VAV_30_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [61] VAV_30_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [62] VAV_31_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [63] VAV_31_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [64] VAV_32_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [65] VAV_32_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [66] VAV_33_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [67] VAV_33_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [68] VAV_34_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [69] VAV_34_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [70] VAV_35_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [71] VAV_35_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [72] VAV_36_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [73] VAV_36_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [74] VAV_37_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [75] VAV_37_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [76] VAV_38_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [77] VAV_38_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [78] VAV_39_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [79] VAV_39_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [80] VAV_4_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [81] VAV_4_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [82] VAV_5_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [83] VAV_5_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [84] VAV_6_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [85] VAV_6_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [86] VAV_7_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [87] VAV_7_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [88] VAV_8_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [89] VAV_8_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+        # [90] VAV_9_supply_air_damper_percentage_command -> [0.0, 1.0] Pa
+        # [91] VAV_9_reheat_valve_percentage_command -> [0.0, 1.0] Pa
+    ],
+}
+
+# Example action (all On, all midpoint):
+example_action = {'discrete_action': array([1, 1, 1, 1, 1], dtype=int32), 'continuous_action': array([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0., 0., 0.], dtype=float32)}
+
+=== Building metadata (what your policy receives) ===
+  discrete actions : 5
+  continuous actions: 92
+  AHUs             : 4
+  zone temp sensors: 39
+  observation size : 352
+  floors           : 3
+
+Ran 10 step(s) in 1.2s (0.12 s/step).

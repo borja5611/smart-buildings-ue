@@ -1,4 +1,4 @@
-<!-- Borrador P1–P3. Sección 3 del informe PDF. [M1], [M2], [M3] = resultados pendientes de ese bloque. -->
+<!-- Borrador P1–P3. Sección 3 del informe PDF. [M2], [M3] = resultados pendientes de ese bloque. -->
 # 3. Metodología
 
 ## 3.1. Entorno y reproducibilidad
@@ -13,7 +13,9 @@ trabajo terminado queda registrado, de modo que una interrupción no obliga a re
 
 La reproducibilidad se comprueba de dos formas: repitiendo el mismo episodio dos veces y comparándolo con los
 valores publicados por el kit. Las diferencias de hasta 0,005 se atribuyen a la plataforma y se documentan; por
-encima, se consideran un fallo. **[M1, M2: resultado de ambas comprobaciones]**
+encima, se consideran un fallo. En la primera comprobación, el resultado de
+referencia del kit se reprodujo con todas sus cifras y dos ejecuciones iguales dieron recompensas idénticas.
+**[M2: comprobación con episodios completos]**
 
 ## 3.2. Análisis exploratorio
 
@@ -69,16 +71,16 @@ Resultados preliminares con siete días de simulación, como recompensa media po
 
 | Escenario | `pid_water` | v1 |
 |---|---|---|
-| building_train_8, Phoenix | −0,1418 | **−0,0584** |
-| building_train_1, Fairbanks | −0,3787 | **−0,2395** |
-| building_train_4, Denver | −0,0489 | **−0,0369** |
+| building_train_8, Phoenix | −0,1418 | **−0,0585** |
+| building_train_1, Fairbanks | −0,3787 | **−0,2439** |
+| building_train_4, Denver | −0,0488 | **−0,0376** |
 | building_train_2, Singapur | **−0,0232** | −0,0236 |
 
 v1 mejora a `pid_water` en tres de los cuatro escenarios y casi empata en el cuarto. Estas cifras **no son
-comparables** con las de la sección 1.3, que corresponden a 30 días. **[M1: valores del equipo propio. M3:
-puntuación en los 30 escenarios]**
+comparables** con las de la sección 1.3, que corresponden a 30 días. **[M3: puntuación
+en los 30 escenarios]**
 
-Sus limitaciones principales son que no aprovecha el aire exterior cuando está frío, que el recalentamiento es
+Sus limitaciones principales son que gasta energía también con el edificio vacío, que no aprovecha el aire exterior cuando está frío, que el recalentamiento es
 todo o nada y que usa los mismos parámetros en todos los climas. Son los puntos de partida para mejorarla.
 
 *Detalle: `docs/POLITICA_V1.md` y `notebooks/06_politica_v1.ipynb`.*

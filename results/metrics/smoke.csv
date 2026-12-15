@@ -1,0 +1,3 @@
+fecha,commit,maquina,escenario,politica,pasos,total_reward,esperado,diferencia,evaluacion,resultado,s_paso
+2026-12-15T09:19:03,d98fb73,PCBORJA,building_train_1/fairbanks_1,transfer,288,-3.9165283511247253,,,sin valor esperado,OK,0.045727950831254326
+2026-12-15T09:19:03,d98fb73,PCBORJA,building_train_1/fairbanks_1,pid,288,-0.17494160309433937,-0.17494160309433937,0.0,OK,OK,0.0429133168525166

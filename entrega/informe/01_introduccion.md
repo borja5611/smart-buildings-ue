@@ -65,7 +65,7 @@ Se asume que el simulador es determinista, que los edificios nuevos se parecerí
 solo se conoce la ocupación total del edificio, no la de cada zona. Los riesgos principales son tres:
 
 - **Datos de un solo controlador.** No permitirían separar el efecto de la acción del efecto del estado. Se
-  usan cinco políticas, una de ellas con perturbaciones aleatorias.
+  usan ocho políticas, dos de ellas con perturbaciones aleatorias.
 - **Fuga de información entre edificios.** Daría resultados demasiado optimistas. Las particiones se hacen por
   edificio completo, y uno queda reservado para la evaluación final.
 - **Comparaciones entre episodios de distinta duración.** No son válidas. Todas las tablas indican el número de

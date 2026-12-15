@@ -15,12 +15,14 @@ las de esta versión son del 15/12/2026.
 
 | ID | Decisión | Motivo |
 |---|---|---|
-| D04 | Episodios de 2016 pasos (7 días) | Incluyen fin de semana y mantienen el dataset manejable |
-| D05 | Cinco políticas: `pid_water`, `fixed_setpoint`, `all_off`, `explorer` y `v1` | Con un solo controlador no se separaría el efecto de la acción del efecto del estado |
+| D04 | Episodios de 2016 pasos (7 días) — **sustituida por D24** | Incluyen fin de semana y mantienen el dataset manejable |
+| D05 | Cinco políticas: `pid_water`, `fixed_setpoint`, `all_off`, `explorer` y `v1` — **ampliada por D25** | Con un solo controlador no se separaría el efecto de la acción del efecto del estado |
 | D06 | Guardar en Parquet, con `pyarrow` como dependencia nueva | Conserva los tipos, comprime y lee por columnas |
 | D07 | Las variables con escala sin verificar (`_raw`: caudales, presiones, velocidad de ventiladores…) no son features ni entran en las tablas | No se sabe a qué unidades físicas corresponden; siguen disponibles en `obs.npy` |
 | D08 | Muestra de hasta 200.000 filas en `data/sample/` y de 1.000.000 para entrenar (`trainval_sample`) | La primera cabe en git; la segunda, en la memoria de un portátil |
 | D09 | `trainval_sample` ya lleva calculados los retardos | No se pueden calcular después sobre filas muestreadas sueltas |
+| D24 | Episodios de 8640 pasos (30 días) en M2 | Petición de Borja: el máximo de datos posible. Da cuatro semanas laborables por escenario y permite comparar con los totales publicados por el kit |
+| D25 | Tres políticas más: `pid`, `bang_bang` y `explorer_v1` | Más variedad de acciones. `explorer_v1` perturba v1 e invierte a veces la marcha de las AHU, algo que ninguna otra hace |
 
 ## Política v1
 
@@ -34,7 +36,8 @@ las de esta versión son del 15/12/2026.
 | ID | Decisión | Motivo |
 |---|---|---|
 | D12 | Las simulaciones se reparten en N terminales, con los trabajos más largos primero (LPT) | El simulador usa un hilo por proceso; así se aprovechan los núcleos y el reparto es siempre el mismo |
-| D13 | N depende de la RAM libre: 5 en la última medida; 7 necesita 15 GB libres | Evita que el PC se quede sin memoria |
+| D13 | N depende de la RAM libre: 5 en M1 | Evita que el PC se quede sin memoria |
+| D26 | N = 8 desde M2, un proceso por núcleo físico | Borja autoriza usar más recursos; M1 midió 0,73 GB por proceso |
 | D14 | `psutil` fijado en `requirements.txt` | Lo usan `plan_recursos.py` y `run_block.py` |
 | D15 | `conftest.py` añade `src/` a `sys.path` | Evita modificar el `pyproject.toml` del kit |
 | D16 | Entorno creado con el Python 3.12.11 de miniforge | En este PC, el lanzador `py` solo tiene 3.13 |
@@ -49,6 +52,7 @@ las de esta versión son del 15/12/2026.
 |---|---|---|
 | D21 | `jobs.py` se adelantó a T03 y `registry.py` a T06 | Los necesitaban el plan de recursos y los scripts de simulación |
 | D22 | T11, T12 y el notebook de entrega se hicieron antes de anunciar M1 | M1-28, M1-29 y M1-30 los ejecutan |
+| D27 | M2 mide la sensibilidad de v1 al redondeo (`check_sensitivity.py`) | Comprobar la causa de las diferencias entre máquinas en lugar de suponerla |
 | D23 | Ficheros no previstos: `src/sbue/viz.py`, `test_explorer.py`, `test_registry.py` y `test_features.py` | Estilo común de las figuras y más cobertura de pruebas |
 
 ## Discrepancias encontradas en el kit
@@ -65,5 +69,19 @@ Leídas en el código. Ninguna ha obligado a modificarlo.
 
 ## Diferencias numéricas entre máquinas
 
-Pendiente de M1. Hasta 1e-4 se considera igual; hasta 5e-3, diferencia de plataforma, que se anota aquí; por
-encima, fallo.
+Hasta 1e-4 se considera igual; hasta 5e-3, diferencia de plataforma, que se anota aquí; por encima, fallo.
+
+Bloque M1, media de recompensa por paso con 2016 pasos:
+
+| Escenario | Política | Referencia | PC de Borja | Diferencia | Veredicto |
+|---|---|---|---|---|---|
+| building_train_8/phoenix_4 | v1 | −0,05844 | −0,05846 | 2,4e-05 | OK |
+| building_train_1/fairbanks_1 | v1 | −0,23948 | −0,24389 | **4,4e-03** | OK plataforma |
+| building_train_4/denver_2 | v1 | −0,03694 | −0,03756 | 6,2e-04 | OK plataforma |
+| building_train_2/singapore_1 | v1 | −0,02358 | −0,02358 | 3,3e-06 | OK |
+| building_train_8/phoenix_4 | `pid_water` | −0,14179 | −0,14179 | 4,5e-06 | OK |
+| building_train_1/fairbanks_1 | `pid_water` | −0,37867 | −0,37867 | 4,1e-06 | OK |
+
+La de Fairbanks está cerca del límite. El código de v1 se ha revisado línea a línea contra su especificación y
+coincide. Hipótesis: v1 decide encender o apagar justo en el borde de la banda y amplifica el redondeo. **Sin
+confirmar hasta M2.**

@@ -20,8 +20,8 @@ Estados: **hecho**; **pendiente de M1, M2 o M3**, cuando falta la simulación qu
 | P1.2 | Lista de tareas con responsable, fecha, estado y enlace | P1 | Borja | 17/12/2026 | hecho | este fichero |
 | P1.3 | Organizar las carpetas del repositorio | P1 | Borja | 17/12/2026 | hecho | raíz del repositorio |
 | P1.4 | Cómo se ejecuta la política; entradas y salidas | P1 | Borja | 17/12/2026 | hecho | [CONTRATO_INTERFAZ](CONTRATO_INTERFAZ.md) |
-| P1.5 | Recopilar resultados, decisiones y bloqueos | P1 | Borja | 17/12/2026 | decisiones: hecho; `runs.csv`: pendiente de M1 y M3 | [DECISIONES](DECISIONES.md), `results/metrics/runs.csv` |
-| P1.6 | Notebook de entrega que funciona sin Internet | P1 | Borja | 17/12/2026 | creado; se ejecuta en M1 | [notebook_entrega](../entrega/notebook_entrega.ipynb) |
+| P1.5 | Recopilar resultados, decisiones y bloqueos | P1 | Borja | 17/12/2026 | decisiones: hecho; `runs.csv`: creado, se completa en M3 | [DECISIONES](DECISIONES.md), `results/metrics/runs.csv` |
+| P1.6 | Notebook de entrega que funciona sin Internet | P1 | Borja | 17/12/2026 | hecho; falta el texto con la puntuación final (M3) | [notebook_entrega](../entrega/notebook_entrega.ipynb) |
 | P1.7 | Entrega temprana en Kaggle | P1 | Borja | — | no aplica (decisión registrada) | [REGISTRO_FECHAS](REGISTRO_FECHAS.md) |
 
 ## P2 · Instalación, simulador y datos
@@ -30,13 +30,13 @@ Estados: **hecho**; **pendiente de M1, M2 o M3**, cuando falta la simulación qu
 |---|---|---|---|---|---|---|
 | P2.1 | Clonar el kit y resumir su README | P2 | Borja | 17/12/2026 | hecho | [INSTALL](INSTALL.md) |
 | P2.2 | Entorno virtual con Python 3.12 | P2 | Borja | 17/12/2026 | hecho | [INSTALL](INSTALL.md), `requirements.txt` |
-| P2.3 | Ejecutar `run_environment` | P2 | Borja | 17/12/2026 | pendiente de M1 | `docs/REGISTRO_SIMULACION.md` |
-| P2.4 | Ejecutar `evaluate`: prueba corta y evaluación completa | P2 | Borja | 17/12/2026 | pendiente de M1 y M3 | [RUNBOOK](RUNBOOK.md) |
-| P2.5 | Observaciones, acciones y relación entre zonas y equipos | P2 | Borja | 17/12/2026 | documento hecho; tablas pendientes de M1 | [VARIABLES](VARIABLES.md) |
-| P2.6 | Reproducibilidad y determinismo | P2 | Borja | 17/12/2026 | entorno: hecho; determinismo: pendiente de M1 y M2 | `results/env/`, [RUNBOOK](RUNBOOK.md) |
-| P2.7 | Ayudar a P1 con el notebook de entrega | P2 | Borja | 17/12/2026 | creado; se ejecuta en M1 | [notebook_entrega](../entrega/notebook_entrega.ipynb) |
-| P2.8 | Extensión: dataset para ML clásico | P2 | Borja | 17/12/2026 | código y contrato: hecho; datos: pendiente de M1 (muestra) y M2 (completo) | [CONTRATO_DATOS](CONTRATO_DATOS.md) |
-| P2.9 | Extensión: apartados a, b y c de la rúbrica | P2 | Borja | 17/12/2026 | notebooks creados; se ejecutan tras M1 y M2 | [notebooks](../notebooks/) |
+| P2.3 | Ejecutar `run_environment` | P2 | Borja | 17/12/2026 | hecho | [REGISTRO_SIMULACION](REGISTRO_SIMULACION.md) |
+| P2.4 | Ejecutar `evaluate`: prueba corta y evaluación completa | P2 | Borja | 17/12/2026 | prueba corta: hecho; completa: pendiente de M3 | [RUNBOOK](RUNBOOK.md) |
+| P2.5 | Observaciones, acciones y relación entre zonas y equipos | P2 | Borja | 17/12/2026 | hecho | [VARIABLES](VARIABLES.md) |
+| P2.6 | Reproducibilidad y determinismo | P2 | Borja | 17/12/2026 | entorno: hecho; determinismo: corto hecho, completo pendiente de M2 | `results/env/`, [RUNBOOK](RUNBOOK.md) |
+| P2.7 | Ayudar a P1 con el notebook de entrega | P2 | Borja | 17/12/2026 | hecho | [notebook_entrega](../entrega/notebook_entrega.ipynb) |
+| P2.8 | Extensión: dataset para ML clásico | P2 | Borja | 17/12/2026 | código y contrato: hecho; muestra: hecho; completo: pendiente de M2 | [CONTRATO_DATOS](CONTRATO_DATOS.md) |
+| P2.9 | Extensión: apartados a, b y c de la rúbrica | P2 | Borja | 17/12/2026 | pendiente de M2 para la versión definitiva | [notebooks](../notebooks/) |
 
 ## P3 · Control básico
 
@@ -44,11 +44,11 @@ Estados: **hecho**; **pendiente de M1, M2 o M3**, cuando falta la simulación qu
 |---|---|---|---|---|---|---|
 | P3.1 | Localizar observaciones y acciones en `transfer_policy.py` | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V1](POLITICA_V1.md) |
 | P3.2 | Tabla variable → significado → decisión | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V1](POLITICA_V1.md) |
-| P3.3 | Qué equipos sirven a cada zona, sin índices fijos | P3 | Borja | 17/12/2026 | código: hecho; tablas: pendiente de M1 | `results/metrics/zona_equipo_*.csv` |
+| P3.3 | Qué equipos sirven a cada zona, sin índices fijos | P3 | Borja | 17/12/2026 | hecho | `results/metrics/zona_equipo_*.csv` |
 | P3.4 | Lógica en lenguaje natural | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V1](POLITICA_V1.md) |
 | P3.5 | Implementar v1 y conservar el original | P3 | Borja | 17/12/2026 | hecho | [transfer_policy.py](../smart_buildings/baselines/transfer_policy.py) |
-| P3.6 | Probar en varios climas y tamaños | P3 | Borja | 17/12/2026 | pendiente de M1 | `results/metrics/short_compare.csv` |
-| P3.7 | Código y nota de una página | P3 | Borja | 17/12/2026 | hecho; resultados propios pendientes de M1 y M3 | [POLITICA_V1](POLITICA_V1.md) |
+| P3.6 | Probar en varios climas y tamaños | P3 | Borja | 17/12/2026 | hecho | `results/metrics/short_compare.csv` |
+| P3.7 | Código y nota de una página | P3 | Borja | 17/12/2026 | hecho; resultado completo pendiente de M3 | [POLITICA_V1](POLITICA_V1.md) |
 
 ## P4 · Modelos y optimización
 

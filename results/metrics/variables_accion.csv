@@ -1,0 +1,10 @@
+accion,nivel,rango_nativo,unidades,indice_desde,nota
+temperatura de impulsión de AHU,AHU,"[285, 305]",K,"meta[""temp_indices""]","La AHU solo enfría: impulsión = min(aire mezclado, consigna)"
+presión estática de AHU,AHU,"[0, 2000]",Pa,"meta[""pressure_indices""][:K]",Mínimo de 200 Pa en marcha
+recirculación de AHU,AHU,"[0, 1]",fracción,"meta[""recirculation_indices""]",Tope del 70 %
+temperatura del agua caliente,agua caliente,"[310, 350]",K,"meta[""water_indices""][0]",
+presión diferencial del agua,agua caliente,"[0, 20]",sin verificar,"meta[""pressure_indices""][K]",Es el último elemento de pressure_indices
+compuerta de VAV,zona,"[0, 1]",fracción,"meta[""zone_action_indices""][vav][""supply_air_damper_percentage_command""]",Suelo del 10 %
+válvula de recalentamiento de VAV,zona,"[0, 1]",fracción,"meta[""zone_action_indices""][vav][""reheat_valve_percentage_command""]",Única fuente de calor
+marcha de AHU (discreta),AHU,"{0, 1}",,posiciones 0..K-1 de discrete_action,En el orden de ahu_zone_assignments
+bomba de agua caliente (discreta),agua caliente,"{0, 1}",,posición K de discrete_action,

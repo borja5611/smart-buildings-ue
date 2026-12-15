@@ -10,8 +10,8 @@ que almacena, en cada paso, la observación completa y la acción.
 
 ## 2.2. Diseño de la generación
 
-Cada escenario se simula siete días (2016 pasos de cinco minutos, con fin de semana incluido) con cinco
-políticas: **150 episodios** en total.
+Cada escenario se simula 30 días (8640 pasos de cinco minutos) con ocho políticas: **240 episodios** y algo más
+de dos millones de pasos de simulación.
 
 | Política | Qué aporta |
 |---|---|
@@ -20,17 +20,19 @@ políticas: **150 episodios** en total.
 | `all_off` | El edificio sin climatizar, es decir, su comportamiento pasivo |
 | `explorer` | `pid_water` con perturbaciones aleatorias que cambian cada hora |
 | `v1` | El controlador del equipo |
+| `pid` y `bang_bang` | Otras dos referencias del kit, la segunda con acciones extremas |
+| `explorer_v1` | `v1` con perturbaciones, que además encienden o apagan equipos al azar |
 
 La variedad es deliberada. Si todos los datos vinieran de un único controlador, la acción sería siempre función
 del estado y ningún modelo podría aprender qué efecto tiene cada una por separado. Las perturbaciones de
-`explorer` rompen esa dependencia.
+los dos exploradores rompen esa dependencia.
 
 ## 2.3. Tablas
 
 | Tabla | Una fila es… | Filas previstas |
 |---|---|---|
-| `zona_paso` | una zona en un paso | 16,3 millones **[M2]** |
-| `edificio_paso` | un edificio en un paso | 302.400 **[M2]** |
+| `zona_paso` | una zona en un paso | 111,6 millones **[M2]** |
+| `edificio_paso` | un edificio en un paso | 2.073.600 **[M2]** |
 | `zona_estatica` | una zona | 323 **[M2]** |
 
 `zona_paso` es la tabla principal. Cada fila reúne el estado de la zona y del edificio, la acción aplicada y los
@@ -48,6 +50,9 @@ Un desfase de un solo paso entre estado, acción y objetivo arruinaría cualquie
 visible. La regla es que la fila del paso *t* contiene lo que se observaba **antes** de decidir, la acción
 decidida y, solo como objetivo, la temperatura resultante. El registrador comprueba esta alineación en todos los
 pasos comparando dos fuentes independientes, y rechaza el episodio si difieren en más de 0,0001 °C.
+
+Hay otra validación externa: los 120 episodios de los controladores del kit deben reproducir las puntuaciones que
+publican sus autores. **[M2: resultado]**
 
 ## 2.5. Particiones
 
@@ -71,8 +76,9 @@ validación, y el error medido sería artificialmente bajo.
 
 ## 2.7. Limitaciones
 
-Son datos simulados: heredan las simplificaciones del simulador. Cada episodio cubre siete días de un único
-periodo del año, por lo que no se observa el cambio de estación. Y seis edificios son pocos para medir con
+Son datos simulados: heredan las simplificaciones del simulador. Las fechas de inicio
+se reparten por todo el año, pero cada combinación de edificio y clima se observa en una sola época, de modo que
+clima y estación del año quedan en parte mezclados. Y seis edificios son pocos para medir con
 precisión la generalización: el resultado de cada pliegue debe mostrarse por separado, además de la media.
 
 *Detalle: `docs/CONTRATO_DATOS.md` y `notebooks/03_dataset.ipynb`.*

@@ -1,7 +1,7 @@
 # Variables: observaciones, acciones y metadatos
 
 Para quien no conozca el simulador. Las tablas completas, generadas leyendo los edificios, están en
-`results/metrics/variables_observacion.csv`, `variables_accion.csv` y `edificios.csv` (se confirma en M1).
+`results/metrics/variables_observacion.csv`, `variables_accion.csv` y `edificios.csv`.
 
 ## Las tres piezas
 
@@ -16,7 +16,7 @@ El aire lo preparan las **climatizadoras (AHU)**. Cada una sirve a varias **zona
 
 ## Tamaños por edificio
 
-K = climatizadoras, V = zonas. Se confirma en M1.
+K = climatizadoras, V = zonas. Comprobado en los seis edificios (bloque M1).
 
 | Edificio | K | V | Observaciones | Acciones continuas (3K+2+2V) | Discretas (K+1) |
 |---|---|---|---|---|---|
@@ -26,6 +26,9 @@ K = climatizadoras, V = zonas. Se confirma en M1.
 | building_train_5 | 8 | 79 | 652 | 184 | 9 |
 | building_train_7 | 4 | 36 | 334 | 86 | 5 |
 | building_train_8 | 3 | 30 | 283 | 71 | 4 |
+
+Los seis comparten horario de confort (de 6 a 19 h), banda de confort (294–297 K, es decir, 20,9–23,9 °C) y banda
+de ahorro (289–298 K). Cambian el tamaño y el número de plantas.
 
 La documentación del kit dice 271 observaciones para building_train_8; el valor comprobado es 283.
 

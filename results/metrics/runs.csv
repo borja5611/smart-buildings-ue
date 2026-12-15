@@ -1,0 +1,3 @@
+fecha,version_codigo,version_kit,edificio,clima,politica,duracion_pasos,duracion_dias,puntuacion_escenario,total_reward,confort_regret,coste,emisiones,segundos_por_paso,comparable_con_baselines,results_dir,observaciones
+2026-12-15T09:19:03,df17853,1fb7560,building_train_1,fairbanks_1,pid,288,1.0,0.0006074361218553451,-0.17494160309433937,0.0,0.2740280032157898,0.6006800085306168,0.0429133168525166,False,smart_buildings/results/smoke,
+2026-12-15T09:18:45,df17853,1fb7560,building_train_1,fairbanks_1,transfer,288,1.0,0.01359905677473863,-3.9165283511247253,0.0,7.3897052186657675,12.192936237654067,0.045727950831254326,False,smart_buildings/results/smoke,
