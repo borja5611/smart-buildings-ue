@@ -27,6 +27,7 @@ las de esta versión son del 15/12/2026.
 | D29 | El kit de octubre es un segundo simulador, solo para evaluar: v1 en los 30 escenarios y las 8 políticas en `building_train_7` | Mide si las conclusiones y los modelos aguantan un cambio de simulador. Sus datos no se mezclan con los de entrenamiento, porque la física es distinta |
 | D30 | M4 añade 8 edificios del generador del kit y 18 climas sin usar | El EDA mostró dos límites: solo 5 edificios de entrenamiento, y cada edificio visto en una única época por ciudad |
 | D31 | Test ampliado, fijado antes de simular: `building_0513`, `building_0521` y la ciudad de Minneapolis | Permite medir por separado edificio nuevo, clima nuevo y ambos a la vez |
+| D32 | Dos muestras en git, `p4_trainval` y `p5_test`, con los retardos calculados | El dataset completo no cabe en git, y así P4 y P5 empiezan sin simular. El test va en un fichero aparte para no usarlo por error |
 
 ## Política v1
 
@@ -88,5 +89,6 @@ Bloque M1, media de recompensa por paso con 2016 pasos:
 
 La de Fairbanks está cerca del límite. El código de v1 se ha revisado línea a línea contra su especificación y
 coincide. Hipótesis: v1 decide encender o apagar justo en el borde de la banda y amplifica el redondeo. **Sin
-confirmar hasta M2:** `pid_water` también conmuta a menudo (156 cambios de marcha en un día en Phoenix, frente a
+confirmar:** en M2, un ruido de cinco millonésimas de kelvin mueve v1 en 1,3e-3 en Fairbanks y 2,7e-3 en Denver, el mismo orden
+pero menos que la diferencia. `pid_water` también conmuta a menudo (156 cambios de marcha en un día en Phoenix, frente a
 106 de v1) y aun así coincide, así que conmutar no basta como explicación.

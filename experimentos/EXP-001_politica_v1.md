@@ -47,12 +47,20 @@ Media de recompensa por paso; más cerca de 0 es mejor. Medido en el PC de Borja
 Diferencias con la máquina de referencia: en [`docs/DECISIONES.md`](../docs/DECISIONES.md).
 
 ### Evaluación completa, 8640 pasos
-Pendiente de M3. No se puede deducir de la prueba corta.
+Episodios de M2, con el mismo simulador para las dos políticas (menor es mejor):
+
+| | v1 | `pid_water` |
+|---|---|---|
+| Media de 30 escenarios | **0,0531** | 0,0579 |
+| Mediana | 0,0444 | **0,0354** |
+| Peor escenario | **0,1736** | 0,3018 |
+
+v1 gana en 18 de 30. Diferencia media de −0,0048, intervalo del 95 % de −0,019 a +0,008. Falta el contraste con el evaluador oficial (M3).
 
 ## Conclusión
-Provisional: la hipótesis se cumple en tres de los cuatro escenarios probados. En Singapur las dos políticas
-quedan casi empatadas. Un día sin ocupación, v1 gasta más que
-`pid_water`: conviene revisar la banda nocturna en fin de semana. La conclusión definitiva sale de M3.
+La hipótesis no queda demostrada: v1 mejora la media, pero la diferencia no es concluyente. Gana en climas extremos y
+pierde en Atlanta y Denver por gasto. Su defecto principal es que oscila (notebook 06). Siguiente experimento propuesto: cambiar
+solo eso.
 
 ## Registro
-`results/metrics/short_compare.csv` (M1) y `results/metrics/runs.csv` (M3).
+`results/metrics/short_compare.csv` (M1), `puntuaciones.csv` y `oscilacion.csv` (M2), y `results/metrics/runs.csv` (M3).

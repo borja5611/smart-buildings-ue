@@ -1,5 +1,7 @@
 # Política v1: control por reglas
 
+**Versión de una página: [POLITICA_V1_RESUMEN](POLITICA_V1_RESUMEN.md).**
+
 Código: `smart_buildings/baselines/transfer_policy.py` (rol P3). Es la referencia que P4 intentará mejorar.
 
 ## Objetivo
@@ -62,6 +64,22 @@ python scripts/short_compare.py --scenario building_train_8/phoenix_4 --policy t
 python -m pytest -m "not sim" tests/test_policy_v1.py
 ```
 
+## Resultados con 8640 pasos (30 días, 30 escenarios)
+
+Simulador actual, episodios de M2; menor es mejor. El evaluador oficial (M3) los contrastará.
+
+| Estación | v1 | `pid_water` | `fixed_setpoint` | `pid` |
+|---|---|---|---|---|
+| Atlanta | 0,0473 | **0,0303** | 0,0312 | 0,0506 |
+| Denver | 0,0528 | **0,0376** | 0,0721 | 0,0532 |
+| Fairbanks | 0,0773 | 0,1011 | 0,0772 | **0,0765** |
+| Phoenix | **0,0575** | 0,0756 | 0,1239 | 0,0957 |
+| Singapur | **0,0307** | 0,0448 | 0,0311 | 0,0774 |
+| **Media** | **0,0531** | 0,0579 | 0,0671 | 0,0707 |
+
+La diferencia media con `pid_water` es de −0,0048, con un intervalo del 95 % de −0,019 a +0,008. Contiene el cero, así que
+**no se puede afirmar que v1 sea mejor**. Sin `fairbanks_1` la diferencia baja a −0,0005.
+
 ## Resultados con 2016 pasos (7 días)
 
 Media de recompensa por paso; más cerca de 0 es mejor. **No son comparables con la puntuación de episodios
@@ -80,7 +98,8 @@ v1 gana a `pid_water` en tres de los cuatro escenarios y pierde por muy poco en 
 
 Los valores de v1 en Fairbanks y Denver difieren de la referencia en 0,0044 y 0,0006, dentro de la tolerancia,
 mientras que `pid_water` coincide. Hipótesis: v1 enciende o apaga justo en el límite de la banda, y ahí un error
-de redondeo cambia la decisión. No está confirmada; M2 la mide con `scripts/check_sensitivity.py`.
+de redondeo cambia la decisión. M2 lo ha medido con `scripts/check_sensitivity.py`: un ruido de cinco millonésimas de
+kelvin mueve v1 en 0,0013 en Fairbanks y 0,0027 en Denver. Es compatible con la hipótesis, pero no la demuestra.
 
 ### Comprobaciones de comportamiento
 
@@ -88,9 +107,14 @@ de redondeo cambia la decisión. No está confirmada; M2 la mide con `scripts/ch
 |---|---|
 | Dimensiones y tipos correctos en los 6 edificios | correcto (tests con simulador) |
 | Sin errores en 4 climas y 4 tamaños | correcto |
-| phoenix_4: pasos en horario de confort con alguna zona fuera de banda | pendiente de M2: el día del mini-dataset es domingo y no tiene horario de confort |
+| phoenix_4: pasos en horario de confort con alguna zona fuera de banda | 97 % (60 % de las zonas de media; a más de 1 °C, el 23 %). Con `pid_water`: casi 100 %, 76 % y 56 % |
 
 ## Limitaciones
+
+- **Oscila: es su defecto principal.** Enfría de más, recalienta de más y vuelve a empezar, porque reacciona a la temperatura actual
+  sin prever el efecto de su acción. En phoenix_4 hay zonas que saltan entre 16 y 31 °C. La oscilación va unida a peor
+  puntuación (Spearman de 0,84 en los 30 escenarios), aunque eso no demuestra que sea la causa.
+- **En Atlanta y Denver gasta más del doble que `pid_water`** con un confort parecido.
 
 - No anticipa la inercia térmica más allá de la hora que da `comfort_mode_soon`.
 - No aprovecha el aire exterior frío (sin economizador).
@@ -100,7 +124,6 @@ de redondeo cambia la decisión. No está confirmada; M2 la mide con `scripts/ch
   entre encender y apagar. `pid_water` hace aún más (156). Añadir histéresis es otra mejora posible.
 - El recalentamiento es todo o nada, así que puede pasarse de temperatura.
 - Los parámetros son los mismos en todos los climas.
-- Por ahora solo está probada con 7 días en 4 escenarios.
 
 ## Para P4 y P5
 

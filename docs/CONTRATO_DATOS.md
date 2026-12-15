@@ -42,7 +42,7 @@ La fila del paso **t** reúne:
 
 ## Tabla A — `zona_paso.parquet`
 
-Una fila por escenario, política, paso y zona. Tamaño previsto: 111,6 millones de filas, de las que 12,4 son del test.
+Una fila por escenario, política, paso y zona. Tamaño: 111.628.800 filas (1,9 GB), de las que 12.441.600 son del test.
 **No la cargues entera con pandas:** lee solo las columnas que necesites, por grupos de filas (cada uno es un
 episodio), o usa la muestra.
 Temperaturas en °C y posiciones en fracción de 0 a 1.
@@ -105,7 +105,13 @@ Una fila por edificio y zona: `building`, `vav_id`, `room_id`, `ahu_id`, `ahu_zo
 | `passive_coupling` | Pendiente de `dT_next` frente a (exterior − zona) |
 | `drift_std` | Desviación típica de `dT_next` |
 
-En `data/sample/` solo hay escenarios de dos edificios, así que la firma existe solo para ellos.
+En `data/sample/`, `zona_estatica.parquet` solo tiene dos edificios; `firma_termica.parquet` es la tabla completa, con las 323 zonas.
+
+## Muestras listas para usar
+
+Las crea `scripts/make_handoff.py` a partir del dataset completo, con los retardos ya calculados y proporcionales por episodio:
+`data/sample/p4_trainval.parquet` (300.000 filas, sin el edificio de test) y `data/sample/p5_test.parquet` (100.000 filas, solo
+de `building_train_7` y solo para la evaluación final). La de 1.000.000 de filas, `data/processed/trainval_sample.parquet`, la crea el notebook 05.
 
 ## Particiones
 

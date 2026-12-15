@@ -1,4 +1,4 @@
-<!-- Borrador P2. Sección 2 del informe PDF. [M2] = cifra real pendiente del bloque M2. -->
+<!-- Borrador P2. Sección 2 del informe PDF. -->
 # 2. El dataset
 
 ## 2.1. Origen
@@ -29,11 +29,11 @@ los dos exploradores rompen esa dependencia.
 
 ## 2.3. Tablas
 
-| Tabla | Una fila es… | Filas previstas |
+| Tabla | Una fila es… | Filas |
 |---|---|---|
-| `zona_paso` | una zona en un paso | 111,6 millones **[M2]** |
-| `edificio_paso` | un edificio en un paso | 2.073.600 **[M2]** |
-| `zona_estatica` | una zona | 323 **[M2]** |
+| `zona_paso` | una zona en un paso | 111.628.800 |
+| `edificio_paso` | un edificio en un paso | 2.073.600 |
+| `zona_estatica` | una zona | 323 |
 
 `zona_paso` es la tabla principal. Cada fila reúne el estado de la zona y del edificio, la acción aplicada y los
 dos objetivos: `dT_next`, el cambio de temperatura en el paso siguiente, y `out_of_band_next_1h`, que vale 1 si la
@@ -51,8 +51,11 @@ visible. La regla es que la fila del paso *t* contiene lo que se observaba **ant
 decidida y, solo como objetivo, la temperatura resultante. El registrador comprueba esta alineación en todos los
 pasos comparando dos fuentes independientes, y rechaza el episodio si difieren en más de 0,0001 °C.
 
-Hay otra validación externa: los 120 episodios de los controladores del kit deben reproducir las puntuaciones que
-publican sus autores. **[M2: resultado]**
+Los 240 episodios la cumplen; la mayor diferencia es de 0,00002 °C.
+
+También se compararon 120 episodios con las puntuaciones que publican los autores del kit, y la mayoría no coincidía. La causa es que
+esas cifras son anteriores a tres cambios del simulador. Con la versión antigua del kit se reprodujeron los cinco casos
+probados. Por eso todas las comparaciones de este trabajo usan controladores ejecutados con el mismo simulador.
 
 ## 2.5. Particiones
 

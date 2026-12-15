@@ -33,10 +33,10 @@ Estados: **hecho**; **pendiente de M1, M2 o M3**, cuando falta la simulación qu
 | P2.3 | Ejecutar `run_environment` | P2 | Borja | 17/12/2026 | hecho | [REGISTRO_SIMULACION](REGISTRO_SIMULACION.md) |
 | P2.4 | Ejecutar `evaluate`: prueba corta y evaluación completa | P2 | Borja | 17/12/2026 | prueba corta: hecho; completa: pendiente de M3 | [RUNBOOK](RUNBOOK.md) |
 | P2.5 | Observaciones, acciones y relación entre zonas y equipos | P2 | Borja | 17/12/2026 | hecho | [VARIABLES](VARIABLES.md) |
-| P2.6 | Reproducibilidad y determinismo | P2 | Borja | 17/12/2026 | entorno: hecho; determinismo: corto hecho, completo pendiente de M2 | `results/env/`, [RUNBOOK](RUNBOOK.md) |
+| P2.6 | Reproducibilidad y determinismo | P2 | Borja | 17/12/2026 | entorno: hecho; determinismo: hecho, también con 30 días | `results/env/`, [RUNBOOK](RUNBOOK.md) |
 | P2.7 | Ayudar a P1 con el notebook de entrega | P2 | Borja | 17/12/2026 | hecho | [notebook_entrega](../entrega/notebook_entrega.ipynb) |
-| P2.8 | Extensión: dataset para ML clásico | P2 | Borja | 17/12/2026 | código y contrato: hecho; muestra: hecho; completo: pendiente de M2 | [CONTRATO_DATOS](CONTRATO_DATOS.md) |
-| P2.9 | Extensión: apartados a, b y c de la rúbrica | P2 | Borja | 17/12/2026 | pendiente de M2 para la versión definitiva | [notebooks](../notebooks/) |
+| P2.8 | Extensión: dataset para ML clásico | P2 | Borja | 17/12/2026 | hecho; ampliación con edificios nuevos: pendiente de M4 | [CONTRATO_DATOS](CONTRATO_DATOS.md) |
+| P2.9 | Extensión: apartados a, b y c de la rúbrica | P2 | Borja | 17/12/2026 | hecho | [notebooks](../notebooks/) |
 
 ## P3 · Control básico
 
@@ -48,7 +48,7 @@ Estados: **hecho**; **pendiente de M1, M2 o M3**, cuando falta la simulación qu
 | P3.4 | Lógica en lenguaje natural | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V1](POLITICA_V1.md) |
 | P3.5 | Implementar v1 y conservar el original | P3 | Borja | 17/12/2026 | hecho | [transfer_policy.py](../smart_buildings/baselines/transfer_policy.py) |
 | P3.6 | Probar en varios climas y tamaños | P3 | Borja | 17/12/2026 | hecho | `results/metrics/short_compare.csv` |
-| P3.7 | Código y nota de una página | P3 | Borja | 17/12/2026 | hecho; resultado completo pendiente de M3 | [POLITICA_V1](POLITICA_V1.md) |
+| P3.7 | Código y nota de una página | P3 | Borja | 17/12/2026 | hecho; contraste oficial pendiente de M3 | [POLITICA_V1_RESUMEN](POLITICA_V1_RESUMEN.md) |
 
 ## P4 · Modelos y optimización
 

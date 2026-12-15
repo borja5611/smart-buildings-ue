@@ -1,4 +1,4 @@
-<!-- Borrador P1–P3. Sección 3 del informe PDF. [M2], [M3] = resultados pendientes de ese bloque. -->
+<!-- Borrador P1–P3. Sección 3 del informe PDF. [M3] = resultado pendiente de ese bloque. -->
 # 3. Metodología
 
 ## 3.1. Entorno y reproducibilidad
@@ -15,7 +15,8 @@ La reproducibilidad se comprueba de dos formas: repitiendo el mismo episodio dos
 valores publicados por el kit. Las diferencias de hasta 0,005 se atribuyen a la plataforma y se documentan; por
 encima, se consideran un fallo. En la primera comprobación, el resultado de
 referencia del kit se reprodujo con todas sus cifras y dos ejecuciones iguales dieron recompensas idénticas.
-**[M2: comprobación con episodios completos]**
+Con un episodio completo
+de 30 días, dos ejecuciones volvieron a ser idénticas.
 
 ## 3.2. Análisis exploratorio
 
@@ -32,7 +33,10 @@ Se contrastan cinco hipótesis, que deciden qué variables y modelos tienen sent
 4. Los problemas de confort se concentran en las primeras horas de ocupación.
 5. La política v1 deja menos zonas fuera de banda que `pid_water` en climas calurosos.
 
-**[M2: resultado de cada hipótesis con el dataset completo]**
+Con el dataset completo, las hipótesis 3 y 5 se cumplen: la respuesta al exterior varía entre un 32 % y un 65 % entre zonas del mismo
+edificio, y en Phoenix v1 deja un 56 % de zonas fuera de banda, frente al 65 % de `pid_water`. Las otras tres no se sostienen. La
+influencia del exterior es similar con los equipos en marcha, el recalentamiento no destaca en Fairbanks y la falta de confort
+dura todo el día. Además, los cambios bruscos de temperatura los causan los propios equipos: el control oscila.
 
 ## 3.3. Preprocesamiento
 
@@ -77,10 +81,14 @@ Resultados preliminares con siete días de simulación, como recompensa media po
 | building_train_2, Singapur | **−0,0232** | −0,0236 |
 
 v1 mejora a `pid_water` en tres de los cuatro escenarios y casi empata en el cuarto. Estas cifras **no son
-comparables** con las de la sección 1.3, que corresponden a 30 días. **[M3: puntuación
-en los 30 escenarios]**
+comparables** con las de 30 días.
 
-Sus limitaciones principales son que gasta energía también con el edificio vacío, que no aprovecha el aire exterior cuando está frío, que el recalentamiento es
+En los 30 escenarios con 30 días, v1 obtiene la mejor media: 0,0531 frente a 0,0579 de `pid_water` (menor es mejor). Gana en 18
+escenarios, pero la diferencia no es concluyente: su intervalo del 95 % incluye el cero y depende sobre todo de un
+escenario. Gana en los climas extremos y pierde en los templados, donde gasta más. **[M3: contraste con el evaluador oficial]**
+
+Su limitación principal es que oscila: enfría de más, recalienta de más y vuelve a empezar, porque no prevé el efecto de sus
+acciones. Predecir ese efecto es justo lo que aporta el modelo de regresión. También gasta energía también con el edificio vacío, que no aprovecha el aire exterior cuando está frío, que el recalentamiento es
 todo o nada y que usa los mismos parámetros en todos los climas. Son los puntos de partida para mejorarla.
 
 *Detalle: `docs/POLITICA_V1.md` y `notebooks/06_politica_v1.ipynb`.*

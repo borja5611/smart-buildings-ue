@@ -5,12 +5,12 @@ de uso están en [`docs/CONTRATO_DATOS.md`](../docs/CONTRATO_DATOS.md).
 
 | Carpeta | Contenido | En git |
 |---|---|---|
-| `sample/` | Tablas del mini-dataset (15 episodios de un día) y una muestra de hasta 200.000 filas | sí |
+| `sample/` | Tablas del mini-dataset (15 episodios de un día) y muestras del dataset completo: `p4_trainval`, `p5_test` y `firma_termica` | sí |
 | `raw_mini/` | Episodios del mini-dataset, sin procesar | no |
 | `raw/` | Los 240 episodios de 30 días, sin procesar (unos 5 GB) | no |
 | `processed/` | Tablas del dataset completo | no |
 
-**Para probar código basta con `sample/`** (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
+**Para entrenar, empieza por [ENTREGA_COMPANEROS](../docs/ENTREGA_COMPANEROS.md).** Para probar código basta con el mini-dataset de `sample/` (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
 
 ```python
 import pandas as pd

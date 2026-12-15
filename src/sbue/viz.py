@@ -1,5 +1,7 @@
 """Estilo común de las figuras y carga de tablas para los notebooks (solo lee)."""
 
+import os
+
 import pandas as pd
 
 from sbue.paths import DATA_PROCESSED, DATA_SAMPLE, FIGURES, REPO_ROOT
@@ -44,7 +46,9 @@ def mapa_divergente():
 
 
 def carpeta_datos():
-    """data/processed si está el dataset completo; si no, data/sample."""
+    """data/processed si está el dataset completo; si no (o con SBUE_DATOS=sample), data/sample."""
+    if os.environ.get("SBUE_DATOS") == "sample":
+        return DATA_SAMPLE
     return DATA_PROCESSED if (DATA_PROCESSED / "zona_paso.parquet").exists() else DATA_SAMPLE
 
 
