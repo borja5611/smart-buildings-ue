@@ -37,7 +37,8 @@ def repo_commit() -> str:
 
 def kit_commit() -> str:
     """Commit del kit oficial del que parte el repositorio."""
-    return _git("merge-base", "HEAD", "upstream/main") or KIT_COMMIT
+    return (os.environ.get("SBUE_KIT_COMMIT") or _git("merge-base", "HEAD", "upstream/main")
+            or KIT_COMMIT)
 
 
 def ahora() -> str:

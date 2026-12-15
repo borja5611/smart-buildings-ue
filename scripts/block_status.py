@@ -16,7 +16,7 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sbue import jobs as J
-from sbue.paths import DATA_RAW, DATA_RAW_MINI, LOGS, METRICS
+from sbue.paths import DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT, LOGS, METRICS
 from sbue.registry import evaluar, read_csv, write_csv
 
 KV = {"building_train_1": (4, 39), "building_train_2": (9, 85), "building_train_4": (6, 54),
@@ -34,6 +34,7 @@ SIGUIENTE = {
     "M1": "Siguiente paso: «M1 terminado, reanuda». Procesará los resultados y anunciará M2.",
     "M2": "Siguiente paso: «M2 terminado, reanuda». Analizará los datos y anunciará M3.",
     "M3": "Siguiente paso: «M3 terminado, reanuda». Cerrará los resultados y el informe.",
+    "M4": "Siguiente paso: «M3 y M4 terminados, reanuda».",
 }
 
 
@@ -224,8 +225,43 @@ def cierre_m3() -> tuple[list, str]:
         c.append(("Peor escenario de v1", "—", f"{peor} ({v1[peor]:.5f})", "INFO"))
     for pol in ("bang_bang", "fixed_setpoint", "pid", "pid_water"):
         media = sum(abs(e[pol]) / 8640 for e in ref.values()) / len(ref)
-        c.append((f"Referencia {pol}", "—", f"{media:.5f}", "INFO"))
+        c.append((f"Referencia {pol}, publicada (simulador de octubre)", "—", f"{media:.5f}", "INFO"))
+        m2 = [abs(float(f["total_reward"])) / 8640
+              for f in read_csv(METRICS / "baselines_reproducidas.csv") if f["politica"] == pol]
+        c.append((f"Referencia {pol}, M2 (mismo simulador que v1)", "—",
+                  f"{sum(m2) / len(m2):.5f}" if m2 else "sin dato", "INFO"))
     return c, f"\n## Salida de score_leaderboard.py\n\n```\n{tabla.strip()}\n```\n"
+
+
+def cierre_m4() -> tuple[list, str]:
+    """Los dos conjuntos alineados y, con el kit de octubre, los totales publicados."""
+    ref = json.loads((ROOT / "baseline_returns.json").read_text(encoding="utf-8"))
+    nuevos, octubre = J.new_episodes(), J.october_episodes()
+    c = []
+    for nombre, raiz, n in (("Edificios y climas nuevos", DATA_RAW_EXT, len(nuevos)),
+                            ("Kit de octubre", DATA_RAW_OCT, len(octubre))):
+        texto, *resto = alineacion(raiz, n)
+        c.append((f"{nombre}: {texto}", *resto))
+    bien = total = 0
+    for b, w, p in octubre:
+        ruta = DATA_RAW_OCT / b / w / p / "meta.json"
+        if p in ref[f"{b}/{w}"]:
+            total += 1
+            if ruta.exists():
+                e = json.loads(ruta.read_text(encoding="utf-8"))
+                bien += evaluar(e["total_reward"], ref[f"{b}/{w}"][p], True)[1] != "FALLO"
+    c.append(("Kit de octubre frente a baseline_returns.json", f"{total}", f"{bien}",
+              si_no(bien == total)))
+    for nombre, raiz, esc in (("escenarios nuevos", DATA_RAW_EXT, J.NEW_SCENARIOS),):
+        rutas = {p: [raiz / b / w / p / "meta.json" for b, w in esc] for p in ("v1", "pid_water")}
+        if all(r.exists() for rs in rutas.values() for r in rs):
+            m = {p: [abs(json.loads(r.read_text(encoding="utf-8"))["total_reward"]) / 8640
+                     for r in rs] for p, rs in rutas.items()}
+            gana = sum(a < b for a, b in zip(m["v1"], m["pid_water"]))
+            c.append((f"v1 frente a pid_water en {nombre} (menor es mejor)", "—",
+                      f"{sum(m['v1']) / len(esc):.5f} / {sum(m['pid_water']) / len(esc):.5f}; "
+                      f"v1 gana en {gana} de {len(esc)}", "INFO"))
+    return c, ""
 
 
 def finalizar(block: str) -> int:
@@ -237,7 +273,7 @@ def finalizar(block: str) -> int:
               "comandos: lo hecho se salta.")
         return 1
 
-    checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3}[block]()
+    checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())

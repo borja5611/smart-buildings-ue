@@ -67,8 +67,8 @@ def main() -> int:
             "max_desalineacion_K": info["max_misalignment_K"],
             "s_paso": info["seconds_per_step"], "ram_pico_mb": info["ram_pico_mb"]})
         segundos += info["seconds_per_step"] * steps
-        zonas += ZONES[b]
-        resto = sum(ZONES[x[0]] for x in pendientes[i:]) * segundos / zonas
+        zonas += ZONES.get(b, 50)
+        resto = sum(ZONES.get(x[0], 50) for x in pendientes[i:]) * segundos / zonas
         fin = dt.datetime.now() + dt.timedelta(seconds=resto)
         print(f"[{i}/{len(pendientes)}] {b}/{w}/{p}: {info['seconds_per_step']:.4f} s/paso, "
               f"desalineación {info['max_misalignment_K']:.1e} K · fin estimado {fin:%H:%M}")

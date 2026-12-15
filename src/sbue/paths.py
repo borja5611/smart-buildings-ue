@@ -5,6 +5,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 KIT_SCENARIOS = REPO_ROOT / "smart_buildings" / "training_scenarios"
 DATA_RAW = REPO_ROOT / "data" / "raw"
+DATA_RAW_EXT = REPO_ROOT / "data" / "raw_ext"  # edificios y climas nuevos (M4)
+DATA_RAW_OCT = REPO_ROOT / "data" / "raw_octubre"  # simulador de octubre (M4)
+EXTRA_BUILDINGS = REPO_ROOT / "data" / "edificios"
+EXTRA_SCENARIOS = REPO_ROOT / "data" / "escenarios"
+KIT_OCTUBRE = REPO_ROOT / "data" / "kit_octubre"
 DATA_RAW_MINI = REPO_ROOT / "data" / "raw_mini"
 DATA_PROCESSED = REPO_ROOT / "data" / "processed"
 DATA_SAMPLE = REPO_ROOT / "data" / "sample"

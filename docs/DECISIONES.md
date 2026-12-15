@@ -23,6 +23,10 @@ las de esta versión son del 15/12/2026.
 | D09 | `trainval_sample` ya lleva calculados los retardos | No se pueden calcular después sobre filas muestreadas sueltas |
 | D24 | Episodios de 8640 pasos (30 días) en M2 | Petición de Borja: el máximo de datos posible. Da cuatro semanas laborables por escenario y permite comparar con los totales publicados por el kit |
 | D25 | Tres políticas más: `pid`, `bang_bang` y `explorer_v1` | Más variedad de acciones. `explorer_v1` perturba v1 e invierte a veces la marcha de las AHU, algo que ninguna otra hace |
+| D28 | El simulador principal es el kit actual (1fb7560). v1 se compara con las baselines de M2, no con `baseline_returns.json` | Ese fichero es del kit del 13/10/2026 y no se regeneró tras tres cambios del simulador. Con aquel kit se reproducen 5 de 5 totales publicados (`results/metrics/version_kit.csv`); con el actual, no |
+| D29 | El kit de octubre es un segundo simulador, solo para evaluar: v1 en los 30 escenarios y las 8 políticas en `building_train_7` | Mide si las conclusiones y los modelos aguantan un cambio de simulador. Sus datos no se mezclan con los de entrenamiento, porque la física es distinta |
+| D30 | M4 añade 8 edificios del generador del kit y 18 climas sin usar | El EDA mostró dos límites: solo 5 edificios de entrenamiento, y cada edificio visto en una única época por ciudad |
+| D31 | Test ampliado, fijado antes de simular: `building_0513`, `building_0521` y la ciudad de Minneapolis | Permite medir por separado edificio nuevo, clima nuevo y ambos a la vez |
 
 ## Política v1
 

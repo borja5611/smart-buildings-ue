@@ -135,3 +135,19 @@ cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --finali
 
 Cómo saber que ha ido bien: `RESUMEN_M2.md` empieza por **Resultado: HECHO**. Además de la alineación y el
 determinismo, compara los 120 episodios de las baselines con los totales que publica el kit.
+
+## M3 y M4 — cómo lanzarlos (noche del 15/12/2026)
+
+M3 evalúa v1 con el programa oficial en los 30 escenarios. M4 genera 173 episodios de 30 días: 108 en edificios y
+climas nuevos y 65 con el kit de octubre. Estimación con 8 terminales: unas 6 horas en total, sin confirmar, porque los edificios
+nuevos son más grandes.
+
+| Paso | Windows (PowerShell) | macOS/Linux (bash) |
+|---|---|---|
+| 1. Preparar (no simula; ya hecho en el PC de Borja) | `.\.venv\Scripts\python.exe scripts\prepare_extension.py` | `.venv/bin/python scripts/prepare_extension.py` |
+| 2. Ensayo (estimado: 10 min) | `.\.venv\Scripts\python.exe scripts\rehearse_night.py` | `.venv/bin/python scripts/rehearse_night.py` |
+| 3. Lanzar | Pegar el comando que imprime el ensayo | En cada terminal k: `.venv/bin/python scripts/run_block.py M3 --worker k --of N; .venv/bin/python scripts/run_block.py M4 --worker k --of N` |
+| 4. Seguir | `.\.venv\Scripts\python.exe scripts\block_status.py M4 --watch` | `.venv/bin/python scripts/block_status.py M4 --watch` |
+| 5. Cerrar | `block_status.py M3 --finalize` y `block_status.py M4 --finalize` | Igual |
+
+Si se corta, se repite el paso 3 con el mismo N: lo hecho se salta.

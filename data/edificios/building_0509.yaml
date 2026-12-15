@@ -1,0 +1,25 @@
+name: building_0509
+seed: 509
+floor_plan:
+  width: 615
+  height: 353
+  num_floors: 2
+  min_room_size: 52
+  max_room_size: 64
+  building_shape: composite
+  shape_ratio: 0.2949836238461943
+  composite_coverage: 0.7044484057427538
+  composite_style: architectural
+ahu:
+  num_ahus: 5
+simulation:
+  start_timestamp: 2023-07-10 06:00
+  num_days_in_episode: 30
+  occupants_per_zone: 2
+materials:
+  exterior_cv_conductivity: 0.4524
+  exterior_cv_density: 417.5687
+  interior_mass_cv_density: 25.5408
+  interior_wall_cv_conductivity: 0.522
+  interior_wall_cv_density: 123.7469
+  exterior_cv_heat_capacity: 844.7481

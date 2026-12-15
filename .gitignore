@@ -52,3 +52,9 @@ results/logs/**/jobs/*.log
 !/results/
 # El kit ignora env/ (entornos virtuales); results/env/ son nuestras versiones
 !/results/env/
+# Bloque M4: se regeneran con scripts/prepare_extension.py y run_block.py M4
+data/escenarios/
+data/kit_octubre/
+data/raw_ext/
+data/raw_octubre/
+data/raw_ensayo/

@@ -12,10 +12,11 @@ import csv
 import datetime as dt
 import json
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from sbue.paths import DATA_PROCESSED, DATA_RAW, DATA_RAW_MINI, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT
+from sbue.paths import (DATA_PROCESSED, DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT,
+                        DATA_SAMPLE, LOGS, METRICS, REPO_ROOT)
 
 # Un hilo por proceso: el paralelismo lo ponen las terminales.
 THREAD_ENV = {
@@ -44,6 +45,33 @@ WEATHERS = {
     "building_train_8": ("atlanta_1", "denver_6", "fairbanks_8", "phoenix_4", "singapore_7"),
 }
 SCENARIOS = tuple((b, w) for b, ws in WEATHERS.items() for w in ws)
+
+# Bloque M4. Edificios nuevos del generador del kit (semillas 500-539, los ocho más
+# ligeros de simular) con las tiras de clima que no usa el kit. Las dos listas de test
+# se fijan antes de ver ningún resultado. Minneapolis no aparece en ningún entrenamiento.
+NEW_TRAIN = {
+    "building_0509": ("atlanta_4", "denver_1", "fairbanks_6", "phoenix_7"),
+    "building_0511": ("atlanta_7", "denver_4", "fairbanks_3", "singapore_2"),
+    "building_0512": ("atlanta_4", "denver_1", "phoenix_2", "singapore_5"),
+    "building_0520": ("atlanta_7", "fairbanks_6", "phoenix_7", "singapore_2"),
+    "building_0522": ("denver_4", "fairbanks_3", "phoenix_2", "singapore_5"),
+    "building_0538": ("atlanta_4", "denver_4", "fairbanks_6", "phoenix_2"),
+}
+NEW_TEST = {
+    "building_0513": ("denver_1", "singapore_2", "minneapolis_1", "minneapolis_5"),
+    "building_0521": ("fairbanks_3", "phoenix_7", "minneapolis_3", "minneapolis_7"),
+}
+# Edificio conocido y clima nuevo: separa los dos efectos.
+NEW_CLIMATE = {
+    "building_train_1": ("minneapolis_3", "minneapolis_7"),
+    "building_train_8": ("minneapolis_1", "minneapolis_5"),
+}
+NEW_SCENARIOS = tuple((b, w) for d in (NEW_TRAIN, NEW_TEST, NEW_CLIMATE)
+                      for b, ws in d.items() for w in ws)
+# Coste equivalente en zonas, según las celdas del plano (miles de celdas × 0,3).
+NEW_COST = {"building_0509": 128, "building_0511": 115, "building_0512": 102,
+            "building_0513": 89, "building_0520": 121, "building_0521": 128,
+            "building_0522": 143, "building_0538": 119}
 
 CORE_POLICIES = ("pid_water", "fixed_setpoint", "all_off", "explorer", "v1")
 # Dataset ampliado: dos baselines más y una segunda fuente de exploración.
@@ -91,7 +119,7 @@ def _episodio(jid: str, block: str, b: str, w: str, pol: str, steps: int, out: P
         id=jid, block=block,
         cmd=_script("generate_dataset.py", "--scenario", f"{b}/{w}", "--policy", pol,
                     "--steps", str(steps), "--out", out.relative_to(REPO_ROOT).as_posix()),
-        cost=steps * ZONES[b], done_marker=out / b / w / pol / "meta.json",
+        cost=steps * (ZONES.get(b) or NEW_COST[b]), done_marker=out / b / w / pol / "meta.json",
         marker_kind="meta", building=b, steps=steps,
     )
 
@@ -194,7 +222,27 @@ def _m3() -> list[Job]:
     ]
 
 
-BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3}
+def october_episodes() -> list[tuple[str, str, str]]:
+    """v1 en los 30 escenarios y el resto de políticas en el edificio de test."""
+    return [(b, w, p) for b, w in SCENARIOS for p in DATASET_POLICIES
+            if p == "v1" or b == "building_train_7"]
+
+
+def new_episodes() -> list[tuple[str, str, str]]:
+    """v1, pid_water y un explorador (se alternan) en cada escenario nuevo."""
+    return [(b, w, p) for i, (b, w) in enumerate(NEW_SCENARIOS)
+            for p in ("v1", "pid_water", ("explorer", "explorer_v1")[i % 2])]
+
+
+def _m4() -> list[Job]:
+    js = [_episodio("", "M4", b, w, p, FULL_STEPS, DATA_RAW_EXT) for b, w, p in new_episodes()]
+    for b, w, p in october_episodes():
+        j = _episodio("", "M4", b, w, p, FULL_STEPS, DATA_RAW_OCT)
+        js.append(replace(j, cmd=[sys.executable, "scripts/run_october.py", *j.cmd[1:]]))
+    return [replace(j, id=f"M4-{n:03d}") for n, j in enumerate(js, 1)]
+
+
+BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4}
 
 
 def jobs(block: str) -> list[Job]:

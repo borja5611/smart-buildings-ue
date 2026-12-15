@@ -95,3 +95,17 @@ def test_escrituras_simultaneas_en_un_csv(tmp_path):
         list(ex.map(lambda i: append_row(ruta, {"job_id": i, "codigo": 0}), range(60)))
     assert sorted(int(f["job_id"]) for f in read_csv(ruta)) == list(range(60))
     assert [f.name for f in tmp_path.iterdir()] == ["progreso.csv"]
+
+
+def test_m4_separa_entrenamiento_y_test():
+    from sbue import jobs as J
+
+    m4 = J.jobs("M4")
+    assert len(m4) == 3 * 36 + 30 + 7 * 5
+    assert len({j.id for j in m4}) == len({j.done_marker for j in m4}) == len(m4)
+    assert not set(J.NEW_TRAIN) & set(J.NEW_TEST)
+    usados = {w for ws in J.WEATHERS.values() for w in ws}
+    assert not usados & {w for _, w in J.NEW_SCENARIOS}
+    # La ciudad reservada no puede aparecer en un edificio de entrenamiento nuevo.
+    assert not any(w.startswith("minneapolis") for ws in J.NEW_TRAIN.values() for w in ws)
+    assert sum("scripts/run_october.py" in j.cmd for j in m4) == 65
