@@ -6,6 +6,7 @@ protege con un fichero de bloqueo.
 
 import csv
 import datetime as dt
+import json
 import os
 import platform
 import subprocess
@@ -186,3 +187,64 @@ def ejecutar(cmd: list[str]) -> str:
     if p.wait():
         raise RuntimeError(f"El comando terminó con código {p.returncode}")
     return "".join(lineas)
+
+
+RUN_COLS = ["fecha", "version_codigo", "version_kit", "edificio", "clima", "politica",
+            "duracion_pasos", "duracion_dias", "puntuacion_escenario", "total_reward",
+            "confort_regret", "coste", "emisiones", "segundos_por_paso",
+            "comparable_con_baselines", "results_dir", "observaciones"]
+RUN_KEY = ("results_dir", "edificio", "clima", "politica", "duracion_pasos")
+
+
+def fila_de_summary(ruta: Path, results_dir: str, observaciones: str = "") -> dict:
+    """Fila de runs.csv a partir de <edificio>/<clima>/<política>/summary.json."""
+    s = json.loads(ruta.read_text(encoding="utf-8"))
+    edificio, clima, politica = ruta.parts[-4:-1]
+    pasos = int(s["total_steps"])
+    fecha = dt.datetime.fromtimestamp(ruta.stat().st_mtime).isoformat(timespec="seconds")
+    return {
+        "fecha": fecha, "version_codigo": repo_commit(), "version_kit": kit_commit()[:7],
+        "edificio": edificio, "clima": clima, "politica": politica, "duracion_pasos": pasos,
+        "duracion_dias": round(pasos / 288, 2),
+        "puntuacion_escenario": abs(s["total_reward"]) / pasos, "total_reward": s["total_reward"],
+        "confort_regret": s.get("total_normalized_productivity_regret", ""),
+        "coste": s.get("total_normalized_energy_cost", ""),
+        "emisiones": s.get("total_normalized_carbon_emission", ""),
+        "segundos_por_paso": s.get("seconds_per_step", ""),
+        # Con otra longitud el retorno no es comparable con baseline_returns.json.
+        "comparable_con_baselines": pasos == 8640, "results_dir": results_dir,
+        "observaciones": observaciones,
+    }
+
+
+def registrar_runs(ruta_csv: Path, nuevas: list[dict]) -> tuple[int, int]:
+    """Añade o actualiza filas por clave única. Devuelve (añadidas, actualizadas)."""
+    def clave(f):
+        return tuple(str(f[k]) for k in RUN_KEY)
+
+    with bloqueo(ruta_csv):
+        filas = {clave(f): f for f in read_csv(ruta_csv)}
+        previas = len(filas)
+        filas |= {clave(f): f for f in nuevas}
+        write_csv(ruta_csv, list(filas.values()), RUN_COLS)
+    return len(filas) - previas, len(nuevas) - (len(filas) - previas)
+
+
+def tabla_velocidad(filas: list[dict]) -> list[dict]:
+    """Velocidad media por edificio desde short_compare.csv (solo la última máquina)."""
+    if not filas:
+        raise ValueError("short_compare.csv está vacío o no existe")
+    maquina = filas[-1]["maquina"]
+    por: dict[str, list[dict]] = {}
+    for f in filas:
+        if f["maquina"] == maquina:
+            por.setdefault(f["escenario"].split("/")[0], []).append(f)
+    salida = []
+    for edificio, fs in sorted(por.items()):
+        s_paso = sum(float(f["s_paso"]) for f in fs) / len(fs)
+        zonas = int(fs[0]["n_zonas"])
+        salida.append({"edificio": edificio, "n_zonas": zonas, "s_paso": s_paso,
+                       "s_paso_por_zona": s_paso / zonas,
+                       "ram_pico_mb": round(max(float(f["ram_pico_mb"]) for f in fs)),
+                       "maquina": maquina})
+    return salida
