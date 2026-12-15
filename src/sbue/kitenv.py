@@ -40,3 +40,25 @@ def load_scenario(building: str, weather: str):
     env._occupancy_normalization_constant = 125.0  # igual que evaluate.py
     meta = create_building_meta_data(env, scenario_dir)
     return env, tracker, meta
+
+
+def simulate(building: str, weather: str, policy: str, steps: int):
+    """Ejecuta una política de POLICY_MAP desde cero. Devuelve (tracker, s/paso)."""
+    import time
+
+    from smart_buildings.evaluate import POLICY_MAP, initialize_policy, validate_action
+
+    env, tracker, meta = load_scenario(building, weather)
+    spec = env.action_spec()
+    pol = initialize_policy(POLICY_MAP[policy], meta, spec)
+    tracker.reset()
+    obs = tracker.last_obs
+    t0 = time.perf_counter()
+    for _ in range(steps):
+        obs, _, terminated, truncated, _ = tracker.step(validate_action(pol.get_action(obs), spec))
+        if terminated or truncated:
+            break
+    segundos = (time.perf_counter() - t0) / steps
+    if len(tracker.rewards) != steps:
+        raise RuntimeError(f"El episodio duró {len(tracker.rewards)} pasos, no {steps}")
+    return tracker, segundos

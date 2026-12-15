@@ -101,7 +101,8 @@ def _determinismo(jid: str, block: str, steps: int) -> Job:
                     "--policy", p, "--steps", str(steps)),
         cost=2 * steps * ZONES[b], done_marker=METRICS / "determinismo.csv",
         marker_kind="csv",
-        marker_args={"escenario": f"{b}/{w}", "politica": p, "pasos": str(steps)},
+        marker_args={"escenario": f"{b}/{w}", "politica": p, "pasos": str(steps),
+                     "resultado": "OK"},
         building=b, steps=2 * steps,
     )
 

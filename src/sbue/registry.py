@@ -155,3 +155,34 @@ def iniciar_log(nombre: str, log_dir: str | Path | None = None) -> Path:
     sys.stdout, sys.stderr = _Tee(sys.stdout, f), _Tee(sys.stderr, f)
     print(f"[{ahora()}] {nombre} · commit {repo_commit()} · {platform.node()}")
     return ruta
+
+
+TOL_OK, TOL_PLATAFORMA = 1e-4, 5e-3
+
+
+def evaluar(obtenido: float, esperado: float, relativo: bool = False) -> tuple[float, str]:
+    """Regla de tolerancias 0.9. Devuelve (diferencia, 'OK'|'OK plataforma'|'FALLO')."""
+    dif = abs(obtenido - esperado)
+    if relativo:
+        dif /= abs(esperado)
+    if dif <= TOL_OK:
+        return dif, "OK"
+    return dif, "OK plataforma" if dif <= TOL_PLATAFORMA else "FALLO"
+
+
+def ejecutar(cmd: list[str]) -> str:
+    """Lanza un subproceso desde la raíz del repo, muestra su salida y la devuelve.
+
+    Si termina con error, lanza RuntimeError.
+    """
+    print("$", " ".join(cmd))
+    entorno = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "MPLBACKEND": "Agg"}
+    p = subprocess.Popen(cmd, cwd=REPO_ROOT, env=entorno, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    lineas = []
+    for linea in p.stdout:
+        print(linea, end="")
+        lineas.append(linea)
+    if p.wait():
+        raise RuntimeError(f"El comando terminó con código {p.returncode}")
+    return "".join(lineas)
