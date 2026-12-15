@@ -38,3 +38,15 @@ smart_buildings/test_buildings/
 smart_buildings/test_scenarios/
 **/holdout*/
 **/test_set*/
+# --- Proyecto UE ---
+smart_buildings/results/
+data/raw/
+data/raw_mini/
+data/processed/
+results/kit_runs/**/timeseries.csv
+results/kit_runs/**/reward_components.csv
+results/kit_runs/**/ahu_log.csv
+results/logs/**/jobs/*.log
+.ipynb_checkpoints/
+# El kit ignora results/ en cualquier nivel; la de la raiz es nuestra y se versiona
+!/results/
