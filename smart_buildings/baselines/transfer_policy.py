@@ -1,4 +1,23 @@
-"""Starting point for your own policy. Edit this file.
+"""Política v1 del equipo (Actividad 2, rol P3): controlador por reglas.
+
+1. Banda: en horario de confort, o si va a empezar pronto, todas las zonas usan la
+   banda de confort del edificio. Fuera de él, cada zona usa sus propias consignas
+   observadas, pero sin pasar nunca del límite superior de confort: de noche se
+   deja enfriar el edificio, no calentarse.
+2. Error de zona: kelvin por encima (+) o por debajo (-) de la banda; 0 dentro.
+3. Cada VAV abre la compuerta en proporción al error y el recalentamiento solo si
+   la zona está fría.
+4. Cada AHU se apaga si sus zonas están en banda. Si no, su esfuerzo sale de la
+   media de los errores de sus zonas. Recirculación siempre al máximo.
+5. Agua caliente: la bomba funciona si alguna zona necesita calor o hay alguna AHU
+   en marcha; la temperatura sube con la mayor falta de calor.
+6. En banda no se gasta nada.
+
+Especificación y resultados: docs/POLITICA_V1.md. La plantilla original del kit se
+conserva intacta en transfer_policy_original.py; su documentación va a continuación.
+
+-------------------------------------------------------------------------------
+Starting point for your own policy. Edit this file.
 
 This is the template a submission is built from. As shipped it returns the zero
 action on every step, which is a valid action but a poor controller: it does
@@ -158,46 +177,100 @@ import numpy as np
 
 
 class TransferPolicy:
-    """Returns the zero action every step. Replace ``get_action`` with control."""
+    """Política v1: reglas por zona, por AHU y para el agua caliente."""
 
     name = "transfer"
+
+    ZONE_FULL_K = 2.0   # error de zona con la compuerta abierta del todo
+    AHU_FULL_K = 2.0    # error medio con la AHU a esfuerzo máximo
+    WATER_FULL_K = 2.0  # falta de calor con el agua a temperatura máxima
 
     def __init__(
         self,
         building_meta_data: Mapping[str, Any],
         action_spec: Any,
     ) -> None:
-        """Set up whatever your policy needs, once per building.
-
-        Args:
-            building_meta_data: Action indices, observation field names,
-                zone-to-AHU assignment, floor plan, comfort schedule and
-                normalisation constants for this building. Build any index
-                tables here, not in ``get_action`` -- this runs once, that runs
-                8640 times.
-            action_spec: The hybrid action spec for this building.
-        """
-        self.metadata = building_meta_data
+        """Construye una vez por edificio las tablas de índices, por nombre."""
+        meta = building_meta_data
+        self.metadata = meta
         self.action_spec = action_spec
-        self.n_discrete = int(building_meta_data["n_discrete_action"])
-        self.n_continuous = int(building_meta_data["n_continuous_action"])
+        self.n_cont = int(meta["n_continuous_action"])
+        self.n_disc = int(meta["n_discrete_action"])
+        self.num_ahus = len(meta["temp_indices"])
 
-        # Number of air handlers. Counted from the index table rather than from
-        # the action width, which also carries the water system and two entries
-        # per VAV box.
-        self.num_ahus = len(building_meta_data["temp_indices"])
+        pos = {name: i for i, name in enumerate(meta["observation_field_names"])}
+        norm = meta["observation_normalization_metadata"]["zone_air_temperature_sensor"]
+        self.mu = float(norm["sample_mean"])
+        self.sd = float(norm["sample_std"])
+        self.i_now = pos["comfort_mode_now"]
+        self.i_soon = pos["comfort_mode_soon"]
+        low, high = meta["comfort_temp_window"]
+        self.comfort_low, self.comfort_high = float(low), float(high)
+
+        # El último elemento de pressure_indices es la presión del agua caliente.
+        pressure = meta["pressure_indices"]
+        assert len(pressure) == self.num_ahus + 1, "pressure_indices debe tener K+1 elementos"
+        self.water_temp = meta["water_indices"][0]
+        self.water_pressure = pressure[self.num_ahus]
+        self.water_run = self.num_ahus
+
+        # Por AHU: (temperatura, presión, recirculación, marcha, zonas). Por zona:
+        # (obs temp, obs consigna calor, obs consigna frío, acción compuerta, acción recal.).
+        self.ahus = []
+        for i, rooms in enumerate(meta["ahu_zone_assignments"].values()):
+            zones = []
+            for room in rooms:
+                vav = room.replace("room_", "VAV_")
+                assert vav in meta["zone_action_indices"], f"{vav} no tiene acciones"
+                act = meta["zone_action_indices"][vav]
+                zones.append((
+                    pos[f"{vav}_zone_air_temperature_sensor"],
+                    pos[f"{vav}_zone_air_heating_temperature_setpoint_sensor"],
+                    pos[f"{vav}_zone_air_cooling_temperature_setpoint_sensor"],
+                    act["supply_air_damper_percentage_command"],
+                    act["reheat_valve_percentage_command"],
+                ))
+            self.ahus.append((
+                meta["temp_indices"][i], pressure[i], meta["recirculation_indices"][i], i, zones))
 
     def get_action(self, obs: np.ndarray) -> dict[str, np.ndarray]:
-        """Return one action for the current observation.
+        """Devuelve la acción híbrida para la observación actual."""
+        c = np.zeros(self.n_cont, dtype=np.float32)
+        d = np.zeros(self.n_disc, dtype=np.int32)
+        occupied = obs[self.i_now] > 0.5 or obs[self.i_soon] > 0.5
+        heat_need = 0.0  # mayor falta de calor del edificio, en K
 
-        Args:
-            obs: Flat observation vector for this building.
+        for i_temp, i_press, i_recirc, i_run, zones in self.ahus:
+            errors = []
+            for o_temp, o_heat, o_cool, a_damper, a_reheat in zones:
+                temp = float(obs[o_temp]) * self.sd + self.mu
+                if occupied:
+                    low, high = self.comfort_low, self.comfort_high
+                else:
+                    low = float(obs[o_heat])
+                    high = min(float(obs[o_cool]), self.comfort_high)
+                error = temp - high if temp > high else (temp - low if temp < low else 0.0)
+                errors.append(error)
+                opening = min(abs(error) / self.ZONE_FULL_K, 1.0)
+                c[a_damper] = 2.0 * opening - 1.0
+                c[a_reheat] = 1.0 if error < 0 else -1.0
+                heat_need = max(heat_need, -error)
 
-        Returns:
-            ``{"continuous_action": float32 (3K+2+2V,),
-               "discrete_action": int32 (K+1,)}``
-        """
-        return {
-            "continuous_action": np.zeros(self.n_continuous, dtype=np.float32),
-            "discrete_action": np.zeros(self.n_discrete, dtype=np.int32),
-        }
+            c[i_recirc] = 1.0
+            mean_error = float(np.mean(errors))
+            worst = max(abs(e) for e in errors)
+            if mean_error == 0.0 and worst <= 1.0:  # en la práctica, todas en banda
+                c[i_temp] = c[i_press] = -1.0
+                continue
+            if mean_error == 0.0:  # errores opuestos que se cancelan: manda el mayor
+                mean_error = max(errors, key=abs)
+            u = min(max(-mean_error / self.AHU_FULL_K, -1.0), 1.0)
+            d[i_run] = 1
+            c[i_temp] = u
+            c[i_press] = 2.0 * abs(u) - 1.0
+
+        pump = heat_need > 0 or bool(d[: self.num_ahus].any())
+        d[self.water_run] = 1 if pump else 0
+        c[self.water_temp] = 2.0 * min(1.0, heat_need / self.WATER_FULL_K) - 1.0
+        c[self.water_pressure] = 1.0 if pump else -1.0
+        return {"continuous_action": c, "discrete_action": d}
