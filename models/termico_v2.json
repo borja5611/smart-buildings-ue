@@ -1,0 +1,59 @@
+{
+ "descripcion": "coeficientes por zona = variables @ pesos (ver sbue/gemelo.py)",
+ "columnas": [
+  "k",
+  "rho",
+  "eta",
+  "a",
+  "b",
+  "c",
+  "g"
+ ],
+ "variables": [
+  "1",
+  "1000/superficie",
+  "fachada/superficie"
+ ],
+ "pesos": [
+  [
+   1.086391,
+   0.588071,
+   -1.124271,
+   0.000995,
+   -0.001081,
+   -0.00156,
+   0.024726
+  ],
+  [
+   8.397905,
+   -0.217583,
+   -7.484937,
+   -0.006312,
+   0.002853,
+   0.021738,
+   9e-05
+  ],
+  [
+   -1.39948,
+   -7.6e-05,
+   0.784894,
+   -0.00622,
+   0.007708,
+   -0.0078,
+   -0.051875
+  ]
+ ],
+ "entrenado_con": [
+  "building_train_1",
+  "building_train_2",
+  "building_train_4",
+  "building_train_5",
+  "building_train_8"
+ ],
+ "cv_mae_K": 0.0482,
+ "test_edificio": "building_train_7",
+ "test_mae_K": 0.0479,
+ "test_mae_sin_modelo_K": 0.5396,
+ "commit": "432b3d4",
+ "fecha": "2026-12-15T16:56:55"
+}
