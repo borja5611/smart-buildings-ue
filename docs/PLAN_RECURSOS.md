@@ -1,6 +1,6 @@
 # Plan de recursos del PC
 
-Generado por `scripts/plan_recursos.py` el 15/12/2026 08:43. Vuelve a ejecutarlo si cambias de máquina.
+Generado por `scripts/plan_recursos.py` el 15/12/2026 08:52. Vuelve a ejecutarlo si cambias de máquina.
 
 ## 1. Ficha del PC
 
@@ -9,7 +9,7 @@ Generado por `scripts/plan_recursos.py` el 15/12/2026 08:43. Vuelve a ejecutarlo
 | Sistema operativo | Windows 11 (10.0.22631) |
 | CPU | AMD Ryzen 7 7800X3D 8-Core Processor |
 | Núcleos físicos / hilos lógicos | 8 / 16 |
-| RAM total / disponible al medir | 31.2 GB / 9.8 GB |
+| RAM total / disponible al medir | 31.2 GB / 11.6 GB |
 | Disco libre en la unidad del repo | 1521 GB de 1863 GB |
 | GPU | NVIDIA GeForce RTX 4060 Ti, 16380 MiB |
 
@@ -23,7 +23,7 @@ Generado por `scripts/plan_recursos.py` el 15/12/2026 08:43. Vuelve a ejecutarlo
 
 `N = min(núcleos físicos − 1, floor(RAM disponible × 0,7 / RAM por proceso), nº de trabajos)`. Se reserva un núcleo para el sistema.
 
-Aquí: min(7, 4, nº de trabajos) → **M1: N = 4**, **M2: N = 4**, **M3: N = 4**.
+Aquí: min(7, 5, nº de trabajos) → **M1: N = 5**, **M2: N = 5**, **M3: N = 5**.
 
 La RAM disponible es la del momento de medir: si cierras el navegador y otros programas pesados antes de lanzar, vuelve a ejecutar este script y saldrá un N mayor. Para N = 7 hacen falta 15 GB disponibles.
 
@@ -39,9 +39,9 @@ Origen: referencia de 0.077 s/paso con 39 zonas, escalada por nº de zonas; se r
 
 | Bloque | Trabajos | Pasos simulados | 1 proceso | N | Con N terminales | Trabajo más largo |
 |---|---|---|---|---|---|---|
-| M1 | 30 | 22,464 | 0.59 h | 4 | 0.15 h | M1-26 (building_train_2, 6 min) |
-| M2 | 151 | 319,680 | 9.21 h | 4 | 2.32 h | M2-151 (building_train_8, 17 min) |
-| M3 | 30 | 259,200 | 7.65 h | 4 | 1.96 h | M3-06 (building_train_2, 24 min) |
+| M1 | 30 | 22,464 | 0.59 h | 5 | 0.12 h | M1-26 (building_train_2, 6 min) |
+| M2 | 151 | 319,680 | 9.21 h | 5 | 1.85 h | M2-151 (building_train_8, 17 min) |
+| M3 | 30 | 259,200 | 7.65 h | 5 | 1.53 h | M3-06 (building_train_2, 24 min) |
 
 Con varios procesos a la vez cada uno va algo más lento (comparten caché y memoria), y la estimación no incluye la carga de cada escenario ni las gráficas. La cifra viva es la ETA de `block_status.py --watch`.
 
@@ -49,19 +49,21 @@ Con varios procesos a la vez cada uno va algo más lento (comparten caché y mem
 
 Abre una terminal por línea numerada, más una de seguimiento.
 
-### M1 (4 terminales)
+### M1 (5 terminales)
 
 **Windows (PowerShell)**
 
 ```powershell
 # Terminal 1
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 1 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 1 --of 5
 # Terminal 2
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 2 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 2 --of 5
 # Terminal 3
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 3 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 3 --of 5
 # Terminal 4
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 4 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 4 --of 5
+# Terminal 5
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 5 --of 5
 # Terminal de seguimiento
 cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M1 --watch
 # Al terminar todas, una sola vez
@@ -72,32 +74,36 @@ cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M1 
 
 ```bash
 # Terminal 1
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 1 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 1 --of 5
 # Terminal 2
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 2 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 2 --of 5
 # Terminal 3
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 3 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 3 --of 5
 # Terminal 4
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 4 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 4 --of 5
+# Terminal 5
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 5 --of 5
 # Terminal de seguimiento
 cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M1 --watch
 # Al terminar todas, una sola vez
 cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M1 --finalize
 ```
 
-### M2 (4 terminales)
+### M2 (5 terminales)
 
 **Windows (PowerShell)**
 
 ```powershell
 # Terminal 1
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 1 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 1 --of 5
 # Terminal 2
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 2 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 2 --of 5
 # Terminal 3
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 3 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 3 --of 5
 # Terminal 4
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 4 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 4 --of 5
+# Terminal 5
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 5 --of 5
 # Terminal de seguimiento
 cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M2 --watch
 # Al terminar todas, una sola vez
@@ -108,32 +114,36 @@ cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M2 
 
 ```bash
 # Terminal 1
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 1 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 1 --of 5
 # Terminal 2
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 2 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 2 --of 5
 # Terminal 3
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 3 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 3 --of 5
 # Terminal 4
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 4 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 4 --of 5
+# Terminal 5
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 5 --of 5
 # Terminal de seguimiento
 cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --watch
 # Al terminar todas, una sola vez
 cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --finalize
 ```
 
-### M3 (4 terminales)
+### M3 (5 terminales)
 
 **Windows (PowerShell)**
 
 ```powershell
 # Terminal 1
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 1 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 1 --of 5
 # Terminal 2
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 2 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 2 --of 5
 # Terminal 3
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 3 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 3 --of 5
 # Terminal 4
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 4 --of 4
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 4 --of 5
+# Terminal 5
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M3 --worker 5 --of 5
 # Terminal de seguimiento
 cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M3 --watch
 # Al terminar todas, una sola vez
@@ -144,13 +154,15 @@ cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M3 
 
 ```bash
 # Terminal 1
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 1 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 1 --of 5
 # Terminal 2
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 2 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 2 --of 5
 # Terminal 3
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 3 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 3 --of 5
 # Terminal 4
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 4 --of 4
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 4 --of 5
+# Terminal 5
+cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M3 --worker 5 --of 5
 # Terminal de seguimiento
 cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M3 --watch
 # Al terminar todas, una sola vez

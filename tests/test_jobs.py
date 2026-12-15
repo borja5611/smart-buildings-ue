@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from sbue import jobs as J
+from sbue.paths import REPO_ROOT
 from sbue.registry import append_row, read_csv
 
 
@@ -41,6 +42,15 @@ def test_ids_del_contrato():
                                        "politica": "pid_water", "pasos": "2016"}
     assert m1["M1-29"].depends_on == [f"M1-{i}" for i in range(20, 28)]
     assert len(m1["M1-30"].depends_on) == 15
+
+
+def test_los_ficheros_de_los_trabajos_existen():
+    for block in J.BLOCKS:
+        for job in J.jobs(block):
+            for arg in job.cmd[1:]:
+                if arg.endswith((".py", ".ipynb")):
+                    assert (REPO_ROOT / arg).exists(), f"{job.id}: falta {arg}"
+            assert set(job.depends_on) <= {j.id for j in J.jobs(block)}
 
 
 def _job(marker: Path, kind: str, steps=10, **args) -> J.Job:
