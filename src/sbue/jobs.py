@@ -1,4 +1,4 @@
-"""Definición de los bloques manuales M1, M2 y M3 y su reparto entre terminales.
+"""Definición de los bloques manuales M1 a M6 y su reparto entre terminales.
 
 Cada bloque es una lista de `Job`. `assign` reparte los trabajos con LPT (primero
 el más caro, siempre al trabajador menos cargado), de forma determinista: todas
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from sbue.paths import (DATA_PROCESSED, DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT,
-                        DATA_SAMPLE, LOGS, METRICS, REPO_ROOT)
+                        DATA_RAW_V2, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT)
 
 # Un hilo por proceso: el paralelismo lo ponen las terminales.
 THREAD_ENV = {
@@ -76,6 +76,9 @@ NEW_COST = {"building_0509": 128, "building_0511": 115, "building_0512": 102,
 CORE_POLICIES = ("pid_water", "fixed_setpoint", "all_off", "explorer", "v1")
 # Dataset ampliado: dos baselines más y una segunda fuente de exploración.
 DATASET_POLICIES = CORE_POLICIES + ("pid", "bang_bang", "explorer_v1")
+# Política v2. Las variantes se comparan solo en los edificios de entrenamiento.
+V2_VARIANTS = ("v2_sin_retardo", "v2_sin_plano", "v2_prudente", "v2_ajustada")
+TEST_BUILDING = "building_train_7"
 MINI_SCENARIOS = (
     ("building_train_8", "atlanta_1"),
     ("building_train_8", "phoenix_4"),
@@ -242,7 +245,20 @@ def _m4() -> list[Job]:
     return [replace(j, id=f"M4-{n:03d}") for n, j in enumerate(js, 1)]
 
 
-BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4}
+def _m5() -> list[Job]:
+    """v2 en los 30 escenarios del kit y en los 36 nuevos."""
+    return [_episodio(f"M5-{n:02d}", "M5", b, w, "v2", FULL_STEPS, DATA_RAW_V2)
+            for n, (b, w) in enumerate(SCENARIOS + NEW_SCENARIOS, 1)]
+
+
+def _m6() -> list[Job]:
+    """Qué aporta cada pieza de v2: cuatro variantes sin el edificio de test."""
+    pares = [(b, w, p) for p in V2_VARIANTS for b, w in SCENARIOS if b != TEST_BUILDING]
+    return [_episodio(f"M6-{n:03d}", "M6", b, w, p, FULL_STEPS, DATA_RAW_V2)
+            for n, (b, w, p) in enumerate(pares, 1)]
+
+
+BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6}
 
 
 def jobs(block: str) -> list[Job]:

@@ -43,6 +43,15 @@
    -0.051875
   ]
  ],
+ "media": [
+  4.561662,
+  0.493965,
+  -4.273463,
+  -0.00243,
+  0.001015,
+  0.006969,
+  0.018962
+ ],
  "entrenado_con": [
   "building_train_1",
   "building_train_2",
@@ -54,6 +63,6 @@
  "test_edificio": "building_train_7",
  "test_mae_K": 0.0479,
  "test_mae_sin_modelo_K": 0.5396,
- "commit": "432b3d4",
- "fecha": "2026-12-15T16:56:55"
+ "commit": "e68f27d",
+ "fecha": "2026-12-15T17:02:56"
 }

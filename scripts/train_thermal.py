@@ -106,6 +106,7 @@ def main() -> int:
     MODELO.write_text(json.dumps({
         "descripcion": "coeficientes por zona = variables @ pesos (ver sbue/gemelo.py)",
         "columnas": COLS, "variables": VARIABLES, "pesos": pesos.round(6).tolist(),
+        "media": Y.mean(0).round(6).tolist(),
         "entrenado_con": sorted(set(grupo)), "cv_mae_K": round(float(res.loc["lineal", "mae_K"]), 4),
         "test_edificio": TEST, "test_mae_K": round(float(test[0]), 4),
         "test_mae_sin_modelo_K": round(float(test[1]), 4),

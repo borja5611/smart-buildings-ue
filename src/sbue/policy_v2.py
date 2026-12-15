@@ -42,13 +42,26 @@ class Parametros:
 
     margen_frio: float = 0.3    # distancia que se guarda del límite inferior de la banda
     margen_calor: float = 0.3   # y del superior
-    antelacion: int = 4         # pasos de 5 min antes de la apertura en que empieza a actuar
+    antelacion: float = 12.0    # pasos de 5 min antes de la apertura en que empieza a actuar…
+    antelacion_K: float = 2.0   # …y pasos de más por cada K que falte para llegar a la banda
     noche_min: float = 285.0    # sin nadie, solo se actúa por debajo de esto…
     noche_max: float = 305.0    # …o por encima de esto
     sesgo: float = 0.3          # rapidez con la que se corrige el modelo (0 = nunca)
     peso_confort: float = 1.0   # 1 = el de la puntuación
     peso_noche: float = 0.3     # peso de la banda nocturna
     presion_agua: float = 10.0  # 0–20
+    sin_retardo: bool = False   # ablación: cree que el sensor da la temperatura de ahora
+    sin_plano: bool = False     # ablación: el mismo modelo medio para todas las zonas
+
+
+# Variantes del bloque M6. Se comparan solo en los edificios de entrenamiento.
+VARIANTES = {
+    "v2": Parametros(),
+    "v2_sin_retardo": Parametros(sin_retardo=True),
+    "v2_sin_plano": Parametros(sin_plano=True),
+    "v2_prudente": Parametros(margen_frio=0.6, margen_calor=0.6, noche_min=288.0),
+    "v2_ajustada": Parametros(margen_frio=0.15, margen_calor=0.15),
+}
 
 
 def geometria(meta: Mapping[str, Any], om: ObsMap) -> tuple[np.ndarray, np.ndarray]:
@@ -85,13 +98,16 @@ class PoliticaV2:
         if coef is None:
             m = json.loads(Path(modelo).read_text(encoding="utf-8"))
             coef = variables(*geometria(building_meta_data, om)) @ np.array(m["pesos"])
+            if self.p.sin_plano:
+                coef = np.tile(np.array(m["media"]), (om.V, 1))
         self.c = np.asarray(coef, float)
         self.kappa = np.maximum(self.c[:, 0], 0.3) * X_W
         self.lo, self.hi = (float(x) for x in building_meta_data["comfort_temp_window"])
+        self.abre = int(building_meta_data["morning_start_hour"])
         self.i_tw = om.idx("hws_supply_water_temperature_sensor")
         b = om.building
-        self.i_ext, self.i_now, self.i_soon, self.i_occ = (
-            b[OUTSIDE_FIELD], b["comfort_mode_now"], b["comfort_mode_soon"], b["num_occupants"])
+        self.i_ext, self.i_now, self.i_occ = (
+            b[OUTSIDE_FIELD], b["comfort_mode_now"], b["num_occupants"])
         pos = om.zone_array("ahu_pos")
         self.grupos = [np.flatnonzero(pos == a.pos) for a in om.ahus]
         # Puntos de puntuación por W, con precios y emisiones medios del kit.
@@ -106,7 +122,8 @@ class PoliticaV2:
         self.s_ant = self.pred = self.acc = self.amb = None
         self.g = np.zeros(self.om.V)
         self.ts = np.zeros(self.om.V)
-        self.pronto = 0
+        self.minuto = 0      # pasos desde que cambió la hora (la obs. solo trae la hora)
+        self.hora_ant = None
         self.abierto = 0
 
     # ------------------------------------------------------------------ modelo
@@ -117,7 +134,7 @@ class PoliticaV2:
 
     def _estado(self, s, ext, conf):
         """Temperatura estimada ahora y la que tendría cada zona sin aire dentro de 5 min."""
-        if self.acc is None:
+        if self.acc is None or self.p.sin_retardo:
             return s, self._deriva(s, 0.0, 0.0, ext, conf)
         if self.pred is not None:
             error = (s - self.pred) * (1.0 + self.kappa * self.g)
@@ -133,12 +150,19 @@ class PoliticaV2:
         return t, self._deriva(t, t - s, g * (ts - t) * X_W, ext, conf)
 
     # ---------------------------------------------------------------- horario
-    def _banda(self, obs):
+    def _faltan(self, obs, hora: int) -> float:
+        """Pasos que faltan para la próxima apertura de un día laborable (inf si no hay hoy)."""
+        self.minuto = self.minuto + 1 if hora == self.hora_ant else 0
+        self.hora_ant = hora
+        if self.om.dow(obs) >= 5 or hora >= self.abre:
+            return float("inf")
+        return (self.abre - hora) * 12 - min(self.minuto, 11)
+
+    def _banda(self, obs, t):
         """(límite bajo, límite alto, peso del confort) para el próximo paso."""
         p = self.p
-        ahora, pronto = obs[self.i_now] > 0.5, obs[self.i_soon] > 0.5
+        ahora = obs[self.i_now] > 0.5
         gente = obs[self.i_occ] * 126.0 + 125.0 > 0.5
-        self.pronto = self.pronto + 1 if (pronto and not ahora) else 0
         if ahora:
             self.abierto = -1 if gente or self.abierto < 0 else self.abierto + 1
         else:
@@ -146,7 +170,8 @@ class PoliticaV2:
         hora = self.om.hour(obs)
         # Ocupado: hay gente o está por llegar. Festivo: dos horas abierto y nadie ha venido.
         activo = ahora and (gente or (hora < 12 and self.abierto < 24))
-        activo = activo or self.pronto > 12 - p.antelacion
+        fuera = np.maximum(self.lo - t, t - self.hi).mean()
+        activo = activo or self._faltan(obs, hora) <= p.antelacion + p.antelacion_K * max(fuera, 0.0)
         if activo:
             return self.lo + p.margen_frio, self.hi - p.margen_calor, p.peso_confort
         return p.noche_min, p.noche_max, p.peso_noche
@@ -213,7 +238,7 @@ class PoliticaV2:
         s, ext, tw = om.zone_temps_K(obs), float(obs[self.i_ext]), float(obs[self.i_tw])
         conf = float(obs[self.i_now] > 0.5)
         t, libre = self._estado(s, ext, conf)
-        lo, hi, peso = self._banda(obs)
+        lo, hi, peso = self._banda(obs, t)
 
         c = np.full(om.n_cont, -1.0, dtype=np.float32)
         d = np.zeros(om.n_disc, dtype=np.int32)

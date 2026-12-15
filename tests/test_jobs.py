@@ -109,3 +109,13 @@ def test_m4_separa_entrenamiento_y_test():
     # La ciudad reservada no puede aparecer en un edificio de entrenamiento nuevo.
     assert not any(w.startswith("minneapolis") for ws in J.NEW_TRAIN.values() for w in ws)
     assert sum("scripts/run_october.py" in j.cmd for j in m4) == 65
+
+
+def test_v2_variantes_sin_el_edificio_de_test():
+    from sbue import jobs as J
+    from sbue.policy_v2 import VARIANTES
+
+    assert len(J.jobs("M5")) == 30 + 36
+    assert len(J.jobs("M6")) == 4 * 25
+    assert not any(j.building == J.TEST_BUILDING for j in J.jobs("M6"))
+    assert set(J.V2_VARIANTS) | {"v2"} == set(VARIANTES)

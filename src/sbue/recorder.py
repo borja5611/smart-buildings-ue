@@ -53,10 +53,10 @@ def crear_politica(clave_o_clase, meta, spec, building: str, weather: str):
         return "explorer", ExplorerPolicy(meta, spec, building, weather)
     if clave_o_clase in ("explorer_v1", ExplorerV1Policy):
         return "explorer_v1", ExplorerV1Policy(meta, spec, building, weather)
-    if clave_o_clase == "v2":
-        from sbue.policy_v2 import PoliticaV2
+    if isinstance(clave_o_clase, str) and clave_o_clase.startswith("v2"):
+        from sbue.policy_v2 import VARIANTES, PoliticaV2
 
-        return "v2", PoliticaV2(meta, spec)
+        return clave_o_clase, PoliticaV2(meta, spec, VARIANTES[clave_o_clase])
     if isinstance(clave_o_clase, str):
         clase = POLICY_MAP["transfer" if clave_o_clase == "v1" else clave_o_clase]
         return clave_o_clase, initialize_policy(clase, meta, spec)

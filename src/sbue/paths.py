@@ -10,6 +10,7 @@ DATA_RAW_OCT = REPO_ROOT / "data" / "raw_octubre"  # simulador de octubre (M4)
 EXTRA_BUILDINGS = REPO_ROOT / "data" / "edificios"
 EXTRA_SCENARIOS = REPO_ROOT / "data" / "escenarios"
 KIT_OCTUBRE = REPO_ROOT / "data" / "kit_octubre"
+DATA_RAW_V2 = REPO_ROOT / "data" / "raw_v2"  # política v2 y variantes (M5 y M6)
 DATA_RAW_MINI = REPO_ROOT / "data" / "raw_mini"
 DATA_PROCESSED = REPO_ROOT / "data" / "processed"
 DATA_SAMPLE = REPO_ROOT / "data" / "sample"

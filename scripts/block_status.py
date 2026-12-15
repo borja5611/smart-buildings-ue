@@ -16,7 +16,7 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sbue import jobs as J
-from sbue.paths import DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT, LOGS, METRICS
+from sbue.paths import DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT, DATA_RAW_V2, LOGS, METRICS
 from sbue.registry import evaluar, read_csv, write_csv
 
 KV = {"building_train_1": (4, 39), "building_train_2": (9, 85), "building_train_4": (6, 54),
@@ -35,6 +35,8 @@ SIGUIENTE = {
     "M2": "Siguiente paso: «M2 terminado, reanuda». Analizará los datos y anunciará M3.",
     "M3": "Siguiente paso: «M3 terminado, reanuda». Cerrará los resultados y el informe.",
     "M4": "Siguiente paso: «M3 y M4 terminados, reanuda».",
+    "M5": "Siguiente paso: «La noche ha terminado, reanuda».",
+    "M6": "Siguiente paso: «La noche ha terminado, reanuda».",
 }
 
 
@@ -264,6 +266,59 @@ def cierre_m4() -> tuple[list, str]:
     return c, ""
 
 
+def _puntos(raiz: Path, escenarios, politica: str) -> list[float] | None:
+    """Puntuación de una política en cada escenario; None si falta alguno."""
+    rutas = [raiz / b / w / politica / "meta.json" for b, w in escenarios]
+    if not all(r.exists() for r in rutas):
+        return None
+    datos = [json.loads(r.read_text(encoding="utf-8")) for r in rutas]
+    return [abs(d["total_reward"]) / d["steps"] for d in datos]
+
+
+def _completos(block: str) -> tuple:
+    lista = J.jobs(block)
+    desvios = [json.loads(j.done_marker.read_text(encoding="utf-8"))["max_misalignment_K"]
+               for j in lista if j.done_marker.exists()]
+    peor = max(desvios, default=float("inf"))
+    return (f"{len(lista)} episodios con alineación < 1e-4 K", f"{len(lista)}",
+            f"{len(desvios)} (peor {peor:.1e} K)", si_no(len(desvios) == len(lista) and peor < 1e-4))
+
+
+def cierre_m5() -> tuple[list, str]:
+    """v2 frente a v1 y pid_water, con intervalo bootstrap de la diferencia."""
+    import numpy as np
+
+    c = [_completos("M5")]
+    test = [e for e in J.SCENARIOS if e[0] == J.TEST_BUILDING]
+    for nombre, raiz, esc in (("30 escenarios del kit", DATA_RAW, J.SCENARIOS),
+                              ("edificio de test", DATA_RAW, test),
+                              ("36 escenarios nuevos", DATA_RAW_EXT, J.NEW_SCENARIOS)):
+        v2 = _puntos(DATA_RAW_V2, esc, "v2")
+        for rival in ("v1", "pid_water"):
+            otro = _puntos(raiz, esc, rival)
+            if v2 is None or otro is None:
+                c.append((f"v2 frente a {rival}, {nombre}", "—", "faltan episodios", "INFO"))
+                continue
+            d = np.array(v2) - np.array(otro)
+            rng = np.random.default_rng(42)
+            ic = np.percentile(d[rng.integers(0, len(d), (10000, len(d)))].mean(1), [2.5, 97.5])
+            c.append((f"v2 frente a {rival}, {nombre} (menor es mejor)", "—",
+                      f"{np.mean(v2):.4f} / {np.mean(otro):.4f}; gana {int((d < 0).sum())} de "
+                      f"{len(d)}; diferencia IC95 [{ic[0]:+.4f}, {ic[1]:+.4f}]", "INFO"))
+    return c, ""
+
+
+def cierre_m6() -> tuple[list, str]:
+    """Media de cada variante en los edificios de entrenamiento."""
+    esc = [e for e in J.SCENARIOS if e[0] != J.TEST_BUILDING]
+    c = [_completos("M6")]
+    for v in ("v2", *J.V2_VARIANTS):
+        p = _puntos(DATA_RAW_V2, esc, v)
+        c.append((f"Puntuación media de {v} (25 escenarios)", "—",
+                  f"{sum(p) / len(p):.5f}" if p else "faltan episodios", "INFO"))
+    return c, ""
+
+
 def finalizar(block: str) -> int:
     s = situacion(block)
     estados = list(s["estados"].values())
@@ -273,7 +328,8 @@ def finalizar(block: str) -> int:
               "comandos: lo hecho se salta.")
         return 1
 
-    checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4}[block]()
+    checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4,
+                     "M5": cierre_m5, "M6": cierre_m6}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())
