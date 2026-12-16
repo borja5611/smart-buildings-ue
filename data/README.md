@@ -12,7 +12,7 @@ de uso están en [`docs/CONTRATO_DATOS.md`](../docs/CONTRATO_DATOS.md).
 | `raw_v2/` | 166 episodios de la política v2 y sus variantes (bloques M5 y M6) | no |
 | `raw_octubre/` | 65 episodios con el simulador de octubre, para comprobar la referencia publicada | no |
 | `raw_v3/` | 97 episodios de la política v3 (bloque M9) | no |
-| `ampliado/` | 1,5 millones de filas de entrenamiento con todas las columnas; se comparte en un zip | no |
+| `ampliado/` | 1,5 millones de filas de entrenamiento con todas las columnas; viene con el repositorio | sí |
 | `escenarios/`, `edificios/` | Planos y configuración de los edificios nuevos | no |
 | `processed/` | Tablas del dataset completo; las de los edificios nuevos, en `processed/nuevos/` | no |
 
