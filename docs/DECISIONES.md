@@ -1,7 +1,7 @@
 # Registro de decisiones
 
-Cada decisión con su motivo. Las nuevas se añaden al final de su tabla, sin reescribir las anteriores. Todas
-las de esta versión son del 15/12/2026.
+Cada decisión con su motivo. Las nuevas se añaden al final de su tabla, sin reescribir las anteriores. De D01 a
+D38 son del 15/12/2026; desde D39, del 16/12/2026.
 
 ## Planteamiento
 
@@ -30,6 +30,9 @@ las de esta versión son del 15/12/2026.
 | D32 | Dos muestras en git, `p4_trainval` y `p5_test`, con los retardos calculados | El dataset completo no cabe en git, y así P4 y P5 empiezan sin simular. El test va en un fichero aparte para no usarlo por error |
 | D33 | Los ficheros de P4 y P5 llevan el efecto de la orden anterior (`aire_prev_c` y tres columnas más) | El sensor va un paso por detrás. Con esas columnas, la misma ridge pasa de 0,48 a 0,12 °C de error en validación |
 | D34 | H1, H2 y H4 se repiten con el retardo, también en `building_train_7`, y se conserva la prueba original | La revisión se plantea con los datos ya vistos. Solo vale si sale en los dos grupos: H2 pasa a sostenerse; H1 y H4, no |
+| D39 | Minneapolis es siempre de test, también en edificios conocidos | Se reservó antes de simular (D31). Si esas filas entraran en entrenamiento, dejaría de ser un clima desconocido |
+| D40 | Dos muestras más en git: `p4_edificios_nuevos` y `p5_edificios_nuevos` | P4 pasa de 5 a 11 edificios para entrenar, y P5 puede medir con edificios y clima desconocidos, sin simular |
+| D41 | H4 se repite con v2 y pasa a «depende del control» | Con v2, que no oscila, el malestar sí se concentra en las primeras horas (28 de 30 escenarios) |
 
 ## Política v2
 
@@ -39,6 +42,9 @@ las de esta versión son del 15/12/2026.
 | D36 | El modelo térmico se entrena sin `building_train_7` y los parámetros se tantean con escenarios de entrenamiento | El edificio de test tiene que seguir sirviendo para medir v2 |
 | D37 | Los resultados del gemelo no se presentan como resultados | Comparte ecuaciones con v2 y la favorece. La cifra válida es la del simulador (M5) |
 | D38 | M6 compara cuatro variantes de v2 solo en los 25 escenarios de entrenamiento | Dice qué aporta cada pieza y evita elegir la variante mirando el test |
+| D42 | Se mantiene v2 aunque `v2_ajustada` puntúe 0,0001 mejor | La diferencia no tiene efecto práctico y v2 es la que se ha medido en los 66 escenarios |
+| D43 | La puntuación de v2 sale de nuestro registrador, no de `evaluate.py` | El evaluador no conoce v2, y añadirla obligaría a cambiar un fichero del kit. En los 30 escenarios de v1 los dos dan exactamente lo mismo |
+| D44 | No se simula una variante que arranque antes con frío | En el gemelo empeora la media (0,0080 frente a 0,0078). Queda como ejemplo en el bloque M7 |
 
 ## Política v1
 

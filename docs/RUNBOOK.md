@@ -136,38 +136,59 @@ cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --finali
 Cómo saber que ha ido bien: `RESUMEN_M2.md` empieza por **Resultado: HECHO**. Además de la alineación y el
 determinismo, compara los 120 episodios de las baselines con los totales que publica el kit.
 
-## La noche del 15/12/2026: M5, M3, M4 y M6
+## M3, M4, M5 y M6 — cómo repetirlos
 
-Con 8 terminales, estimado en unas 12 horas. Cada terminal hace los cuatro bloques seguidos, los más importantes primero.
+Se lanzaron la tarde y la noche del 15/12/2026. **Ya están hechos:** esto sirve para repetirlos.
 
-| Bloque | Qué hace | Episodios |
-|---|---|---|
-| M5 | Política v2 en los 30 escenarios del kit y los 36 nuevos | 66 |
-| M3 | v1 con el programa oficial | 30 |
-| M4 | v1, `pid_water` y exploradores en edificios y climas nuevos, y v1 con el kit de octubre | 173 |
-| M6 | Cuatro variantes de v2, para saber qué aporta cada pieza | 100 |
+| Bloque | Qué hace | Episodios | Duración real con 12 terminales |
+|---|---|---|---|
+| M5 | v2 en los 30 escenarios del kit y los 36 nuevos | 66 | 1 h 57 min |
+| M3 | v1 con el programa oficial | 30 | 49 min |
+| M6 | Cuatro variantes de v2, para saber qué aporta cada pieza | 100 | 2 h 30 min |
+| M4 | v1, `pid_water` y exploradores en edificios y climas nuevos, y v1 con el kit de octubre | 173 | unas 4 h 40 min de cálculo |
+
+Con 12 terminales hacen falta unos 14 GB de RAM libres. Con 8 es más lento, pero el PC queda más libre. En un equipo nuevo, antes de M4, M5 y M6 hay que generar
+los escenarios con `python scripts/prepare_extension.py`.
 
 **Windows (PowerShell)**
 
 ```powershell
-# 1. Prueba corta de v2 (unos 4 min). Seguir solo si acaba en «PRUEBA V2 OK»
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\try_v2.py
+# 1. Abre 12 ventanas con el bloque. Para otro bloque, cambia M5
+1..12 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M5 --worker $_ --of 12" }
 
-# 2. Lanzar la noche: abre 8 ventanas
-1..8 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\night.py --worker $_ --of 8" }
+# 2. Seguimiento
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M5 --watch
 
 # 3. Al terminar todas
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\night.py --cerrar
+cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M5 --finalize
 ```
 
 **macOS/Linux (bash)**
 
 ```bash
-.venv/bin/python scripts/try_v2.py
-for k in $(seq 8); do .venv/bin/python scripts/night.py --worker $k --of 8 > noche_$k.log 2>&1 & done
-.venv/bin/python scripts/night.py --cerrar
+for k in $(seq 12); do .venv/bin/python scripts/run_block.py M5 --worker $k --of 12 > M5_$k.log 2>&1 & done
+.venv/bin/python scripts/block_status.py M5 --watch
+.venv/bin/python scripts/block_status.py M5 --finalize
 ```
 
-Si se corta, se repite el paso 2 con el mismo número de terminales: lo hecho se salta. En un equipo nuevo, antes hay que generar los escenarios
-con `scripts/prepare_extension.py`.
+Si se corta, se repite el paso 1 con el mismo número de terminales: lo hecho se salta. Para encadenar los cuatro bloques en las mismas terminales está
+`scripts/night.py`.
 
+## M7 — experimentos de P4 (opcional)
+
+Prueba en el simulador las variantes de v2 que se pongan en `EXPERIMENTOS`, en `src/sbue/jobs.py`: 25 episodios por variante. Se lanza igual que los
+anteriores. Los pasos, en [ENTREGA_COMPANEROS](ENTREGA_COMPANEROS.md).
+
+## Después de las simulaciones: tablas y notebooks
+
+No simulan. En este orden:
+
+```
+python scripts/build_tables.py --raw data/raw --out data/processed
+python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos --sin-muestra
+python scripts/make_handoff.py
+python scripts/make_scores.py
+python scripts/make_comparison.py
+python scripts/make_oscillation.py
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=sbue notebooks/07_politica_v2.ipynb
+```
