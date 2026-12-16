@@ -81,6 +81,8 @@ V2_VARIANTS = ("v2_sin_retardo", "v2_sin_plano", "v2_prudente", "v2_ajustada")
 # Bloque M7, para P4: nombres de `policy_v2.VARIANTES` que se quieren probar en el simulador.
 EXPERIMENTOS = ("v2_arranque",)
 TEST_BUILDING = "building_train_7"
+# v3: con el modelo final, con el que no ha visto el edificio, y cada pieza por separado.
+V3_VARIANTS = ("v3", "v3_fold", "v3_floor", "v3_start")
 # Conjuntos de v3 (docs/v3/conjuntos.json). TEST no se usa hasta cerrar la decisión.
 D_KIT = tuple(e for e in SCENARIOS if e[0] != TEST_BUILDING)
 D_NEW = tuple((b, w) for b, ws in NEW_TRAIN.items() for w in ws)

@@ -12,11 +12,13 @@ barata). Solo cambia dos cosas, cada una apagada por defecto:
 Sin configurar nada, v3 da exactamente las mismas acciones que v2.
 """
 
+import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 
+from sbue.paths import MODELS_V3
 from sbue.policy_v2 import Parametros, PoliticaV2
 
 T0_STEPS = 48          # la decisión se toma 4 h antes de abrir
@@ -134,3 +136,17 @@ class PolicyV3(PoliticaV2):
         if active:
             return self.lo + p.margen_frio, self.hi - p.margen_calor, p.peso_confort
         return p.noche_min, p.noche_max, p.peso_noche
+
+
+def config_for(variant: str, fold: str | None = None) -> ConfigV3:
+    """Configuración de las variantes que se miden en el simulador.
+
+    `models/v3/config.json` dice qué piezas se han elegido. `fold` es el grupo cuyo modelo se
+    usa en "v3_fold": el entrenado sin ese grupo.
+    """
+    chosen = json.loads((MODELS_V3 / "config.json").read_text(encoding="utf-8"))
+    floor = 285.0 if variant == "v3_start" else chosen["night_floor_K"]
+    if variant == "v3_floor" or not chosen["learned_start"]:
+        return ConfigV3(night_floor_K=floor)
+    model = f"start_fold_{fold}.npz" if variant == "v3_fold" else "start_final.npz"
+    return ConfigV3("learned", night_floor_K=floor, learned_model_path=str(MODELS_V3 / model))
