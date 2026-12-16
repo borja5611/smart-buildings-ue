@@ -20,6 +20,7 @@ import psutil
 from sbue.paths import LOGS, REPO_ROOT
 
 KIT_COMMIT = "1fb75606d12e016463fbc63de704967c5b2bf9d5"
+KIT_URL = "https://github.com/smart-buildings-2026/starter-kit.git"
 
 
 def _git(*args: str) -> str:
@@ -39,6 +40,14 @@ def kit_commit() -> str:
     """Commit del kit oficial del que parte el repositorio."""
     return (os.environ.get("SBUE_KIT_COMMIT") or _git("merge-base", "HEAD", "upstream/main")
             or KIT_COMMIT)
+
+
+def archivo_kit(commit: str, *rutas: str) -> bytes:
+    """Ficheros del kit oficial en `commit`, en un tar. Lo descarga si no está en el repo."""
+    if not _git("cat-file", "-t", commit):
+        subprocess.run(["git", "fetch", "--quiet", "--no-tags", KIT_URL], cwd=REPO_ROOT, check=True)
+    return subprocess.run(["git", "archive", commit, *rutas], cwd=REPO_ROOT, check=True,
+                          stdout=subprocess.PIPE).stdout
 
 
 def ahora() -> str:

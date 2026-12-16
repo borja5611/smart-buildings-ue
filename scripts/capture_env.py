@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sbue.paths import RESULTS
+from sbue.registry import kit_commit
 
 
 def salida(*cmd: str) -> str:
@@ -24,10 +25,7 @@ def main() -> None:
     ficheros = {
         "python.txt": f"{sys.version}\n{platform.platform()}",
         "pip_freeze.txt": salida(sys.executable, "-m", "pip", "freeze"),
-        "kit_commit.txt": (
-            f"upstream/main: {salida('git', 'rev-parse', 'upstream/main')}\n"
-            f"merge-base:    {salida('git', 'merge-base', 'HEAD', 'upstream/main')}"
-        ),
+        "kit_commit.txt": kit_commit(),
         "repo_commit.txt": salida("git", "rev-parse", "HEAD"),
     }
     for nombre, texto in ficheros.items():

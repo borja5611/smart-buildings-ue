@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from sbue.paths import METRICS
-from sbue.registry import append_row, contexto, evaluar, iniciar_log, read_csv
+from sbue.registry import append_row, archivo_kit, contexto, evaluar, iniciar_log, read_csv
 
 KIT_OCTUBRE = "3bb6c32"
 CASOS = (
@@ -40,8 +40,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="kit_octubre_") as tmp:
         kit = Path(tmp) / "kit"
-        datos = subprocess.run(["git", "archive", KIT_OCTUBRE], cwd=ROOT, check=True,
-                               stdout=subprocess.PIPE).stdout
+        datos = archivo_kit(KIT_OCTUBRE)
         with tarfile.open(fileobj=io.BytesIO(datos)) as tar:
             tar.extractall(kit, filter="data")
         # PYTHONPATH va antes que la instalación editable del kit actual.

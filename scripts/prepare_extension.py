@@ -11,7 +11,6 @@
 import io
 import os
 import shutil
-import subprocess
 import sys
 import tarfile
 from pathlib import Path
@@ -21,6 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from sbue.jobs import NEW_SCENARIOS, ZONES
 from sbue.paths import EXTRA_BUILDINGS, EXTRA_SCENARIOS, KIT_OCTUBRE
+from sbue.registry import archivo_kit
 
 COMMIT = "3bb6c32"
 
@@ -53,8 +53,7 @@ def escenarios() -> None:
 def kit_octubre() -> None:
     politica = Path("smart_buildings/baselines/transfer_policy.py")
     if not (KIT_OCTUBRE / politica).exists():
-        datos = subprocess.run(["git", "archive", COMMIT, "smart_buildings"], cwd=ROOT,
-                               check=True, stdout=subprocess.PIPE).stdout
+        datos = archivo_kit(COMMIT, "smart_buildings")
         with tarfile.open(fileobj=io.BytesIO(datos)) as tar:
             tar.extractall(KIT_OCTUBRE, filter="data")
     shutil.copyfile(ROOT / politica, KIT_OCTUBRE / politica)

@@ -19,6 +19,7 @@ se inscribe, no crea ningún notebook en Kaggle y no envía nada.
 |---|---|
 | Repositorio | https://github.com/smart-buildings-2026/starter-kit |
 | Commit | `1fb75606d12e016463fbc63de704967c5b2bf9d5` (16/11/2026) |
+| En este repositorio | Entra en un solo commit, el primero, sin modificar. Su historial está en el repositorio de los autores |
 | Licencia | Apache 2.0; ver `LICENSE` y `NOTICE` |
 | Comprobación | `results/env/kit_commit.txt` |
 
