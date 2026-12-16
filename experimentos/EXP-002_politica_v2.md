@@ -5,7 +5,7 @@
 | Autor | Borja (P3) |
 | Fecha | 15 y 16/12/2026 |
 | Estado | terminado |
-| Versión del código | `d62825b` |
+| Versión del código | `dcc4787` |
 
 ## Hipótesis
 v1 oscila porque no sabe cuánto va a cambiar la temperatura ni cuenta con que el sensor va un paso por detrás. Una política que lo prediga

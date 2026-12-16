@@ -1,6 +1,6 @@
 # Registro de la primera simulación
 
-Bloque M1 · 15/12/2026 · PC de Borja (Ryzen 7 7800X3D) · commit `d98fb73` · **terminó sin fallos**.
+Bloque M1 · 15/12/2026 · PC de Borja (Ryzen 7 7800X3D) · commit `4b27d62` · **terminó sin fallos**.
 
 ## Comandos
 

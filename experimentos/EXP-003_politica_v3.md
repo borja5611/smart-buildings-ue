@@ -5,7 +5,7 @@
 | Autor | Borja (P3) |
 | Fecha | 16/12/2026 |
 | Estado | terminado: **resultado negativo, se mantiene v2** |
-| Versión del código | `8010f7a` (la que se midió en M9) |
+| Versión del código | `937b5ab` (la que se midió en M9) |
 
 ## Hipótesis
 Casi la mitad de la puntuación de v2 se acumula antes de las 9:00. Dos formas de gastar menos a esas horas:

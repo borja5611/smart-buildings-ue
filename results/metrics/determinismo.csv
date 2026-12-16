@@ -1,3 +1,3 @@
 fecha,commit,maquina,escenario,politica,pasos,determinista,max_diferencia,total_reward,esperado,diferencia_relativa,evaluacion,resultado,s_paso
-2026-12-15T09:19:06,d98fb73,PCBORJA,building_train_8/atlanta_1,pid_water,576,True,0.0,-14.120100212050602,,,sin valor esperado,OK,0.023528797569444433
-2026-12-15T12:28:10,eb8d8c2,PCBORJA,building_train_8/atlanta_1,pid_water,8640,True,0.0,-258.3904070891076,-280.38980270400134,0.07846004170885557,FALLO,FALLO,0.036308163275463004
+2026-12-15T09:19:06,4b27d62,PCBORJA,building_train_8/atlanta_1,pid_water,576,True,0.0,-14.120100212050602,,,sin valor esperado,OK,0.023528797569444433
+2026-12-15T12:28:10,d382818,PCBORJA,building_train_8/atlanta_1,pid_water,8640,True,0.0,-258.3904070891076,-280.38980270400134,0.07846004170885557,FALLO,FALLO,0.036308163275463004

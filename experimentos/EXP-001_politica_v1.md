@@ -5,7 +5,7 @@
 | Autor | Borja (P3) |
 | Fecha | 15/12/2026 |
 | Estado | terminado |
-| Versión del código | `e57466e` |
+| Versión del código | `1494f41` |
 
 ## Hipótesis
 Apagar los equipos cuando todas las zonas están en banda, y no dejar que el edificio se caliente de noche,
