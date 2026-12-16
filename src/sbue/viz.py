@@ -7,10 +7,11 @@ import pandas as pd
 from sbue.paths import DATA_PROCESSED, DATA_SAMPLE, FIGURES, REPO_ROOT
 
 # Un color fijo por política, en todas las figuras. Las otras tres (pid, bang_bang y
-# explorer_v1) solo salen en las tablas: con ocho colores no se distinguirían.
-COLOR = {"v1": "#257de0", "pid_water": "#f47230", "fixed_setpoint": "#00b894",
+# explorer_v1) solo salen en las tablas: con tantos colores no se distinguirían.
+COLOR = {"v2": "#6a3fc4", "v1": "#257de0", "pid_water": "#f47230", "fixed_setpoint": "#00b894",
          "all_off": "#f2a600", "explorer": "#ee7fac"}
 AZUL, NARANJA, GRIS, TINTA = "#257de0", "#f47230", "#b8b8b8", "#191919"
+MORADO = COLOR["v2"]
 BANDA = "#e4e4e4"  # relleno de la banda de confort
 
 

@@ -2,6 +2,7 @@
 
 **Qué es.** Un controlador por reglas para la climatización. Cada 5 minutos lee el estado del edificio y decide qué
 equipos encender y con qué fuerza. Sirve para cualquier edificio, porque lee de su ficha qué equipo atiende a cada zona.
+Es la primera versión: la sustituye [v2](POLITICA_V2_RESUMEN.md), con una puntuación casi 7 veces menor.
 
 **Código:** `smart_buildings/baselines/transfer_policy.py`. El original se conserva en `transfer_policy_original.py`.
 
@@ -19,6 +20,8 @@ equipos encender y con qué fuerza. Sirve para cualquier edificio, porque lee de
 
 ## Resultados: 30 escenarios, 30 días (menor es mejor)
 
+Confirmados con el evaluador oficial del kit.
+
 | | v1 | `pid_water` | `fixed_setpoint` | `pid` | `bang_bang` |
 |---|---|---|---|---|---|
 | Media | **0,0531** | 0,0579 | 0,0671 | 0,0707 | 0,2415 |
@@ -27,12 +30,13 @@ equipos encender y con qué fuerza. Sirve para cualquier edificio, porque lee de
 
 - **Tiene la mejor media y el mejor peor caso, pero no se puede afirmar que supere a `pid_water`:** casi toda su ventaja
   viene de un solo escenario (Fairbanks_1).
+- **En 36 escenarios con edificios y climas nuevos sí lo supera:** 0,0384 frente a 0,0506. En el edificio de test pierde.
 - **Gana** en Phoenix, Singapur y Fairbanks. **Pierde** en Atlanta y Denver, donde gasta más del doble que `pid_water`.
 
 ## Limitaciones
 
 - **Oscila.** Enfría de más, recalienta de más y vuelve a empezar: en Phoenix hay zonas que saltan entre 16 y 31 °C en
-  pocos minutos. Cuanto más oscila, peor puntúa. Es lo primero que hay que mejorar.
+  pocos minutos. Cuanto más oscila, peor puntúa. Es lo primero que corrige v2.
 - No prevé el efecto de su acción, ni aprovecha el aire exterior frío.
 - Gasta con el edificio vacío (un 29 % de su consumo) y usa los mismos parámetros en todos los climas.
 

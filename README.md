@@ -26,6 +26,8 @@ personas (60 %), el coste de la energía (20 %) y las emisiones (20 %).
 - Todas las políticas se han medido con la misma versión del simulador. Los valores que publica el kit son de una versión
   anterior y salen algo más bajos (`pid_water`, 0,0541). Con esa versión los reproducimos en los 20 casos comprobados.
 
+![Puntuación media de cada política en los 30 escenarios](results/figures/07_resumen.png)
+
 Detalle en los notebooks [06](notebooks/06_politica_v1.ipynb) y [07](notebooks/07_politica_v2.ipynb), y en
 [`v1_vs_baselines.csv`](results/metrics/v1_vs_baselines.csv).
 

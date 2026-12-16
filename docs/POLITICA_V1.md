@@ -2,7 +2,7 @@
 
 **Versión de una página: [POLITICA_V1_RESUMEN](POLITICA_V1_RESUMEN.md).**
 
-Código: `smart_buildings/baselines/transfer_policy.py` (rol P3). Es la referencia que P4 intentará mejorar.
+Código: `smart_buildings/baselines/transfer_policy.py` (rol P3). Su sucesora, [v2](POLITICA_V2_RESUMEN.md), la mejora con un modelo entrenado.
 
 ## Objetivo
 
@@ -66,7 +66,7 @@ python -m pytest -m "not sim" tests/test_policy_v1.py
 
 ## Resultados con 8640 pasos (30 días, 30 escenarios)
 
-Simulador actual, episodios de M2; menor es mejor. El evaluador oficial (M3) los contrastará.
+Menor es mejor. Todas las políticas con el mismo simulador. El evaluador oficial del kit (bloque M3) da para v1 exactamente la misma cifra en los 30 escenarios.
 
 | Estación | v1 | `pid_water` | `fixed_setpoint` | `pid` |
 |---|---|---|---|---|
@@ -76,9 +76,27 @@ Simulador actual, episodios de M2; menor es mejor. El evaluador oficial (M3) los
 | Phoenix | **0,0575** | 0,0756 | 0,1239 | 0,0957 |
 | Singapur | **0,0307** | 0,0448 | 0,0311 | 0,0774 |
 | **Media** | **0,0531** | 0,0579 | 0,0671 | 0,0707 |
+| Peor escenario | **0,1736** | 0,3018 | 0,2126 | 0,1876 |
 
 La diferencia media con `pid_water` es de −0,0048, con un intervalo del 95 % de −0,019 a +0,008. Contiene el cero, así que
 **no se puede afirmar que v1 sea mejor**. Sin `fairbanks_1` la diferencia baja a −0,0005.
+
+### Dónde gana y dónde pierde
+
+| Edificio | v1 | `pid_water` |
+|---|---|---|
+| building_train_1 | **0,0682** | 0,1027 |
+| building_train_2 | 0,0523 | **0,0493** |
+| building_train_4 | **0,0263** | 0,0363 |
+| building_train_5 | 0,0478 | **0,0408** |
+| building_train_7 (test) | 0,0583 | **0,0429** |
+| building_train_8 | **0,0658** | 0,0753 |
+
+- **Pierde en Atlanta y Denver por gasto.** Consume entre dos y cinco veces más energía y carbono, con un confort parecido.
+- **En el edificio de test pierde en los cinco climas.**
+- **En los edificios y climas nuevos (M4) sí gana:** 0,0384 frente a 0,0506 en 36 escenarios, con un intervalo de −0,019 a −0,006.
+
+La puntuación por escenario está en `results/metrics/v1_vs_baselines.csv`.
 
 ## Resultados con 2016 pasos (7 días)
 
@@ -127,5 +145,6 @@ kelvin mueve v1 en 0,0013 en Fairbanks y 0,0027 en Denver. Es compatible con la 
 
 ## Para P4 y P5
 
-La comparación válida con las baselines es la de los 30 escenarios con 8640 pasos, que hace el bloque M3 y
-puntúa `score_leaderboard.py`. Cualquier variante de v1 debe compararse con esos mismos pasos y escenarios.
+La política que hay que mejorar ya no es v1, sino [v2](POLITICA_V2_RESUMEN.md) (0,0077). Cualquier política nueva se compara con 8640 pasos,
+en los mismos escenarios y con `results/metrics/puntuaciones.csv`. `score_leaderboard.py` usa las referencias que publica el kit, que son de otra
+versión del simulador.

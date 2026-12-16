@@ -4,7 +4,7 @@
 |---|---|
 | Autor | Borja (P3) |
 | Fecha | 15/12/2026 |
-| Estado | en marcha: prueba corta hecha; falta M3 (30 escenarios completos) |
+| Estado | terminado |
 | Versión del código | `e57466e` |
 
 ## Hipótesis
@@ -29,8 +29,8 @@ devuelve la acción cero. Reglas en [`docs/POLITICA_V1.md`](../docs/POLITICA_V1.
 2. Evaluación completa (M3): los 30 escenarios, 8640 pasos.
 
 ## Referencia
-`pid_water`. Puntuación con 8640 pasos: 0,05414 de media y 0,21168 en su peor escenario
-(building_train_1/fairbanks_1).
+`pid_water`, ejecutada con el mismo simulador: 0,0579 de media y 0,3018 en su peor escenario (building_train_1/fairbanks_1). El kit
+publica 0,0541 y 0,2117, pero con una versión anterior del simulador.
 
 ## Resultado
 
@@ -47,7 +47,7 @@ Media de recompensa por paso; más cerca de 0 es mejor. Medido en el PC de Borja
 Diferencias con la máquina de referencia: en [`docs/DECISIONES.md`](../docs/DECISIONES.md).
 
 ### Evaluación completa, 8640 pasos
-Episodios de M2, con el mismo simulador para las dos políticas (menor es mejor):
+El mismo simulador para las dos políticas (menor es mejor). El evaluador oficial (M3) da exactamente la misma cifra para v1 en los 30 escenarios.
 
 | | v1 | `pid_water` |
 |---|---|---|
@@ -55,12 +55,20 @@ Episodios de M2, con el mismo simulador para las dos políticas (menor es mejor)
 | Mediana | 0,0444 | **0,0354** |
 | Peor escenario | **0,1736** | 0,3018 |
 
-v1 gana en 18 de 30. Diferencia media de −0,0048, intervalo del 95 % de −0,019 a +0,008. Falta el contraste con el evaluador oficial (M3).
+v1 gana en 18 de 30. Diferencia media de −0,0048, intervalo del 95 % de −0,019 a +0,008.
+
+### Edificios y climas nuevos, 8640 pasos (M4)
+
+| 36 escenarios | v1 | `pid_water` |
+|---|---|---|
+| Media | **0,0384** | 0,0506 |
+
+v1 gana en 21 de 36. Diferencia media de −0,0122, intervalo del 95 % de −0,019 a −0,006.
 
 ## Conclusión
-La hipótesis no queda demostrada: v1 mejora la media, pero la diferencia no es concluyente. Gana en climas extremos y
-pierde en Atlanta y Denver por gasto. Su defecto principal es que oscila (notebook 06). Siguiente experimento propuesto: cambiar
-solo eso.
+**La hipótesis se sostiene solo en parte.** En los 30 escenarios del kit la mejora no es concluyente: gana en climas extremos, pierde en
+Atlanta y Denver por gasto y pierde en todo el edificio de test. En los edificios nuevos sí supera a `pid_water`. Su defecto principal es que oscila (notebook 06). Lo
+corrige el [EXP-002](EXP-002_politica_v2.md).
 
 ## Registro
 `results/metrics/short_compare.csv` (M1), `puntuaciones.csv` y `oscilacion.csv` (M2), y `results/metrics/runs.csv` (M3).
