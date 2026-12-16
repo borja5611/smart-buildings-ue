@@ -86,9 +86,9 @@ En total se han simulado 766 episodios de 30 días: unos 63 años de funcionamie
 | Fichero | Tamaño | Para quién | ¿Hace falta? |
 |---|---|---|---|
 | **Acceso al repositorio de GitHub** | — | Todos | **Sí.** Ya incluye las muestras para entrenar y evaluar |
-| `1_proyecto.zip` | @Z1@ | Quien no pueda usar GitHub | Solo como alternativa |
-| `2_dataset_ampliado.zip` | @Z2@ | Persona 4 | Recomendable: 1,5 millones de filas de entrenamiento |
-| `3_dataset_completo.zip` | @Z3@ | Quien quiera las tablas enteras | No. 154 millones de filas |
+| `1_proyecto.zip` | 78 MB | Quien no pueda usar GitHub | Solo como alternativa |
+| `2_dataset_ampliado.zip` | 76 MB | Persona 4 | Recomendable: 1,5 millones de filas de entrenamiento |
+| `3_dataset_completo.zip` | 2,9 GB | Quien quiera las tablas enteras | No. 154 millones de filas |
 
 Con el repositorio basta para terminar el trabajo. Los datos en bruto del simulador (14 GB) se quedan en el PC de Borja: no los necesita ningún apartado pendiente.
 
@@ -133,7 +133,7 @@ python3.12 -m venv .venv
 .venv\Scripts\python -m pytest -m "not sim" -q
 ```
 
-En macOS y Linux, `.venv/bin/python`. **Debe terminar sin ningún `failed`.** Si algo falla, mira la tabla de errores de [INSTALL](INSTALL.md).
+En macOS y Linux, `.venv/bin/python`. **Debe terminar sin ningún `failed`.** Es normal que salgan 8 `skipped`: necesitan los datos en bruto. Si algo falla, mira la tabla de errores de [INSTALL](INSTALL.md).
 
 ### Paso 4. Abrir los notebooks
 
