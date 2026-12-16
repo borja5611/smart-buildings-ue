@@ -11,10 +11,12 @@ de uso están en [`docs/CONTRATO_DATOS.md`](../docs/CONTRATO_DATOS.md).
 | `raw_ext/` | 108 episodios en edificios y climas nuevos (bloque M4) | no |
 | `raw_v2/` | 166 episodios de la política v2 y sus variantes (bloques M5 y M6) | no |
 | `raw_octubre/` | 65 episodios con el simulador de octubre, para comprobar la referencia publicada | no |
+| `raw_v3/` | 97 episodios de la política v3 (bloque M9) | no |
+| `ampliado/` | 1,5 millones de filas de entrenamiento con todas las columnas; se comparte en un zip | no |
 | `escenarios/`, `edificios/` | Planos y configuración de los edificios nuevos | no |
 | `processed/` | Tablas del dataset completo; las de los edificios nuevos, en `processed/nuevos/` | no |
 
-**Para entrenar, empieza por [ENTREGA_COMPANEROS](../docs/ENTREGA_COMPANEROS.md).** Para probar código basta con el mini-dataset de `sample/` (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
+**Para entrenar, empieza por el [informe final](../docs/INFORME_FINAL.md) y la [guía de los datos](../docs/ENTREGA_COMPANEROS.md).** Para probar código basta con el mini-dataset de `sample/` (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
 
 ```python
 import pandas as pd

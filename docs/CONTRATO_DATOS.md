@@ -157,5 +157,5 @@ filas, pasos casi idénticos del mismo edificio caerían en entrenamiento y en v
 | Tablas del mini | `python scripts/build_tables.py --raw data/raw_mini --out data/sample` |
 | Tablas completas | `python scripts/build_tables.py --raw data/raw --out data/processed` |
 | Episodios de los edificios nuevos (bloque M4) | `python scripts/run_block.py M4 --worker k --of N` |
-| Tablas de los edificios nuevos | `python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos --sin-muestra` |
+| Tablas de los edificios nuevos | `python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos` |
 | Muestras para P4 y P5 | `python scripts/make_handoff.py` |

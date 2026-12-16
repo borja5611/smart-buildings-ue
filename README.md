@@ -23,6 +23,8 @@ personas (60 %), el coste de la energía (20 %) y las emisiones (20 %).
 
 - **v2 gana a v1 y a `pid_water` en los 30 escenarios**, y también en los 36 con edificios o climas nuevos (0,0109 frente a 0,0384 y 0,0506).
 - **v1 no supera a `pid_water` de forma concluyente:** gana en 18 de 30 y el intervalo de la diferencia contiene el cero.
+- **Una versión posterior, v3, se descartó:** mejora un 2,4 % en el kit, pero nada en edificios nuevos ([informe](docs/v3/INFORME_V3.md)).
+- **La puntuación de v2 está comprobada** con el evaluador oficial, que da exactamente la misma, y con la versión anterior del simulador.
 - Todas las políticas se han medido con la misma versión del simulador. Los valores que publica el kit son de una versión
   anterior y salen algo más bajos (`pid_water`, 0,0541). Con esa versión los reproducimos en los 20 casos comprobados.
 
@@ -53,7 +55,7 @@ Los modelos de predicción (d, e), el análisis no supervisado, la evaluación f
 Hace falta **Python 3.12** exactamente. En Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/borja5611/smart-buildings-ue.git
+git clone -b p1-p2-p3 https://github.com/borja5611/smart-buildings-ue.git
 cd smart-buildings-ue
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -82,6 +84,8 @@ Los resultados se obtienen en bloques de simulaciones que se reparten entre vari
 | 5 | M4 | Edificios y climas nuevos. Antes: `python scripts/prepare_extension.py` | 4,7 h de cálculo (N = 12) |
 | 6 | M5 | v2 en los 66 escenarios | 2 h (N = 12) |
 | 7 | M6 | Variantes de v2, para saber qué aporta cada pieza | 2,5 h (N = 12) |
+| 8 | S1 y M9 | v3: datos para aprender el arranque y medición completa | 4,7 h (N = 8) |
+| 9 | M8 | v2 con el evaluador oficial y con el simulador anterior | 1,5 h (N = 8) |
 
 Cada bloque se cierra con `python scripts/block_status.py BLOQUE --finalize`, que comprueba los resultados. Después se calculan las
 tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se ejecutan los notebooks por orden. Comandos completos en
@@ -93,7 +97,7 @@ tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se 
 ├── notebooks/         análisis, por orden
 ├── src/sbue/          nuestro código: datos, modelo térmico y política v2
 ├── scripts/           simulaciones, tablas y comprobaciones
-├── models/            modelo térmico entrenado
+├── models/            modelos entrenados
 ├── data/              muestras versionadas y explicación del dataset
 ├── results/           métricas, figuras y registros de cada bloque
 ├── experimentos/      una ficha por experimento
@@ -111,7 +115,7 @@ tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se 
 | P4 Modelos y optimización | Persona 4 |
 | P5 Evaluación e informe | Persona 5 |
 
-Quien continúe debe empezar por la [guía para P4 y P5](docs/ENTREGA_COMPANEROS.md). El estado de cada tarea está en el
+**Quien continúe debe empezar por el [informe final y guía](docs/INFORME_FINAL.md).** El estado de cada tarea está en el
 [tablero](docs/TABLERO.md).
 
 ## Licencia

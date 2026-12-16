@@ -74,7 +74,3 @@
 - `results/v3/s1/building_train_8__fairbanks_8.parquet`
 - `results/v3/s1/building_train_8__phoenix_4.parquet`
 - `results/v3/s1/building_train_8__singapore_7.parquet`
-
-## Siguiente paso
-
-Siguiente paso: «S1 terminado, reanuda».

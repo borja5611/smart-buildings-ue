@@ -9,7 +9,7 @@ Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
 | P5: evaluación, conclusiones e informe PDF | lunes 21/12/2026 |
 | **Entrega en Canvas** | **martes 22/12/2026** |
 
-**P1, P2 y P3 están terminadas.** Faltan P4 y P5.
+**P1, P2 y P3 están terminadas.** Faltan P4, P5 y el cierre de la persona 3. Qué tiene que hacer cada uno, paso a paso: [INFORME_FINAL](INFORME_FINAL.md).
 
 ## P1 · Coordinación e integración
 
@@ -49,6 +49,9 @@ Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
 | P3.6 | Probar en varios climas y tamaños | P3 | Borja | 17/12/2026 | hecho | `results/metrics/short_compare.csv` |
 | P3.7 | Código y nota de una página | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V1_RESUMEN](POLITICA_V1_RESUMEN.md) |
 | P3.8 | Extensión: política v2 con un modelo entrenado | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V2_RESUMEN](POLITICA_V2_RESUMEN.md), [notebook 07](../notebooks/07_politica_v2.ipynb) |
+| P3.9 | Extensión: política v3, medida y descartada | P3 | Borja | 17/12/2026 | hecho | [INFORME_V3](v3/INFORME_V3.md) |
+| P3.10 | Comprobar v2 con el evaluador oficial y con el simulador anterior | P3 | Borja | 17/12/2026 | hecho | [VALIDACIONES_V2](v3/VALIDACIONES_V2.md) |
+| P3.11 | Texto de control para el PDF, revisión del notebook 08, prueba desde cero y defensa | P3 | Persona 3 | 21/12/2026 | pendiente; propuesta | [guía](INFORME_FINAL.md) |
 
 ## P4 · Modelos y optimización
 
@@ -57,7 +60,7 @@ Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
 | P4.1 | Modelos de regresión para `dT_next` (rúbrica d) | P4 | Persona 4 | 20/12/2026 | pendiente | |
 | P4.2 | Modelos de clasificación para `out_of_band_next_1h` (rúbrica d) | P4 | Persona 4 | 20/12/2026 | pendiente | |
 | P4.3 | Optimización de hiperparámetros con `GroupKFold` por edificio (rúbrica e) | P4 | Persona 4 | 20/12/2026 | pendiente | |
-| P4.4 | Opcional: mejorar v2 con un cambio por experimento y una ficha para cada uno | P4 | Persona 4 | 20/12/2026 | pendiente | [guía](ENTREGA_COMPANEROS.md), [plantilla](../experimentos/EXP-000_plantilla.md) |
+| P4.4 | Opcional: mejorar v2 con un cambio por experimento y una ficha para cada uno | P4 | Persona 4 | 20/12/2026 | pendiente | [runbook](RUNBOOK.md), [plantilla](../experimentos/EXP-000_plantilla.md) |
 
 ## P5 · Evaluación e informe
 

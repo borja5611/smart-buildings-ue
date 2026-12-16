@@ -1,6 +1,7 @@
-# Guía para continuar: P4 y P5
+# Guía de los datos para P4 y P5
 
-Qué recibís, cómo empezar y qué falta. La entrega en Canvas es el **22/12/2026**.
+Qué ficheros hay, qué significan y cómo usarlos sin hacer trampas. **Las tareas de cada persona, la instalación y el calendario están en el
+[informe final](INFORME_FINAL.md).**
 
 ## Lo esencial
 
@@ -17,11 +18,9 @@ Qué recibís, cómo empezar y qué falta. La entrega en Canvas es el **22/12/20
   Gana en los 66 escenarios probados.
 - **No tenéis que simular nada.** Todo lo necesario para P4 y P5 está en el repositorio.
 
-## Empezar en 10 minutos
+## Ejemplo mínimo
 
-1. Clonad el repositorio e id a la rama `p1-p2-p3`.
-2. Instalad con [INSTALL](INSTALL.md).
-3. Ejecutad esto desde la raíz del repositorio. Está probado y tarda unos segundos:
+Con el proyecto instalado ([informe final](INFORME_FINAL.md), apartado 4), ejecutad esto desde la raíz. Tarda unos segundos:
 
 ```python
 import sys; sys.path.insert(0, "src")
@@ -56,7 +55,15 @@ Debe salir un error medio de **0,12 °C** y un R² de **0,985**. Suponer que la 
 Todos están en git, tienen las mismas columnas y están revisados: sin duplicados, sin nulos inesperados y bien alineados en el tiempo
 (notebook [05](../notebooks/05_preprocesamiento.ipynb)). Las columnas están explicadas en [CONTRATO_DATOS](CONTRATO_DATOS.md).
 
-Si queréis más filas, pedidle a Borja `data/processed/trainval_sample.parquet` (un millón, 38 MB) o el dataset completo (154 millones, 3 GB).
+**Si queréis más filas,** usad `2_dataset_ampliado.zip`. Se descomprime en la raíz del proyecto y tiene las mismas columnas:
+
+| Fichero en `data/ampliado/` | Filas | Sustituye a |
+|---|---|---|
+| `p4_trainval_1M.parquet` | 1.000.000 | `p4_trainval.parquet` |
+| `p4_edificios_nuevos_500k.parquet` | 500.000 | `p4_edificios_nuevos.parquet` |
+
+No juntéis la muestra grande con la pequeña: comparten filas. Las tablas completas (154 millones de filas) **no tienen** las cuatro columnas del
+párrafo siguiente e incluyen el test; si las usáis, quedaos solo con `split == "trainval"`.
 
 **Usad las cuatro columnas `aire_prev_c`, `aire_prev2_c`, `caudal_prev_w_k` y `superficie_m2`.** El sensor de zona va un paso por detrás: lo que
 cambia ahora se debe a la orden anterior, y esas columnas la resumen. Sin ellas, la misma ridge se queda en 0,48 °C. `construir_features` las usa
@@ -68,36 +75,6 @@ solo. Comparar con y sin ellas es un buen experimento para el informe.
 2. **Se valida por edificio**, con `GroupKFold`. Si se parte al azar, el modelo ve filas casi iguales en los dos lados y
    el resultado sale falsamente bueno.
 3. **El escalado va dentro del `Pipeline`**, como en el ejemplo.
-
-## P4 · Modelos y optimización (rúbrica d y e) — 20/12/2026
-
-Vuestro notebook: `notebooks/08_modelos.ipynb`.
-
-- [ ] Comparar al menos tres modelos vistos en clase para `dT_next`. Los árboles parten con ventaja, porque el efecto del aire depende
-      de que la compuerta esté abierta.
-- [ ] Lo mismo para `out_of_band_next_1h`.
-- [ ] Ajustar hiperparámetros con búsqueda y `GroupKFold`, y enseñar el error de entrenamiento junto al de validación.
-- [ ] Ver si con más edificios se generaliza mejor: entrenad con los 5 del kit y probad en los 6 nuevos, y luego validad con los 11. Como punto de
-      partida, `HistGradientBoosting` entrenado solo con los 5 falla 0,039 °C en los nuevos; suponer que nada cambia, 0,27 °C.
-- [ ] Justificar por escrito cada elección.
-
-La política v2 ya está hecha y medida ([una página](POLITICA_V2_RESUMEN.md), notebook [07](../notebooks/07_politica_v2.ipynb)). Enlaza con vuestra parte, porque
-compara cuatro modelos con validación por edificio. Citadla en el apartado d.
-
-Cada experimento cambia **una sola cosa** y tiene su ficha ([plantilla](../experimentos/EXP-000_plantilla.md)).
-
-## P5 · Evaluación e informe (rúbrica f y g) — 21/12/2026
-
-Vuestro notebook: `notebooks/09_evaluacion.ipynb`.
-
-- [ ] Agrupar zonas con `firma_termica.parquet` y añadir el grupo como variable. Así se combinan modelos supervisados y no supervisados, que
-      el enunciado valora.
-- [ ] Evaluar el modelo final **una sola vez** en los dos ficheros `p5_…`: MAE, RMSE y R²; matriz de confusión, F1 y curva ROC.
-- [ ] Analizar dónde falla: por política, por clima y en los saltos bruscos.
-- [ ] Resultados de las políticas: ya están en `results/metrics/comparacion_pareada.csv` y en las figuras `results/figures/07_*.png`.
-- [ ] Conclusiones: qué funciona, qué no, límites y mejoras.
-- [ ] Informe PDF de 8 a 12 páginas, **sin código**. Los apartados 1, 2, 3 y 7 ya tienen borrador en `entrega/informe/`, con los resultados finales.
-- [ ] Antes de entregar, hacer público el repositorio y poner su enlace en el PDF.
 
 ## Lo que conviene saber de los datos
 

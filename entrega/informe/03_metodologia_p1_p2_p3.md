@@ -123,3 +123,26 @@ tamaño de cada zona, a 0,0124 y con cuatro veces más cambios bruscos.
 el 40 % de las zonas siguen frías al abrir. Arrancar antes no compensa, según una estimación sin simular, porque se gasta en calefacción lo que se gana en confort.
 
 *Figuras propuestas: `results/figures/07_resumen.png`, `07_edificios.png` y `07_v1_v2_zona.png`. Detalle: `notebooks/07_politica_v2.ipynb`.*
+
+## 3.6. Política v3: una mejora que no se mantuvo
+
+Casi la mitad de la puntuación de v2 se acumula antes de las 9:00. v3 intenta gastar menos a esas horas con dos cambios: un modelo que aprende a qué hora arrancar
+cada mañana y un mínimo nocturno de 279 K en lugar de 285.
+
+La hora de arranque se planteó como una decisión diaria. El valor de cada opción se midió en el simulador con Montecarlo, en 150 mañanas, y se generalizó con un bosque aleatorio,
+elegido entre nueve configuraciones con validación cruzada por edificio.
+
+| Escenarios | v2 | v3 | Mejora | IC 95 % de la diferencia |
+|---|---|---|---|---|
+| 25 del kit, sin haber visto el edificio | 0,00793 | 0,00773 | 2,4 % | de −0,00037 a −0,00006 |
+| 24 de edificios nuevos | 0,01034 | 0,01035 | −0,1 % | de −0,00013 a +0,00017 |
+
+**No se adoptó.** Se había fijado de antemano una mejora mínima del 2 % en los edificios nuevos. Dos de ellos, que ya pasaban frío al abrir, empeoran lo suficiente para anular
+el ahorro de los demás. El test no se utilizó.
+
+*Figura propuesta: `results/figures/08_v3_por_escenario.png`. Detalle: `docs/v3/INFORME_V3.md`.*
+
+## 3.7. Comprobaciones de v2
+
+El evaluador oficial del kit da a v2 exactamente la misma puntuación que el programa propio, en los 30 escenarios. Con la versión anterior del simulador, v2 obtiene 0,0078 y
+también gana en todos a v1 (0,0489) y a `pid_water` (0,0541).

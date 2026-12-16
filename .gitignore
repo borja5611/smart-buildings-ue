@@ -57,9 +57,9 @@ data/escenarios/
 data/kit_octubre/
 data/raw_ext/
 data/raw_octubre/
-data/raw_ensayo/
-# Politica v2: se regeneran con scripts/try_v2.py y run_block.py M5
+# Politica v2: se regeneran con run_block.py M5 y M6
 data/raw_v2/
-data/raw_v2_prueba/
 # Politica v3: se regeneran con run_block.py M9 y M10
 data/raw_v3/
+# Muestras grandes para compartir fuera de git (make_handoff.py --ampliado)
+data/ampliado/

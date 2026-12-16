@@ -281,8 +281,3 @@
 - `data/raw`
 - `results/metrics/determinismo.csv`
 - `results/metrics/sensibilidad.csv`
-
-## Siguiente paso
-
-Hay fallos. Revisa este resumen: «M2 ha fallado, revisa RESUMEN_M2.md».
-Para repetir solo lo fallido: `python scripts/run_block.py M2 --force-job M2-241`

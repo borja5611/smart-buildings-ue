@@ -93,7 +93,3 @@
 ## Ficheros generados
 
 - `data/raw_v2`
-
-## Siguiente paso
-
-Siguiente paso: «La noche ha terminado, reanuda».

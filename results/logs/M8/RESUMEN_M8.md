@@ -86,7 +86,3 @@
 - `data/raw_octubre`
 - `results/logs/M8/pytest_sim.ok`
 - `smart_buildings/results/full_v2`
-
-## Siguiente paso
-
-Siguiente paso: «M8 terminado, reanuda».

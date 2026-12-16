@@ -70,7 +70,3 @@
 - `results/metrics/short_compare.csv`
 - `results/metrics/smoke.csv`
 - `results/metrics/velocidad.csv`
-
-## Siguiente paso
-
-Siguiente paso: «M1 terminado, reanuda». Procesará los resultados y anunciará M2.

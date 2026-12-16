@@ -11,9 +11,8 @@ No hace falta GPU ni conexión a Internet una vez instaladas las dependencias.
 ## Pasos en Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/borja5611/smart-buildings-ue.git
+git clone -b p1-p2-p3 https://github.com/borja5611/smart-buildings-ue.git
 cd smart-buildings-ue
-git switch p1-p2-p3
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -29,9 +28,8 @@ python -m ipykernel install --user --name sbue --display-name "Python (sbue)"
 ## Pasos en macOS y Linux (bash)
 
 ```bash
-git clone https://github.com/borja5611/smart-buildings-ue.git
+git clone -b p1-p2-p3 https://github.com/borja5611/smart-buildings-ue.git
 cd smart-buildings-ue
-git switch p1-p2-p3
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

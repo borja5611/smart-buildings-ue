@@ -30,19 +30,6 @@ REF_2016 = {
     ("building_train_8/phoenix_4", "pid_water"): -0.14179,
     ("building_train_1/fairbanks_1", "pid_water"): -0.37867,
 }
-SIGUIENTE = {
-    "M1": "Siguiente paso: «M1 terminado, reanuda». Procesará los resultados y anunciará M2.",
-    "M2": "Siguiente paso: «M2 terminado, reanuda». Analizará los datos y anunciará M3.",
-    "M3": "Siguiente paso: «M3 terminado, reanuda». Cerrará los resultados y el informe.",
-    "M4": "Siguiente paso: «M3 y M4 terminados, reanuda».",
-    "M5": "Siguiente paso: «La noche ha terminado, reanuda».",
-    "M6": "Siguiente paso: «La noche ha terminado, reanuda».",
-    **{b: f"Siguiente paso: «{b} terminado, reanuda»." for b in
-       ("S0", "G1", "G2", "S1", "M8", "M9", "M10")},
-    "M7": "Escribe la ficha del experimento en `experimentos/` con estos números.",
-}
-
-
 def en_marcha(block: str) -> dict[str, dict]:
     """Trabajos en curso, según los ficheros de estado de terminales vivas."""
     activos = {}
@@ -482,10 +469,9 @@ def finalizar(block: str) -> int:
     L += ["", "## Ficheros generados", "", *[f"- `{g}`" for g in generados], extra,
           "## Siguiente paso", ""]
     if ok:
-        L.append(SIGUIENTE[block])
+        L.append("El bloque está cerrado. Los pasos siguientes están en `docs/RUNBOOK.md`.")
     else:
-        L.append("Hay fallos. Revisa este resumen: «" + block
-                 + " ha fallado, revisa RESUMEN_" + block + ".md».")
+        L.append("Hay fallos. Mira el registro de cada trabajo en `results/logs/" + block + "/jobs/`.")
         if fallidos:
             L.append("Para repetir solo lo fallido: `python scripts/run_block.py " + block + " "
                      + " ".join(f"--force-job {i}" for i in fallidos) + "`")

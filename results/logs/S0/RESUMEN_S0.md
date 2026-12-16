@@ -27,7 +27,3 @@
 ## Ficheros generados
 
 - `results/v3/s0.json`
-
-## Siguiente paso
-
-Siguiente paso: «S0 terminado, reanuda».

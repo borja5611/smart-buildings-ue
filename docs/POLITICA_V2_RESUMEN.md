@@ -65,7 +65,7 @@ accion = politica.get_action(obs)
 |---|---|
 | Volver a entrenar el modelo (3 min) | `python scripts/train_thermal.py` |
 | Probar cambios sin simular | `python scripts/evaluate_twin.py --policies v2 --buildings building_train_8` |
-| Probar en el simulador (4 min) | `python scripts/try_v2.py` |
+| Probar en el simulador (unos 10 min por escenario) | `python scripts/generate_dataset.py --scenario building_train_8/atlanta_1 --policy v2 --steps 8640 --out data/raw_prueba` |
 
 El **gemelo** de `evaluate_twin.py` es una copia rápida del edificio, aprendida de los datos. Predijo 0,0075 para v2 antes de simular; el simulador dio 0,0077.
 Con `pid_water` se equivoca más, así que el resultado final debe salir siempre del simulador.

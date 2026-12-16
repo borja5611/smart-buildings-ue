@@ -25,7 +25,6 @@ POLICIES = ["pid_water", "fixed_setpoint", "all_off", "explorer", "v1", "pid", "
             "explorer_v1"]
 STATIONS = ["atlanta", "denver", "fairbanks", "phoenix", "singapore"]  # las del kit
 NEW_STATION = "minneapolis"  # solo en los escenarios nuevos (M4) y siempre de test
-SAMPLE_ROWS = 200_000
 SEED = 42
 
 # Las 9 magnitudes de reward_components (el décimo campo es el timestamp).

@@ -122,7 +122,3 @@
 ## Ficheros generados
 
 - `data/raw_v3`
-
-## Siguiente paso
-
-Siguiente paso: «M9 terminado, reanuda».

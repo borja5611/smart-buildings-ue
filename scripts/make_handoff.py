@@ -11,8 +11,12 @@
 Las muestras de filas ya llevan los retardos y el efecto de la orden anterior, que es la que se
 nota en `dT_next` (el sensor de zona va un paso por detrás). Se hacen a partir de
 data/processed, data/raw y data/raw_ext.
+
+Con `--ampliado CARPETA` crea solo las dos de entrenamiento, con 1.000.000 y 500.000 filas, para
+compartirlas fuera de git.
 """
 
+import argparse
 import shutil
 import sys
 from pathlib import Path
@@ -71,15 +75,26 @@ def anadir_fisicas(ruta: Path, raw: Path, escenarios: Path) -> None:
 def main() -> int:
     kit = DATA_PROCESSED / "zona_paso.parquet", DATA_RAW, KIT_SCENARIOS
     nuevos = DATA_PROCESSED / "nuevos" / "zona_paso.parquet", DATA_RAW_EXT, EXTRA_SCENARIOS
-    for nombre, filas, parte, (tabla, raw, escenarios) in (
-            ("p4_trainval", 300_000, "trainval", kit), ("p5_test", 100_000, "test", kit),
-            ("p4_edificios_nuevos", 200_000, "trainval", nuevos),
-            ("p5_edificios_nuevos", 80_000, "test", nuevos)):
-        destino = DATA_SAMPLE / f"{nombre}.parquet"
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ampliado", type=Path, metavar="CARPETA")
+    grande = ap.parse_args().ampliado
+    muestras = (("p4_trainval", 300_000, "trainval", kit), ("p5_test", 100_000, "test", kit),
+                ("p4_edificios_nuevos", 200_000, "trainval", nuevos),
+                ("p5_edificios_nuevos", 80_000, "test", nuevos))
+    if grande:
+        grande = grande.resolve()
+        grande.mkdir(parents=True, exist_ok=True)
+        muestras = (("p4_trainval_1M", 1_000_000, "trainval", kit),
+                    ("p4_edificios_nuevos_500k", 500_000, "trainval", nuevos))
+    for nombre, filas, parte, (tabla, raw, escenarios) in muestras:
+        destino = (grande or DATA_SAMPLE) / f"{nombre}.parquet"
         n = write_row_sample(tabla, destino, filas, filtro=parte, con_retardos=True)
         anadir_fisicas(destino, raw, escenarios)
-        print(f"{destino.relative_to(ROOT)}: {n:,} filas, {destino.stat().st_size / 1024**2:.1f} MB")
-    shutil.copyfile(DATA_PROCESSED / "zona_estatica.parquet", DATA_SAMPLE / "firma_termica.parquet")
+        print(f"{destino}: {n:,} filas, {destino.stat().st_size / 1024**2:.1f} MB")
+    if not grande:
+        shutil.copyfile(DATA_PROCESSED / "zona_estatica.parquet",
+                        DATA_SAMPLE / "firma_termica.parquet")
     return 0
 
 

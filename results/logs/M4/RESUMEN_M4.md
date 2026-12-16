@@ -198,7 +198,3 @@
 
 - `data/raw_ext`
 - `data/raw_octubre`
-
-## Siguiente paso
-
-Siguiente paso: «M3 y M4 terminados, reanuda».

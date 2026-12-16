@@ -224,7 +224,3 @@
 - `results/v3/gemelo/building_train_8__singapore_7__none_281.json`
 - `results/v3/gemelo/building_train_8__singapore_7__none_283.json`
 - `results/v3/gemelo/building_train_8__singapore_7__start_285.json`
-
-## Siguiente paso
-
-Siguiente paso: «G1 terminado, reanuda».

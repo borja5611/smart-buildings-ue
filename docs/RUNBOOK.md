@@ -1,191 +1,69 @@
-# Runbook: cómo lanzar cada bloque
+# Cómo repetir las simulaciones
 
-Las simulaciones se lanzan a mano, en varias terminales a la vez. Cada terminal ejecuta su parte
-del bloque y todas calculan el mismo reparto, así que **todas deben usar el mismo valor de `--of`**.
+**No hace falta para P4 ni P5:** todo está ya simulado. Esto sirve para repetirlo o para lanzar un experimento nuevo.
 
-## Reglas comunes
+Las simulaciones se agrupan en bloques. Cada bloque se reparte entre varias terminales, y todas deben usar el mismo número total (`--of`).
 
-- **Seguimiento:** `block_status.py <BLOQUE> --watch` muestra el progreso y la hora estimada de fin.
-- **Si se corta** (Ctrl+C, reinicio, cierre de la terminal): repite el mismo comando. Lo hecho se salta.
-- **Si un trabajo falla:** el resto sigue. El log está en `results/logs/<BLOQUE>/jobs/<trabajo>.log`.
-  Para repetirlo: `python scripts/run_block.py <BLOQUE> --force-job <trabajo>`.
-- **Al acabar todas las terminales:** `block_status.py <BLOQUE> --finalize`, una sola vez. Comprueba
-  los resultados y escribe `results/logs/<BLOQUE>/RESUMEN_<BLOQUE>.md`.
-- **Nº de terminales:** lo calcula `docs/PLAN_RECURSOS.md` con la RAM libre. Si cierras programas,
-  ejecuta otra vez `scripts/plan_recursos.py` y usa el N nuevo en todas las terminales.
+## Lanzar un bloque
 
-## M1 — cómo lanzarlo
-
-Pruebas, mini-dataset y comprobación de la política v1: 30 trabajos.
-
-- **Terminales:** 5, más una de seguimiento.
-- **Duración estimada:** 10–20 minutos. Se afina con la ETA en cuanto acaban los primeros trabajos.
-- **Al terminar:** lanza el comando `--finalize` y Siguiente paso: «M1 terminado, reanuda»**.
+Desde la raíz del repositorio. Cambia `M5` por el bloque y `8` por el número de terminales.
 
 **Windows (PowerShell)**
 
 ```powershell
-# Terminal 1
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 1 --of 5
-# Terminal 2
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 2 --of 5
-# Terminal 3
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 3 --of 5
-# Terminal 4
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 4 --of 5
-# Terminal 5
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M1 --worker 5 --of 5
-# Terminal de seguimiento
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M1 --watch
-# Al terminar todas, una sola vez
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M1 --finalize
+# 1. Abre 8 ventanas
+1..8 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd '$PWD'; .venv\Scripts\python scripts\run_block.py M5 --worker $_ --of 8" }
+# 2. Progreso
+.venv\Scripts\python scripts\block_status.py M5 --watch
+# 3. Al terminar, una sola vez
+.venv\Scripts\python scripts\block_status.py M5 --finalize
 ```
 
-**macOS/Linux (bash)**
+**macOS y Linux (bash)**
 
 ```bash
-# Terminal 1
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 1 --of 5
-# Terminal 2
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 2 --of 5
-# Terminal 3
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 3 --of 5
-# Terminal 4
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 4 --of 5
-# Terminal 5
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M1 --worker 5 --of 5
-# Terminal de seguimiento
-cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M1 --watch
-# Al terminar todas, una sola vez
-cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M1 --finalize
-```
-
-Cómo saber que ha ido bien: `RESUMEN_M1.md` empieza por **Resultado: HECHO**. «OK plataforma»
-significa una diferencia pequeña por usar otra CPU u otro sistema operativo, y es aceptable.
-
-## M2 — cómo lanzarlo
-
-Dataset ampliado: 30 escenarios × 8 políticas × 30 días (8640 pasos), más la prueba de determinismo completa y
-cinco pruebas de sensibilidad al redondeo y la construcción de las tablas. Son 247 trabajos y 2,1 millones de pasos de simulación.
-
-- **Terminales:** 8, más una de seguimiento. Necesita unos 14 GB de RAM libres; con menos, usa 6 en todas.
-- **Duración estimada:** 5–6 horas. La cifra viva es la ETA de `--watch`.
-- **Disco:** unos 10 GB entre episodios y tablas.
-- Al final, una terminal espera a las demás para construir las tablas: es normal que diga «M2-247 espera a…».
-- **Al terminar:** lanza `--finalize` y Siguiente paso: «M2 terminado, reanuda»**.
-- El PC se puede usar mientras tanto. Si va lento, cierra una terminal con Ctrl+C y relánzala más tarde.
-
-**Windows, todo de una vez:** este comando abre las 8 ventanas.
-
-```powershell
-1..8 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker $_ --of 8" }
-```
-
-O una a una:
-
-**Windows (PowerShell)**
-
-```powershell
-# Terminal 1
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 1 --of 8
-# Terminal 2
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 2 --of 8
-# Terminal 3
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 3 --of 8
-# Terminal 4
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 4 --of 8
-# Terminal 5
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 5 --of 8
-# Terminal 6
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 6 --of 8
-# Terminal 7
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 7 --of 8
-# Terminal 8
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M2 --worker 8 --of 8
-# Terminal de seguimiento
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M2 --watch
-# Al terminar todas, una sola vez
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M2 --finalize
-```
-
-**macOS/Linux (bash)**
-
-```bash
-# Terminal 1
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 1 --of 8
-# Terminal 2
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 2 --of 8
-# Terminal 3
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 3 --of 8
-# Terminal 4
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 4 --of 8
-# Terminal 5
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 5 --of 8
-# Terminal 6
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 6 --of 8
-# Terminal 7
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 7 --of 8
-# Terminal 8
-cd D:/smart-buildings-ue && .venv/bin/python scripts/run_block.py M2 --worker 8 --of 8
-# Terminal de seguimiento
-cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --watch
-# Al terminar todas, una sola vez
-cd D:/smart-buildings-ue && .venv/bin/python scripts/block_status.py M2 --finalize
-```
-
-Cómo saber que ha ido bien: `RESUMEN_M2.md` empieza por **Resultado: HECHO**. Además de la alineación y el
-determinismo, compara los 120 episodios de las baselines con los totales que publica el kit.
-
-## M3, M4, M5 y M6 — cómo repetirlos
-
-Se lanzaron la tarde y la noche del 15/12/2026. **Ya están hechos:** esto sirve para repetirlos.
-
-| Bloque | Qué hace | Episodios | Duración real con 12 terminales |
-|---|---|---|---|
-| M5 | v2 en los 30 escenarios del kit y los 36 nuevos | 66 | 1 h 57 min |
-| M3 | v1 con el programa oficial | 30 | 49 min |
-| M6 | Cuatro variantes de v2, para saber qué aporta cada pieza | 100 | 2 h 30 min |
-| M4 | v1, `pid_water` y exploradores en edificios y climas nuevos, y v1 con el kit de octubre | 173 | unas 4 h 40 min de cálculo |
-
-Con 12 terminales hacen falta unos 14 GB de RAM libres. Con 8 es más lento, pero el PC queda más libre. En un equipo nuevo, antes de M4, M5 y M6 hay que generar
-los escenarios con `python scripts/prepare_extension.py`.
-
-**Windows (PowerShell)**
-
-```powershell
-# 1. Abre 12 ventanas con el bloque. Para otro bloque, cambia M5
-1..12 | ForEach-Object { Start-Process powershell -ArgumentList '-NoExit','-Command',"cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\run_block.py M5 --worker $_ --of 12" }
-
-# 2. Seguimiento
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M5 --watch
-
-# 3. Al terminar todas
-cd D:\smart-buildings-ue; .\.venv\Scripts\python.exe scripts\block_status.py M5 --finalize
-```
-
-**macOS/Linux (bash)**
-
-```bash
-for k in $(seq 12); do .venv/bin/python scripts/run_block.py M5 --worker $k --of 12 > M5_$k.log 2>&1 & done
+for k in $(seq 8); do .venv/bin/python scripts/run_block.py M5 --worker $k --of 8 > M5_$k.log 2>&1 & done
 .venv/bin/python scripts/block_status.py M5 --watch
 .venv/bin/python scripts/block_status.py M5 --finalize
 ```
 
-Si se corta, se repite el paso 1 con el mismo número de terminales: lo hecho se salta. Para encadenar los cuatro bloques en las mismas terminales está
-`scripts/night.py`.
+- **Cuántas terminales:** una por núcleo físico, con 1,3 GB de RAM libre para cada una. `scripts/plan_recursos.py` lo calcula para tu equipo.
+- **Si se corta:** repite el mismo comando. Lo hecho se salta.
+- **Si falla un trabajo:** el resto sigue. Su registro está en `results/logs/<BLOQUE>/jobs/`. Para repetirlo: `run_block.py <BLOQUE> --force-job <TRABAJO>`.
+- **Ver qué hará sin ejecutar nada:** añade `--dry-run`.
+- El resumen queda en `results/logs/<BLOQUE>/RESUMEN_<BLOQUE>.md`.
 
-## M7 — experimentos de P4 (opcional)
+## Qué hace cada bloque
 
-Prueba en el simulador las variantes de v2 que se pongan en `EXPERIMENTOS`, en `src/sbue/jobs.py`: 25 episodios por variante. Se lanza igual que los
-anteriores. Los pasos, en [ENTREGA_COMPANEROS](ENTREGA_COMPANEROS.md).
+| Bloque | Qué hace | Trabajos | Duración en nuestro PC (terminales) |
+|---|---|---|---|
+| M1 | Pruebas cortas y mini-dataset | 30 | 6 min (5) |
+| M2 | Dataset: 30 escenarios × 8 políticas × 30 días | 247 | 5 h 28 min (8) |
+| M3 | v1 con el programa oficial | 30 | 49 min (12) |
+| M4 | Edificios y climas nuevos, y v1 con el simulador de octubre | 173 | 4 h 40 min de cálculo (12) |
+| M5 | v2 en los 30 escenarios del kit y los 36 nuevos | 66 | 1 h 57 min (12) |
+| M6 | Cuatro variantes de v2, para saber qué aporta cada pieza | 100 | 2 h 30 min (12) |
+| M7 | Variantes nuevas de v2. Opcional, sin lanzar | 25 | — |
+| M8 | v2 con el evaluador oficial y con el simulador de octubre | 61 | 1 h 30 min (8) |
+| S0 | v3: ¿se puede guardar y restaurar el simulador con exactitud? | 1 | 2 min (1) |
+| G1 | v3: cuánto se podría ganar, en el gemelo | 100 | unos 12 min (8) |
+| S1 | v3: Montecarlo de 150 mañanas | 25 | 53 min (8) |
+| M9 | v3 en 49 escenarios y sus dos piezas por separado | 97 | 3 h 49 min (8) |
+| M10 | v3 en el test. **No se lanzó**, porque v3 no se adoptó | 17 | — |
 
-## Después de las simulaciones: tablas y notebooks
+Orden: M1, M2, entrenar el modelo de v2 (`train_thermal.py`), M3, M4, M5 y M6. Antes de M4, M5, M6, M8 y M9 hay que generar los escenarios nuevos con
+`prepare_extension.py`. Para v3: S0, G1, S1, `fit_start_model.py` y M9.
 
-No simulan. En este orden:
+**M2 termina como FALLIDO y es lo esperado:** el kit publica sus referencias con una versión anterior del simulador
+(decisión D28 de [DECISIONES](DECISIONES.md)).
+
+## Después de simular: tablas y notebooks
+
+No simulan. En este orden, con el entorno activado:
 
 ```
 python scripts/build_tables.py --raw data/raw --out data/processed
-python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos --sin-muestra
+python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos
 python scripts/make_handoff.py
 python scripts/make_scores.py
 python scripts/make_comparison.py

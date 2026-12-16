@@ -115,7 +115,3 @@ worst 5 scenarios (largest score):
   building_train_5/denver_3        score  0.10679  return     -922.7  best baseline pid_water
   building_train_1/phoenix_5       score  0.09106  return     -786.8  best baseline fixed_setpoint
 ```
-
-## Siguiente paso
-
-Siguiente paso: «M3 terminado, reanuda». Cerrará los resultados y el informe.
