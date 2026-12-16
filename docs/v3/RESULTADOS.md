@@ -82,7 +82,7 @@ v3 hace lo que se buscaba, gastar menos antes de abrir, pero en los edificios nu
 | Se queda en v2 porque la ganancia no es segura | 56 % | 49 % |
 | Se queda en v2 porque la mañana es anómala | 6 % | 12 % |
 
-Cuando cambia, casi siempre arranca 45 minutos más tarde (372 de 417 mañanas).
+Cuando cambia, casi siempre arranca 45 minutos más tarde (370 de 417 mañanas).
 
 ## Ficheros
 
