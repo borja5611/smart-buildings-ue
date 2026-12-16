@@ -56,19 +56,23 @@ def ejemplo(b="building_train_8", w="phoenix_4", vav="VAV_14", desde=216, dias=3
 
 
 def confort_por_hora() -> None:
-    """v2 en los 66 escenarios: zonas a más de 0,5 °C de la banda y cuánto se abre la calefacción en ellas."""
+    """v2 en los 66 escenarios, hora a hora: zonas a más de 0,5 °C de la banda, cuánto se abre la
+    calefacción en las frías y pérdida de confort media con gente dentro."""
     filas = []
     for b, w in (*SCENARIOS, *NEW_SCENARIOS):
         ep = Episode(DATA_RAW_V2 / b / w / "v2")
         d = ep.dist[:-1]
+        perdida = -ep.tracker["normalized_productivity_regret"].where(
+            ep.tracker["total_occupancy"] > 0).to_numpy()
         for h in range(6, 19):
             m = (ep.now == 1) & (ep.hour == h)
             fria = d[m] < -0.5
             filas.append({"edificio": b, "clima": w, "hora": h,
                           "fria_pct": 100 * fria.mean(), "caliente_pct": 100 * (d[m] > 0.5).mean(),
-                          "recalentamiento_medio": ep.reheat_cmd[m][fria].mean() if fria.any() else np.nan})
+                          "recalentamiento_medio": ep.reheat_cmd[m][fria].mean() if fria.any() else np.nan,
+                          "perdida_confort": np.nanmean(perdida[ep.hour == h])})
     pd.DataFrame(filas).to_csv(METRICS / "v2_confort_por_hora.csv", index=False,
-                               lineterminator="\n", float_format="%.3f")
+                               lineterminator="\n", float_format="%.5f")
 
 
 def main() -> int:

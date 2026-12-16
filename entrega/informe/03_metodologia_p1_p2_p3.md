@@ -1,4 +1,4 @@
-<!-- Borrador P1–P3. Sección 3 del informe PDF. [M3] = resultado pendiente de ese bloque. -->
+<!-- Borrador P1–P3. Sección 3 del informe PDF. -->
 # 3. Metodología
 
 ## 3.1. Entorno y reproducibilidad
@@ -11,12 +11,8 @@ El simulador usa un solo hilo, y evaluar una política en los 30 escenarios llev
 dividen en trabajos independientes que se reparten entre varias terminales, empezando por los más largos. Cada
 trabajo terminado queda registrado, de modo que una interrupción no obliga a repetir lo ya hecho.
 
-La reproducibilidad se comprueba de dos formas: repitiendo el mismo episodio dos veces y comparándolo con los
-valores publicados por el kit. Las diferencias de hasta 0,005 se atribuyen a la plataforma y se documentan; por
-encima, se consideran un fallo. En la primera comprobación, el resultado de
-referencia del kit se reprodujo con todas sus cifras y dos ejecuciones iguales dieron recompensas idénticas.
-Con un episodio completo
-de 30 días, dos ejecuciones volvieron a ser idénticas.
+La reproducibilidad se comprueba de dos formas. Repetir un episodio de 30 días da recompensas idénticas. Y con la versión del kit con la que
+sus autores publicaron los resultados se reproducen los 20 comprobados.
 
 ## 3.2. Análisis exploratorio
 
@@ -33,10 +29,16 @@ Se contrastan cinco hipótesis, que deciden qué variables y modelos tienen sent
 4. Los problemas de confort se concentran en las primeras horas de ocupación.
 5. La política v1 deja menos zonas fuera de banda que `pid_water` en climas calurosos.
 
-Con el dataset completo, las hipótesis 3 y 5 se cumplen: la respuesta al exterior varía entre un 32 % y un 65 % entre zonas del mismo
-edificio, y en Phoenix v1 deja un 56 % de zonas fuera de banda, frente al 65 % de `pid_water`. Las otras tres no se sostienen. La
-influencia del exterior es similar con los equipos en marcha, el recalentamiento no destaca en Fairbanks y la falta de confort
-dura todo el día. Además, los cambios bruscos de temperatura los causan los propios equipos: el control oscila.
+El hallazgo más útil fue un **retardo de medida**: el sensor de cada zona da la temperatura del principio del paso, así que el efecto de una orden
+se ve en la fila siguiente. Teniéndolo en cuenta:
+
+- **Se sostienen la 2, la 3 y la 5.** En Fairbanks, el recalentamiento mueve 1,77 °C por paso y el aire impulsado, 1,49. La respuesta al exterior
+  varía entre un 32 % y un 65 % entre zonas del mismo edificio. En Phoenix, v1 deja un 56 % de zonas fuera de banda, frente al 65 % de `pid_water`.
+- **La 1 sale al revés.** El exterior influye más con la climatizadora en marcha, porque al menos el 30 % del aire que impulsa viene de fuera.
+- **La 4 depende del control.** Los controladores del dataset oscilan y fallan todo el día. Con v2, que no oscila, el poco malestar que
+  queda sí se concentra en las primeras horas.
+
+Los cambios bruscos de temperatura los causan los propios equipos, no son errores de medida.
 
 ## 3.3. Preprocesamiento
 
@@ -71,24 +73,53 @@ datos. Sigue cuatro ideas:
 La relación entre zonas y equipos se lee de la ficha de cada edificio, así que las mismas reglas sirven para
 cualquier tamaño.
 
-Resultados preliminares con siete días de simulación, como recompensa media por paso (más cerca de 0 es mejor):
-
-| Escenario | `pid_water` | v1 |
-|---|---|---|
-| building_train_8, Phoenix | −0,1418 | **−0,0585** |
-| building_train_1, Fairbanks | −0,3787 | **−0,2439** |
-| building_train_4, Denver | −0,0488 | **−0,0376** |
-| building_train_2, Singapur | **−0,0232** | −0,0236 |
-
-v1 mejora a `pid_water` en tres de los cuatro escenarios y casi empata en el cuarto. Estas cifras **no son
-comparables** con las de 30 días.
-
 En los 30 escenarios con 30 días, v1 obtiene la mejor media: 0,0531 frente a 0,0579 de `pid_water` (menor es mejor). Gana en 18
 escenarios, pero la diferencia no es concluyente: su intervalo del 95 % incluye el cero y depende sobre todo de un
-escenario. Gana en los climas extremos y pierde en los templados, donde gasta más. **[M3: contraste con el evaluador oficial]**
+escenario. Gana en los climas extremos y pierde en los templados, donde gasta más. El evaluador oficial del kit da exactamente la misma
+puntuación.
 
 Su limitación principal es que oscila: enfría de más, recalienta de más y vuelve a empezar, porque no prevé el efecto de sus
-acciones. Predecir ese efecto es justo lo que aporta el modelo de regresión. También gasta energía también con el edificio vacío, que no aprovecha el aire exterior cuando está frío, que el recalentamiento es
-todo o nada y que usa los mismos parámetros en todos los climas. Son los puntos de partida para mejorarla.
+acciones. También gasta energía con el edificio vacío y usa los mismos parámetros en todas las zonas.
 
 *Detalle: `docs/POLITICA_V1.md` y `notebooks/06_politica_v1.ipynb`.*
+
+## 3.5. Política v2: decidir con un modelo entrenado
+
+La política v2 corrige esos defectos con un modelo de la temperatura de cada zona.
+
+**El modelo.** Una ecuación de siete coeficientes da la temperatura de la zona dentro de cinco minutos, a partir del aire que recibe, la inercia y el
+exterior. En un edificio nuevo no se conocen los coeficientes, así que una regresión lineal los predice con la superficie y la fachada de la zona. Se
+compararon cuatro modelos con validación cruzada, dejando fuera un edificio cada vez:
+
+| Modelo | Error medio a 5 minutos |
+|---|---|
+| Suponer que la temperatura no cambia | 0,496 °C |
+| La misma ecuación para todas las zonas | 0,165 °C |
+| **Regresión lineal** | **0,048 °C** |
+| Ridge | 0,048 °C |
+| Bosque aleatorio | 0,044 °C |
+
+Se eligió la regresión lineal: el bosque mejora solo cuatro milésimas y es mucho menos interpretable. En el edificio de test, el error es
+también de 0,048 °C.
+
+**La decisión.** En cada paso, v2 estima la temperatura real contando con el retardo del sensor, prueba 225 combinaciones por climatizadora y aplica la de
+menor coste, con los mismos pesos que la puntuación. Sin gente en el edificio, solo actúa si la temperatura es extrema.
+
+**El resultado.**
+
+| Escenarios | v2 | v1 | `pid_water` | v2 gana en |
+|---|---|---|---|---|
+| 30 del kit | **0,0077** | 0,0531 | 0,0579 | 30 de 30 |
+| Solo el edificio de test | **0,0064** | 0,0583 | 0,0429 | 5 de 5 |
+| 36 con edificios o climas nuevos | **0,0109** | 0,0384 | 0,0506 | 36 de 36 |
+
+Ningún intervalo de confianza de la diferencia contiene el cero. v2 mejora a la vez el confort y el gasto: las zonas pasan fuera de la banda de
+confort el 0,2 % del tiempo, frente al 34 % de v1, con cerca de un tercio de la energía y las emisiones.
+
+**Qué aporta cada pieza.** Se repitieron 25 escenarios quitando una cada vez. Sin contar con el retardo, la puntuación sube de 0,0079 a 0,0185. Sin el
+tamaño de cada zona, a 0,0124 y con cuatro veces más cambios bruscos.
+
+**Límites.** El modelo se ha aprendido del mismo simulador con el que se mide. Y con frío extremo v2 arranca tarde: en los tres peores casos, entre el 19 % y el
+40 % de las zonas siguen frías al abrir.
+
+*Figuras propuestas: `results/figures/07_resumen.png`, `07_edificios.png` y `07_v1_v2_zona.png`. Detalle: `notebooks/07_politica_v2.ipynb`.*

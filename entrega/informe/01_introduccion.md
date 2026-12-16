@@ -31,17 +31,18 @@ temperatura y de forma cuadrática a partir de ahí, de modo que una sola zona m
 puntuación de un escenario es el valor absoluto de la penalización media por paso, en un episodio de 30 días
 (8640 pasos). La puntuación final es la media de los 30 escenarios. **Menor es mejor.**
 
-El kit incluye cuatro controladores de referencia:
+El kit incluye cuatro controladores de referencia. Se han ejecutado con el mismo simulador que el resto del trabajo:
 
 | Controlador | Puntuación media | Peor escenario |
 |---|---|---|
-| `pid_water` | **0,0541** | 0,2117 (building_train_1, Fairbanks) |
-| `fixed_setpoint` | 0,0659 | 0,1997 (building_train_8, Phoenix) |
-| `pid` | 0,0674 | 0,1858 (building_train_8, Phoenix) |
-| `bang_bang` | 0,2252 | 0,3078 (building_train_8, Phoenix) |
+| `pid_water` | **0,0579** | 0,3018 (building_train_1, Fairbanks) |
+| `fixed_setpoint` | 0,0671 | 0,2126 (building_train_2, Phoenix) |
+| `pid` | 0,0707 | 0,1876 (building_train_5, Singapur) |
+| `bang_bang` | 0,2415 | 0,3278 (building_train_8, Phoenix) |
 
 El mejor en la media, `pid_water`, no lo es en todos los climas: en Singapur y en Fairbanks lo supera
-`fixed_setpoint`. Los peores escenarios están siempre en los climas extremos.
+`fixed_setpoint`. Los valores que publican los autores del kit son algo más bajos (0,0541 para `pid_water`), porque proceden de una
+versión anterior del simulador.
 
 *Figuras propuestas: `results/figures/00_baselines.png` y `00_baselines_estacion.png`.*
 
@@ -56,12 +57,12 @@ aprendizaje automático clásico sobre datos generados con el simulador:
   siguiente.
 - **Aprendizaje no supervisado.** Agrupar zonas por su respuesta térmica y detectar comportamientos anómalos.
 
-En paralelo se ha construido un controlador por reglas, la *política v1*, que sirve de referencia propia
-(sección 3).
+En paralelo se han construido dos controladores: la *política v1*, por reglas, que sirve de referencia propia, y la *política v2*, que
+usa un modelo térmico entrenado para elegir cada acción (sección 3).
 
 ## 1.5. Suposiciones y riesgos
 
-Se asume que el simulador es determinista, que los edificios nuevos se parecerían a los seis disponibles y que
+Se asume que el simulador es determinista y que
 solo se conoce la ocupación total del edificio, no la de cada zona. Los riesgos principales son tres:
 
 - **Datos de un solo controlador.** No permitirían separar el efecto de la acción del efecto del estado. Se

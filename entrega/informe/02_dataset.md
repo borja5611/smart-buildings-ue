@@ -54,21 +54,30 @@ pasos comparando dos fuentes independientes, y rechaza el episodio si difieren e
 Los 240 episodios la cumplen; la mayor diferencia es de 0,00002 °C.
 
 También se compararon 120 episodios con las puntuaciones que publican los autores del kit, y la mayoría no coincidía. La causa es que
-esas cifras son anteriores a tres cambios del simulador. Con la versión antigua del kit se reprodujeron los cinco casos
+esas cifras son anteriores a tres cambios del simulador. Con la versión antigua del kit se reprodujeron los veinte casos
 probados. Por eso todas las comparaciones de este trabajo usan controladores ejecutados con el mismo simulador.
 
-## 2.5. Particiones
+## 2.5. Ampliación con edificios nuevos
+
+Seis edificios son pocos para saber si un modelo generaliza. Con el generador del kit se crearon otros ocho, y se añadió un clima que
+no aparece en el resto de los datos, el de Minneapolis. Son 36 escenarios más, con tres políticas cada uno: 108 episodios y 42 millones de filas.
+
+## 2.6. Particiones
 
 | Partición | Edificios | Uso |
 |---|---|---|
 | Entrenamiento y validación | building_train_1, 2, 4, 5 y 8 | Validación cruzada de cinco pliegues, uno por edificio |
+| Entrenamiento adicional | Seis edificios nuevos | Comprobar si con más edificios se generaliza mejor |
 | Test final | building_train_7 | Una única evaluación, al terminar |
+| Test ampliado | Dos edificios nuevos y todo Minneapolis | Generalización a edificios y clima desconocidos |
+
+El reparto de los edificios nuevos se decidió antes de simularlos.
 
 Se parte por edificio porque lo que interesa es generalizar a edificios nuevos. Con una partición aleatoria de
 filas, dos instantes consecutivos de la misma zona, casi idénticos, podrían caer uno en entrenamiento y otro en
 validación, y el error medido sería artificialmente bajo.
 
-## 2.6. Medidas contra la fuga de información
+## 2.7. Medidas contra la fuga de información
 
 - Las variables de entrada solo usan información del paso actual o de pasos anteriores.
 - Se excluyen los identificadores de edificio, clima, política y zona, para que el modelo no los memorice.
@@ -77,11 +86,11 @@ validación, y el error medido sería artificialmente bajo.
   controlador, que no la conoce antes de decidir.
 - La firma térmica exige haber simulado antes el edificio apagado. Si un modelo la usa, debe indicarse.
 
-## 2.7. Limitaciones
+## 2.8. Limitaciones
 
 Son datos simulados: heredan las simplificaciones del simulador. Las fechas de inicio
 se reparten por todo el año, pero cada combinación de edificio y clima se observa en una sola época, de modo que
-clima y estación del año quedan en parte mezclados. Y seis edificios son pocos para medir con
-precisión la generalización: el resultado de cada pliegue debe mostrarse por separado, además de la media.
+clima y estación del año quedan en parte mezclados. Los edificios nuevos salen del mismo generador, así que tampoco
+demuestran que los modelos sirvan en un edificio real. Como los pliegues son pocos, el resultado de cada uno debe mostrarse por separado, además de la media.
 
 *Detalle: `docs/CONTRATO_DATOS.md` y `notebooks/03_dataset.ipynb`.*
