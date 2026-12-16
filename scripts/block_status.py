@@ -37,6 +37,8 @@ SIGUIENTE = {
     "M4": "Siguiente paso: «M3 y M4 terminados, reanuda».",
     "M5": "Siguiente paso: «La noche ha terminado, reanuda».",
     "M6": "Siguiente paso: «La noche ha terminado, reanuda».",
+    **{b: f"Siguiente paso: «{b} terminado, reanuda»." for b in
+       ("S0", "G1", "G2", "S1", "M8", "M9", "M10")},
     "M7": "Escribe la ficha del experimento en `experimentos/` con estos números.",
 }
 
@@ -337,6 +339,41 @@ def cierre_m7() -> tuple[list, str]:
     return c, ""
 
 
+def cierre_s0() -> tuple[list, str]:
+    """Instantáneas: iguales entre sí y casi iguales a continuar sin restaurar."""
+    r = json.loads((ROOT / "results/v3/s0.json").read_text(encoding="utf-8"))
+    c = []
+    for f in r["escenarios"]:
+        c += [(f"{f['escenario']}: dos restauraciones", "idénticas",
+               "idénticas" if f["restauraciones_identicas"] else "distintas",
+               si_no(f["restauraciones_identicas"])),
+              (f"{f['escenario']}: diferencia con el original", "< 1e-4",
+               f"{f['dif_relativa_original']:.1e}", si_no(f["dif_relativa_original"] < 1e-4)),
+              (f"{f['escenario']}: coste", "—", f"{f['mb']:.0f} MB, {f['s_take']:.2f} s guardar, "
+               f"{f['s_restore']:.2f} s restaurar, {f['ram_pico_mb']:.0f} MB de RAM", "INFO")]
+    return c, ""
+
+
+def cierre_m8() -> tuple[list, str]:
+    """v2 en el simulador anterior y con el evaluador oficial."""
+    lista = J.jobs("M8")
+    hechos = sum(J.is_done(j) for j in lista)
+    c = [("Trabajos terminados", f"{len(lista)}", f"{hechos}", si_no(hechos == len(lista)))]
+    antes, v1 = (_puntos(DATA_RAW_OCT, J.SCENARIOS, p) for p in ("v2", "v1"))
+    if antes and v1:
+        c.append(("Simulador anterior: v2 frente a v1 (menor es mejor)", "—",
+                  _diferencia(antes, v1), "INFO"))
+    oficial = [J.FULL_RESULTS_V2 / b / w / "v2" / "summary.json" for b, w in J.SCENARIOS]
+    propio = _puntos(DATA_RAW_V2, J.SCENARIOS, "v2")
+    if all(r.exists() for r in oficial) and propio:
+        o = [abs(d["total_reward"]) / d["total_steps"] for d in
+             (json.loads(r.read_text(encoding="utf-8")) for r in oficial)]
+        peor = max(abs(x - y) for x, y in zip(o, propio))
+        c.append(("Evaluador oficial frente a nuestro registrador, v2", "< 1e-6",
+                  f"media {sum(o) / len(o):.5f}; mayor diferencia {peor:.1e}", si_no(peor < 1e-6)))
+    return c, ""
+
+
 def finalizar(block: str) -> int:
     s = situacion(block)
     estados = list(s["estados"].values())
@@ -347,7 +384,8 @@ def finalizar(block: str) -> int:
         return 1
 
     checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4,
-                     "M5": cierre_m5, "M6": cierre_m6, "M7": cierre_m7}[block]()
+                     "M5": cierre_m5, "M6": cierre_m6, "M7": cierre_m7,
+                     "S0": cierre_s0, "M8": cierre_m8}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())

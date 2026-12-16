@@ -1,4 +1,4 @@
-"""Definición de los bloques manuales M1 a M7 y su reparto entre terminales.
+"""Definición de los bloques manuales (M1 a M7 y los de v3) y su reparto entre terminales.
 
 Cada bloque es una lista de `Job`. `assign` reparte los trabajos con LPT (primero
 el más caro, siempre al trabajador menos cargado), de forma determinista: todas
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from sbue.paths import (DATA_PROCESSED, DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT,
-                        DATA_RAW_V2, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT)
+                        DATA_RAW_V2, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT, RESULTS_V3)
 
 # Un hilo por proceso: el paralelismo lo ponen las terminales.
 THREAD_ENV = {
@@ -81,6 +81,10 @@ V2_VARIANTS = ("v2_sin_retardo", "v2_sin_plano", "v2_prudente", "v2_ajustada")
 # Bloque M7, para P4: nombres de `policy_v2.VARIANTES` que se quieren probar en el simulador.
 EXPERIMENTOS = ("v2_arranque",)
 TEST_BUILDING = "building_train_7"
+# Conjuntos de v3 (docs/v3/conjuntos.json). TEST no se usa hasta cerrar la decisión.
+D_KIT = tuple(e for e in SCENARIOS if e[0] != TEST_BUILDING)
+D_NEW = tuple((b, w) for b, ws in NEW_TRAIN.items() for w in ws)
+TEST = tuple(e for e in SCENARIOS + NEW_SCENARIOS if e not in D_KIT + D_NEW)
 MINI_SCENARIOS = (
     ("building_train_8", "atlanta_1"),
     ("building_train_8", "phoenix_4"),
@@ -97,6 +101,7 @@ DATASET_STEPS = FULL_STEPS
 SHORT_STEPS = 2016  # 7 días
 MINI_STEPS = 288
 FULL_RESULTS = REPO_ROOT / "smart_buildings" / "results" / "full_v1"
+FULL_RESULTS_V2 = FULL_RESULTS.with_name("full_v2")
 
 
 @dataclass(frozen=True)
@@ -267,7 +272,29 @@ def _m7() -> list[Job]:
             for n, (b, w, p) in enumerate(pares, 1)]
 
 
-BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6, "M7": _m7}
+# ------------------------------------------------------------------ bloques de v3
+def _s0() -> list[Job]:
+    """¿Son exactas las instantáneas del simulador?"""
+    return [Job("S0-01", "S0", _script("sim_snapshot_check.py"), 732 * (30 + 85),
+                RESULTS_V3 / "s0.json", steps=732)]
+
+
+def _m8() -> list[Job]:
+    """Validaciones de v2: simulador anterior, evaluador oficial y pruebas con simulador."""
+    js = []
+    for b, w in SCENARIOS:
+        j = _episodio("", "M8", b, w, "v2", FULL_STEPS, DATA_RAW_OCT)
+        js.append(replace(j, cmd=[sys.executable, "scripts/run_october.py", *j.cmd[1:]]))
+    js += [Job("", "M8", _script("run_eval_v2.py", "--scenario", f"{b}/{w}"),
+               FULL_STEPS * ZONES[b], FULL_RESULTS_V2 / b / w / "v2" / "summary.json",
+               marker_kind="summary", building=b, steps=FULL_STEPS) for b, w in SCENARIOS]
+    js.append(Job("", "M8", [sys.executable, "-m", "pytest", "-m", "sim", "-q"], 15000,
+                  LOGS / "M8" / "pytest_sim.ok", marker_kind="ok"))
+    return [replace(j, id=f"M8-{n:02d}") for n, j in enumerate(js, 1)]
+
+
+BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6, "M7": _m7,
+          "S0": _s0, "M8": _m8}
 
 
 def jobs(block: str) -> list[Job]:
