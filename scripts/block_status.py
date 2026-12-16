@@ -354,6 +354,26 @@ def cierre_s0() -> tuple[list, str]:
     return c, ""
 
 
+def cierre_g1() -> tuple[list, str]:
+    """Techo del arranque y mínimos nocturnos en el gemelo."""
+    r = [json.loads(j.done_marker.read_text(encoding="utf-8"))
+         for j in J.jobs("G1") if j.done_marker.exists()]
+    n = len(J.jobs("G1"))
+    c = [("Trabajos terminados", f"{n}", f"{len(r)}", si_no(len(r) == n))]
+    arr = [x for x in r if x["palanca"] == "start"]
+    v2 = {x["escenario"]: x["v2"]["puntuacion"] for x in arr}
+    grupos = {"Techo del arranque (gemelo)": arr}
+    grupos |= {f"Mínimo nocturno {f} K (gemelo)": [x for x in r if x["palanca"] == "none"
+                                                   and x["suelo_K"] == f] for f in J.NIGHT_FLOORS}
+    for nombre, filas in grupos.items():
+        filas = [x for x in filas if x["escenario"] in v2]
+        if filas:
+            a, b = (sum(v) for v in zip(*((x["resultado"]["puntuacion"], v2[x["escenario"]])
+                                          for x in filas)))
+            c.append((nombre, "—", f"{100 * (1 - a / b):+.1f} % frente a v2", "INFO"))
+    return c, ""
+
+
 def cierre_m8() -> tuple[list, str]:
     """v2 en el simulador anterior y con el evaluador oficial."""
     lista = J.jobs("M8")
@@ -385,7 +405,7 @@ def finalizar(block: str) -> int:
 
     checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4,
                      "M5": cierre_m5, "M6": cierre_m6, "M7": cierre_m7,
-                     "S0": cierre_s0, "M8": cierre_m8}[block]()
+                     "S0": cierre_s0, "G1": cierre_g1, "M8": cierre_m8}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())

@@ -84,6 +84,7 @@ TEST_BUILDING = "building_train_7"
 # Conjuntos de v3 (docs/v3/conjuntos.json). TEST no se usa hasta cerrar la decisión.
 D_KIT = tuple(e for e in SCENARIOS if e[0] != TEST_BUILDING)
 D_NEW = tuple((b, w) for b, ws in NEW_TRAIN.items() for w in ws)
+NIGHT_FLOORS = (279, 281, 283)  # mínimos nocturnos que se prueban además de los 285 K de v2
 TEST = tuple(e for e in SCENARIOS + NEW_SCENARIOS if e not in D_KIT + D_NEW)
 MINI_SCENARIOS = (
     ("building_train_8", "atlanta_1"),
@@ -279,6 +280,18 @@ def _s0() -> list[Job]:
                 RESULTS_V3 / "s0.json", steps=732)]
 
 
+def _g1() -> list[Job]:
+    """Gemelo: techo del arranque y mínimos nocturnos, en D_kit (cubre también G2)."""
+    js = []
+    for levers, floor, coste in (("start", 285, 4.0), *(("none", f, 1.0) for f in NIGHT_FLOORS)):
+        for b, w in D_KIT:
+            js.append(Job("", "G1", _script("oracle_twin.py", "--scenario", f"{b}/{w}", "--levers",
+                                            levers, "--floor", str(floor)),
+                          coste * (ZONES[b] + 60),
+                          RESULTS_V3 / "gemelo" / f"{b}__{w}__{levers}_{floor}.json", building=b))
+    return [replace(j, id=f"G1-{n:03d}") for n, j in enumerate(js, 1)]
+
+
 def _m8() -> list[Job]:
     """Validaciones de v2: simulador anterior, evaluador oficial y pruebas con simulador."""
     js = []
@@ -294,7 +307,7 @@ def _m8() -> list[Job]:
 
 
 BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6, "M7": _m7,
-          "S0": _s0, "M8": _m8}
+          "S0": _s0, "G1": _g1, "M8": _m8}
 
 
 def jobs(block: str) -> list[Job]:
