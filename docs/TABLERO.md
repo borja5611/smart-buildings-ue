@@ -90,13 +90,13 @@ Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
 - [x] Evaluación oficial de v1 en los 30 escenarios (M3)
 - [x] v1 y v2 comparadas con las cuatro referencias, en el mismo simulador
 - [x] Dataset completo y muestras para P4 y P5
-- [x] Ningún fichero del repositorio supera 25 MB
+- [x] Ningún fichero del repositorio supera 50 MB
 - [x] Guía para P4 y P5, README y borradores del informe
-- [x] Todo subido a la rama `p1-p2-p3`
+- [x] Todo subido a la rama `main`
 
 Antes de Canvas, entre todos:
 
 - [ ] Nombres y apellidos del equipo en el README y en `entrega/informe/07_reparto_tareas.md`
-- [ ] Unir `p1-p2-p3` a `main` con un *pull request*
+- [ ] Ramas de las personas 3, 4 y 5 unidas a `main` con *pull requests*
 - [ ] Hacer público el repositorio
 - [ ] Informe PDF con el enlace al repositorio

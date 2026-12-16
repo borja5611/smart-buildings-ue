@@ -12,8 +12,8 @@ Las muestras de filas ya llevan los retardos y el efecto de la orden anterior, q
 nota en `dT_next` (el sensor de zona va un paso por detrás). Se hacen a partir de
 data/processed, data/raw y data/raw_ext.
 
-Con `--ampliado CARPETA` crea solo las dos de entrenamiento, con 1.000.000 y 500.000 filas, para
-compartirlas fuera de git.
+Con `--ampliado CARPETA` crea solo las dos de entrenamiento, con 1.000.000 y 500.000 filas.
+Las que hay en data/ampliado se hicieron así.
 """
 
 import argparse

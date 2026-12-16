@@ -45,6 +45,7 @@ D38 son del 15/12/2026; desde D39, del 16/12/2026.
 | D42 | Se mantiene v2 aunque `v2_ajustada` puntúe 0,0001 mejor | La diferencia no tiene efecto práctico y v2 es la que se ha medido en los 66 escenarios |
 | D43 | La puntuación de v2 sale de nuestro registrador, no de `evaluate.py` | El evaluador no conoce v2, y añadirla obligaría a cambiar un fichero del kit. En los 30 escenarios de v1 los dos dan exactamente lo mismo |
 | D49 | Se comprueba v2 con el evaluador oficial sin cambiar el kit (bloque M8) | Da la misma puntuación en los 30 escenarios, diferencia 0. Detalle en [VALIDACIONES_V2](v3/VALIDACIONES_V2.md) |
+| D50 | El kit entra en el repositorio como un solo commit, y todo el trabajo está en `main` | Un único punto de partida para el equipo. Autoría y licencia del kit, en `NOTICE`, `LICENSE` y [REGISTRO_FECHAS](REGISTRO_FECHAS.md) |
 | D44 | No se simula una variante que arranque antes con frío | En el gemelo empeora la media (0,0080 frente a 0,0078). Queda como ejemplo en el bloque M7 |
 
 ## Política v3 (16/12/2026)

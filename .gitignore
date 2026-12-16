@@ -61,5 +61,6 @@ data/raw_octubre/
 data/raw_v2/
 # Politica v3: se regeneran con run_block.py M9 y M10
 data/raw_v3/
-# Muestras grandes para compartir fuera de git (make_handoff.py --ampliado)
-data/ampliado/
+# Zip y PDF que se envian al equipo: no caben en git o se generan
+entrega/*.zip
+entrega/INFORME_FINAL.pdf

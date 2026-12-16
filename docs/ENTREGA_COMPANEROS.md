@@ -55,7 +55,7 @@ Debe salir un error medio de **0,12 °C** y un R² de **0,985**. Suponer que la 
 Todos están en git, tienen las mismas columnas y están revisados: sin duplicados, sin nulos inesperados y bien alineados en el tiempo
 (notebook [05](../notebooks/05_preprocesamiento.ipynb)). Las columnas están explicadas en [CONTRATO_DATOS](CONTRATO_DATOS.md).
 
-**Si queréis más filas,** usad `2_dataset_ampliado.zip`. Se descomprime en la raíz del proyecto y tiene las mismas columnas:
+**Si queréis más filas,** usad las de `data/ampliado/`. También vienen con el repositorio y tienen las mismas columnas:
 
 | Fichero en `data/ampliado/` | Filas | Sustituye a |
 |---|---|---|

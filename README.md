@@ -55,7 +55,7 @@ Los modelos de predicción (d, e), el análisis no supervisado, la evaluación f
 Hace falta **Python 3.12** exactamente. En Windows (PowerShell):
 
 ```powershell
-git clone -b p1-p2-p3 https://github.com/borja5611/smart-buildings-ue.git
+git clone https://github.com/borja5611/smart-buildings-ue.git
 cd smart-buildings-ue
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -67,7 +67,7 @@ Para macOS y Linux, y si algo falla: [INSTALL](docs/INSTALL.md).
 
 ## Datos
 
-No hay datos externos: todo sale del simulador. En `data/sample/` hay muestras listas para entrenar (53 MB). El dataset completo ocupa unos 14 GB y no está en git. Más información en [data/README](data/README.md) y en el
+No hay datos externos: todo sale del simulador. En `data/sample/` hay muestras listas para entrenar (53 MB) y en `data/ampliado/`, otras con 1,5 millones de filas (76 MB). El dataset completo ocupa unos 14 GB y no está en git. Más información en [data/README](data/README.md) y en el
 [contrato de datos](docs/CONTRATO_DATOS.md).
 
 ## Reproducirlo todo
