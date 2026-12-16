@@ -2,6 +2,8 @@
 """Compara v3 con v2, escenario a escenario, con episodios completos del simulador.
 
 Uso: python scripts/v3_compare.py --set D_new --policy v3
+     python scripts/v3_compare.py --set D --decisions   (qué decidió v3 cada mañana)
+     python scripts/v3_compare.py --set D --figure      (mejora de cada escenario)
 TEST solo se lee si se pide con `--set TEST`.
 """
 
@@ -18,7 +20,8 @@ import pandas as pd
 
 from sbue import jobs as J
 from sbue.obsmap import ObsMap
-from sbue.paths import DATA_RAW_V2, DATA_RAW_V3, RESULTS_V3
+from sbue.paths import DATA_RAW_V2, DATA_RAW_V3, EXTRA_SCENARIOS, KIT_SCENARIOS, RESULTS_V3
+from sbue.policy_v3 import PolicyV3, config_for
 
 SETS = {"D_kit": J.D_KIT, "D_new": J.D_NEW, "D": J.D_KIT + J.D_NEW, "TEST": J.TEST}
 
@@ -66,12 +69,76 @@ def table(scenarios, policy: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def decisions(scenarios, policy: str) -> list[dict]:
+    """Repite la política sobre lo grabado y anota la k de cada mañana y su motivo."""
+    rows = []
+    for b, w in scenarios:
+        folder = DATA_RAW_V3 / b / w / policy
+        meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+        root = KIT_SCENARIOS if (KIT_SCENARIOS / b / w).exists() else EXTRA_SCENARIOS
+        for k in ("zone_map", "floor_plan"):
+            meta[k] = np.load(root / b / w / f"{k}.npy")
+        obs, cont, disc = (np.load(folder / f"{n}.npy") for n in ("obs", "act_cont", "act_disc"))
+        pol = PolicyV3(meta, None, config_for(policy, b))
+        pol._resolver = lambda *a: (None, 0.0)  # la acción ya está grabada: no se vuelve a buscar
+        for i in range(len(cont)):
+            before = pol.morning
+            pol.get_action(obs[i])
+            pol.acc = (cont[i].astype(np.float64), disc[i])
+            if pol.morning is not before:
+                rows.append({"politica": policy, "edificio": b, "clima": w, "dia": pol.day,
+                             "k": pol.k_today, "motivo": pol.fallback or "aplica", **pol.morning})
+    return rows
+
+
+def figure() -> None:
+    """Mejora de cada escenario frente a v2, a partir de los CSV ya calculados."""
+    import matplotlib.pyplot as plt
+
+    from sbue.viz import AZUL, GRIS, NARANJA, estilo, guardar
+
+    estilo()
+    fig, axes = plt.subplots(1, 2, figsize=(10, 6.2), sharex=True, layout="constrained")
+    for ax, (name, title) in zip(axes, (("D_kit_v3_fold", "Edificios del kit"),
+                                        ("D_new_v3", "Edificios nuevos"))):
+        d = pd.read_csv(RESULTS_V3 / f"comparacion_{name}.csv")
+        d["dif"] = 1e3 * (d.puntuacion_v3 - d.puntuacion_v2)
+        d = d.sort_values("dif", ascending=False)
+        mean = d.dif.mean()
+        ax.barh(range(len(d)), d.dif, height=0.7,
+                color=[NARANJA if x > 0.005 else AZUL if x < -0.005 else GRIS for x in d.dif])
+        short = d.edificio.str.replace("building_", "").str.replace("train_", "kit ")
+        ax.set_yticks(range(len(d)), short + " · " + d.clima.str.replace("_", " "), fontsize=8)
+        ax.axvline(0, color="#666666", lw=1)
+        ax.grid(axis="y", visible=False)
+        text = f"{mean:+.2f}".replace(".", ",").replace("-", "−")
+        ax.set_title(f"{title}: {text} de media")
+        ax.set_xlabel("Puntuación de v3 menos la de v2 (milésimas)")
+        ax.xaxis.set_major_formatter(lambda x, _: f"{x:.1f}".replace(".", ",").replace("-", "−"))
+    fig.suptitle("v3 mejora muchos escenarios, pero en dos edificios nuevos pierde lo ganado\n"
+                 "Azul: mejor que v2 · Naranja: peor que v2 · Gris: igual", x=0.01, ha="left")
+    guardar(fig, "08_v3_por_escenario")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--set", choices=list(SETS), required=True)
     ap.add_argument("--policy", choices=J.V3_VARIANTS, default="v3")
+    ap.add_argument("--decisions", action="store_true", help="k y motivo de cada mañana")
+    ap.add_argument("--figure", action="store_true", help="figura a partir de los CSV")
     a = ap.parse_args()
+    if a.figure:
+        figure()
+        return 0
+    if a.decisions:
+        fold = "v3_fold" if a.policy == "v3" else a.policy
+        parts = [(J.D_KIT, fold), (J.D_NEW, a.policy)] if a.set == "D" else [(SETS[a.set], a.policy)]
+        d = pd.DataFrame([r for s, p in parts for r in decisions(s, p)])
+        d.to_csv(RESULTS_V3 / f"decisiones_{a.set}_{a.policy}.csv", index=False,
+                 float_format="%.5f", lineterminator="\n")
+        print(d.groupby(["politica", "motivo"]).size().unstack().to_string())
+        return 0
     if a.set == "D":
         # Conjunto: en D_kit, con la política que no ha visto el edificio.
         fold = "v3_fold" if a.policy == "v3" else a.policy

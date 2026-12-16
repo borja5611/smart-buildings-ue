@@ -46,6 +46,15 @@ D38 son del 15/12/2026; desde D39, del 16/12/2026.
 | D43 | La puntuación de v2 sale de nuestro registrador, no de `evaluate.py` | El evaluador no conoce v2, y añadirla obligaría a cambiar un fichero del kit. En los 30 escenarios de v1 los dos dan exactamente lo mismo |
 | D44 | No se simula una variante que arranque antes con frío | En el gemelo empeora la media (0,0080 frente a 0,0078). Queda como ejemplo en el bloque M7 |
 
+## Política v3 (16/12/2026)
+
+| ID | Decisión | Motivo |
+|---|---|---|
+| D45 | **No se adopta v3. La política de la entrega es v2** | En el simulador mejora un 2,4 % en el kit, pero nada en los edificios nuevos (−0,1 %), que era la condición. Detalle en [RESULTADOS](v3/RESULTADOS.md) |
+| D46 | Tampoco se adopta por separado ninguna de sus dos piezas | En los edificios nuevos, el mínimo nocturno de 279 K empeora un 0,4 % y el arranque aprendido mejora un 0,1 %, sin efecto demostrable |
+| D47 | El test no se ha usado con v3 y el bloque M10 no se lanza | Solo tenía sentido si v3 se adoptaba. Así el test sigue sin tocar |
+| D48 | No se prueban correcciones de v3 con los edificios nuevos | Ya se han visto sus resultados: ajustar con ellos les quitaría el valor como validación |
+
 ## Política v1
 
 | ID | Decisión | Motivo |
