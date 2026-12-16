@@ -111,6 +111,15 @@ def test_m4_separa_entrenamiento_y_test():
     assert sum("scripts/run_october.py" in j.cmd for j in m4) == 65
 
 
+def test_experimentos_de_p4():
+    from sbue.policy_v2 import VARIANTES
+
+    m7 = J.jobs("M7")
+    assert len(m7) == 25 * len(J.EXPERIMENTOS) and all(j.building != J.TEST_BUILDING for j in m7)
+    assert set(J.EXPERIMENTOS) <= set(VARIANTES)
+    assert not {j.done_marker for j in m7} & {j.done_marker for j in J.jobs("M5") + J.jobs("M6")}
+
+
 def test_v2_variantes_sin_el_edificio_de_test():
     from sbue import jobs as J
     from sbue.policy_v2 import VARIANTES
@@ -118,4 +127,4 @@ def test_v2_variantes_sin_el_edificio_de_test():
     assert len(J.jobs("M5")) == 30 + 36
     assert len(J.jobs("M6")) == 4 * 25
     assert not any(j.building == J.TEST_BUILDING for j in J.jobs("M6"))
-    assert set(J.V2_VARIANTS) | {"v2"} == set(VARIANTES)
+    assert {"v2", *J.V2_VARIANTS} <= set(VARIANTES)

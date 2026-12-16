@@ -20,7 +20,7 @@ import pandas as pd
 
 from sbue import termico as tm
 from sbue.obsmap import OUTSIDE_FIELD, ObsMap
-from sbue.paths import DATA_RAW
+from sbue.paths import DATA_RAW, DATA_RAW_EXT, EXTRA_SCENARIOS, KIT_SCENARIOS
 
 X_W = 1e-4
 POLITICAS = ("v1", "pid_water", "explorer", "explorer_v1", "fixed_setpoint", "pid",
@@ -155,14 +155,18 @@ class Precios:
 class Gemelo:
     """Escenario aprendido. `correr(politica)` devuelve la puntuación y su desglose."""
 
-    def __init__(self, b: str, w: str, coef: np.ndarray | None = None, raw: Path = DATA_RAW):
+    def __init__(self, b: str, w: str, coef: np.ndarray | None = None):
         self.b, self.w = b, w
+        # Los edificios y climas nuevos (M4) tienen solo tres políticas para aprender.
+        nuevo = not (DATA_RAW / b / w).exists()
+        raw, planos = (DATA_RAW_EXT, EXTRA_SCENARIOS) if nuevo else (DATA_RAW, KIT_SCENARIOS)
         self.meta, self.om, self.obs, _, _, tr = cargar(b, w, "v1", raw)
-        kit = Path("smart_buildings/training_scenarios") / b / w
-        if (kit / "zone_map.npy").exists():
-            self.meta["zone_map"] = np.load(kit / "zone_map.npy")
-            self.meta["floor_plan"] = np.load(kit / "floor_plan.npy")
-        self.coef = ajustar(b, w, raw=raw) if coef is None else coef
+        for k in ("zone_map", "floor_plan"):
+            self.meta[k] = np.load(planos / b / w / f"{k}.npy")
+        if coef is None:
+            grabadas = [p for p in POLITICAS if (raw / b / w / p / "meta.json").exists()]
+            coef = ajustar(b, w, grabadas, raw)
+        self.coef = coef
         self.ocup = tr.total_occupancy.to_numpy() > 0
         ts = pd.to_datetime(tr.timestamp)
         self.hora, self.lab = ts.dt.hour.to_numpy(), (ts.dt.weekday < 5).to_numpy()

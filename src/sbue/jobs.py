@@ -1,4 +1,4 @@
-"""Definición de los bloques manuales M1 a M6 y su reparto entre terminales.
+"""Definición de los bloques manuales M1 a M7 y su reparto entre terminales.
 
 Cada bloque es una lista de `Job`. `assign` reparte los trabajos con LPT (primero
 el más caro, siempre al trabajador menos cargado), de forma determinista: todas
@@ -78,6 +78,8 @@ CORE_POLICIES = ("pid_water", "fixed_setpoint", "all_off", "explorer", "v1")
 DATASET_POLICIES = CORE_POLICIES + ("pid", "bang_bang", "explorer_v1")
 # Política v2. Las variantes se comparan solo en los edificios de entrenamiento.
 V2_VARIANTS = ("v2_sin_retardo", "v2_sin_plano", "v2_prudente", "v2_ajustada")
+# Bloque M7, para P4: nombres de `policy_v2.VARIANTES` que se quieren probar en el simulador.
+EXPERIMENTOS = ("v2_arranque",)
 TEST_BUILDING = "building_train_7"
 MINI_SCENARIOS = (
     ("building_train_8", "atlanta_1"),
@@ -258,7 +260,14 @@ def _m6() -> list[Job]:
             for n, (b, w, p) in enumerate(pares, 1)]
 
 
-BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6}
+def _m7() -> list[Job]:
+    """Experimentos de P4, también sin el edificio de test."""
+    pares = [(b, w, p) for p in EXPERIMENTOS for b, w in SCENARIOS if b != TEST_BUILDING]
+    return [_episodio(f"M7-{n:03d}", "M7", b, w, p, FULL_STEPS, DATA_RAW_V2)
+            for n, (b, w, p) in enumerate(pares, 1)]
+
+
+BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6, "M7": _m7}
 
 
 def jobs(block: str) -> list[Job]:

@@ -61,6 +61,8 @@ VARIANTES = {
     "v2_sin_plano": Parametros(sin_plano=True),
     "v2_prudente": Parametros(margen_frio=0.6, margen_calor=0.6, noche_min=288.0),
     "v2_ajustada": Parametros(margen_frio=0.15, margen_calor=0.15),
+    # Solo probada en el gemelo. Para lanzar una variante en el simulador: bloque M7 (jobs.py).
+    "v2_arranque": Parametros(antelacion=24.0, antelacion_K=6.0),
 }
 
 

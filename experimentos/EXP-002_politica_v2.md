@@ -47,7 +47,8 @@ confort; conocer el tamaño de cada zona, lo que evita los saltos.
 
 La variante con 0,15 °C de margen es 0,0001 mejor. No se adopta: la diferencia no tiene efecto práctico y v2 es la que se ha medido en los 66 escenarios.
 
-**Siguiente experimento propuesto:** arrancar antes cuando hace mucho frío. Es donde v2 pierde más puntos de confort.
+**Descartado en el gemelo:** arrancar antes cuando hace mucho frío. Reduce el malestar a un tercio, pero se gasta en calefacción lo que se gana: 0,0080
+frente a 0,0078. El 97 % de la puntuación de v2 ya es gasto, así que una mejora tendría que venir de gastar menos.
 
 ## Registro
-`results/metrics/puntuaciones.csv`, `comparacion_pareada.csv`, `oscilacion.csv` y `v2_confort_por_hora.csv`; notebook [07](../notebooks/07_politica_v2.ipynb).
+`results/metrics/puntuaciones.csv`, `comparacion_pareada.csv`, `oscilacion.csv`, `v2_confort_por_hora.csv` y `gemelo.csv`; notebook [07](../notebooks/07_politica_v2.ipynb).

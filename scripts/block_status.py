@@ -37,6 +37,7 @@ SIGUIENTE = {
     "M4": "Siguiente paso: «M3 y M4 terminados, reanuda».",
     "M5": "Siguiente paso: «La noche ha terminado, reanuda».",
     "M6": "Siguiente paso: «La noche ha terminado, reanuda».",
+    "M7": "Escribe la ficha del experimento en `experimentos/` con estos números.",
 }
 
 
@@ -284,10 +285,19 @@ def _completos(block: str) -> tuple:
             f"{len(desvios)} (peor {peor:.1e} K)", si_no(len(desvios) == len(lista) and peor < 1e-4))
 
 
-def cierre_m5() -> tuple[list, str]:
-    """v2 frente a v1 y pid_water, con intervalo bootstrap de la diferencia."""
+def _diferencia(a: list[float], b: list[float]) -> str:
+    """Medias, escenarios ganados por `a` e intervalo bootstrap de la diferencia."""
     import numpy as np
 
+    d = np.array(a) - np.array(b)
+    rng = np.random.default_rng(42)
+    ic = np.percentile(d[rng.integers(0, len(d), (10000, len(d)))].mean(1), [2.5, 97.5])
+    return (f"{np.mean(a):.4f} / {np.mean(b):.4f}; gana {int((d < 0).sum())} de {len(d)}; "
+            f"diferencia IC95 [{ic[0]:+.4f}, {ic[1]:+.4f}]")
+
+
+def cierre_m5() -> tuple[list, str]:
+    """v2 frente a v1 y pid_water, con intervalo bootstrap de la diferencia."""
     c = [_completos("M5")]
     test = [e for e in J.SCENARIOS if e[0] == J.TEST_BUILDING]
     for nombre, raiz, esc in (("30 escenarios del kit", DATA_RAW, J.SCENARIOS),
@@ -299,12 +309,8 @@ def cierre_m5() -> tuple[list, str]:
             if v2 is None or otro is None:
                 c.append((f"v2 frente a {rival}, {nombre}", "—", "faltan episodios", "INFO"))
                 continue
-            d = np.array(v2) - np.array(otro)
-            rng = np.random.default_rng(42)
-            ic = np.percentile(d[rng.integers(0, len(d), (10000, len(d)))].mean(1), [2.5, 97.5])
             c.append((f"v2 frente a {rival}, {nombre} (menor es mejor)", "—",
-                      f"{np.mean(v2):.4f} / {np.mean(otro):.4f}; gana {int((d < 0).sum())} de "
-                      f"{len(d)}; diferencia IC95 [{ic[0]:+.4f}, {ic[1]:+.4f}]", "INFO"))
+                      _diferencia(v2, otro), "INFO"))
     return c, ""
 
 
@@ -319,6 +325,18 @@ def cierre_m6() -> tuple[list, str]:
     return c, ""
 
 
+def cierre_m7() -> tuple[list, str]:
+    """Cada experimento frente a v2, en los edificios de entrenamiento."""
+    esc = [e for e in J.SCENARIOS if e[0] != J.TEST_BUILDING]
+    v2 = _puntos(DATA_RAW_V2, esc, "v2")
+    c = [_completos("M7")]
+    for nombre in J.EXPERIMENTOS:
+        p = _puntos(DATA_RAW_V2, esc, nombre)
+        c.append((f"{nombre} frente a v2, 25 escenarios (menor es mejor)", "—",
+                  _diferencia(p, v2) if p and v2 else "faltan episodios", "INFO"))
+    return c, ""
+
+
 def finalizar(block: str) -> int:
     s = situacion(block)
     estados = list(s["estados"].values())
@@ -329,7 +347,7 @@ def finalizar(block: str) -> int:
         return 1
 
     checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4,
-                     "M5": cierre_m5, "M6": cierre_m6}[block]()
+                     "M5": cierre_m5, "M6": cierre_m6, "M7": cierre_m7}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())

@@ -119,7 +119,7 @@ confort el 0,2 % del tiempo, frente al 34 % de v1, con cerca de un tercio de la 
 **Qué aporta cada pieza.** Se repitieron 25 escenarios quitando una cada vez. Sin contar con el retardo, la puntuación sube de 0,0079 a 0,0185. Sin el
 tamaño de cada zona, a 0,0124 y con cuatro veces más cambios bruscos.
 
-**Límites.** El modelo se ha aprendido del mismo simulador con el que se mide. Y con frío extremo v2 arranca tarde: en los tres peores casos, entre el 19 % y el
-40 % de las zonas siguen frías al abrir.
+**Límites.** El modelo se ha aprendido del mismo simulador con el que se mide. Con frío extremo no llega a tiempo: en los tres casos con más malestar, entre el 19 % y
+el 40 % de las zonas siguen frías al abrir. Arrancar antes no compensa, según una estimación sin simular, porque se gasta en calefacción lo que se gana en confort.
 
 *Figuras propuestas: `results/figures/07_resumen.png`, `07_edificios.png` y `07_v1_v2_zona.png`. Detalle: `notebooks/07_politica_v2.ipynb`.*

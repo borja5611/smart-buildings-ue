@@ -45,8 +45,9 @@ La validación deja fuera un edificio cada vez. El bosque acierta algo más, per
 
 ## Límites
 
-- **Con frío extremo arranca tarde.** En los peores casos de Fairbanks y Denver, entre el 19 % y el 40 % de las zonas siguen frías al abrir, con la calefacción casi al
-  máximo. Es la mejora más clara para P4.
+- **Con frío extremo no llega a tiempo.** En los peores casos de Fairbanks y Denver, entre el 19 % y el 40 % de las zonas siguen frías al abrir, con la calefacción casi al
+  máximo. Arrancar antes no compensa, según el gemelo: se gasta lo mismo que se gana.
+- Queda poco margen: el 97 % de su puntuación ya es gasto de energía y emisiones, no malestar.
 - El modelo se ha aprendido del mismo simulador con el que se mide. En un edificio real habría que ajustarlo.
 - Necesita el plano del edificio. Sin él puntúa 0,0124, todavía muy por delante de v1.
 

@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from sbue.jobs import CORE_POLICIES, DATASET_POLICIES, DATASET_STEPS, MINI_SCENARIOS, MINI_STEPS, V2_VARIANTS, ZONES
+from sbue.jobs import (CORE_POLICIES, DATASET_POLICIES, DATASET_STEPS, EXPERIMENTOS,
+                       MINI_SCENARIOS, MINI_STEPS, V2_VARIANTS, ZONES)
 from sbue.kitenv import list_scenarios, parse_scenario
 from sbue.paths import METRICS
 from sbue.recorder import record_episode
@@ -30,7 +31,7 @@ def hecho(destino: Path, steps: int) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scenario", help="edificio/clima (un solo episodio, junto con --policy)")
-    ap.add_argument("--policy", choices=(*DATASET_POLICIES, "v2", *V2_VARIANTS))
+    ap.add_argument("--policy", choices=(*DATASET_POLICIES, "v2", *V2_VARIANTS, *EXPERIMENTOS))
     ap.add_argument("--buildings", nargs="*", default=list(ZONES))
     ap.add_argument("--policies", nargs="*", choices=DATASET_POLICIES)
     ap.add_argument("--steps", type=int)
