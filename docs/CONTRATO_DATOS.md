@@ -76,8 +76,8 @@ Temperaturas en °C y posiciones en fracción de 0 a 1.
 | **`dT_next`** | float32 | obs_{t+1} − obs_t | **objetivo de regresión** |
 | **`out_of_band_next_1h`** | Int8 | obs_{t+1…t+12} | **objetivo de clasificación:** 1 si la zona sale de su banda en algún paso de la hora siguiente |
 | `valid_cls` | bool | — | `False` en las 12 últimas filas del episodio, donde el objetivo anterior es nulo |
-| `split` | category | — | `test` si es `building_train_7`; si no, `trainval` |
-| `cv_group` | Int8 | — | 0–4, el edificio dentro de `trainval`; nulo en `test` |
+| `split` | category | — | `test` si es `building_train_7`; si no, `trainval`. En los edificios nuevos, ver más abajo |
+| `cv_group` | Int8 | — | el edificio dentro de `trainval`: 0–4 los del kit, 5–10 los nuevos; nulo en `test` |
 
 ## Tabla B — `edificio_paso.parquet`
 
@@ -113,6 +113,20 @@ Las crea `scripts/make_handoff.py` a partir del dataset completo, con los retard
 `data/sample/p4_trainval.parquet` (300.000 filas, sin el edificio de test) y `data/sample/p5_test.parquet` (100.000 filas, solo
 de `building_train_7` y solo para la evaluación final). La de 1.000.000 de filas, `data/processed/trainval_sample.parquet`, la crea el notebook 05.
 
+## Ampliación: edificios y climas nuevos
+
+El bloque M4 simula 8 edificios creados con el generador del kit, con 4 climas cada uno, y 2 edificios del kit con el clima de
+Minneapolis: 36 escenarios y 108 episodios de 30 días. Cada escenario tiene `pid_water`, v1 y una política exploradora (`explorer` o
+`explorer_v1`). Las tablas tienen las mismas columnas y están en `data/processed/nuevos/` (42.042.240 filas en la tabla A).
+
+| Muestra en git | Filas | Contenido |
+|---|---|---|
+| `data/sample/p4_edificios_nuevos.parquet` | 200.000 | Seis edificios nuevos, para entrenar |
+| `data/sample/p5_edificios_nuevos.parquet` | 80.000 | **Solo evaluación final:** `building_0513`, `building_0521` y todo Minneapolis |
+
+El reparto se fijó antes de simular. **Minneapolis es siempre de test**, aunque el edificio sea conocido. No hay firma térmica de estos
+edificios, porque no se simularon apagados.
+
 ## Particiones
 
 - **Test final: `building_train_7`.** Nadie lo usa para elegir modelos, variables ni parámetros.
@@ -142,3 +156,6 @@ filas, pasos casi idénticos del mismo edificio caerían en entrenamiento y en v
 | Dataset completo (bloque M2) | `python scripts/run_block.py M2 --worker k --of N` |
 | Tablas del mini | `python scripts/build_tables.py --raw data/raw_mini --out data/sample` |
 | Tablas completas | `python scripts/build_tables.py --raw data/raw --out data/processed` |
+| Episodios de los edificios nuevos (bloque M4) | `python scripts/run_block.py M4 --worker k --of N` |
+| Tablas de los edificios nuevos | `python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos --sin-muestra` |
+| Muestras para P4 y P5 | `python scripts/make_handoff.py` |

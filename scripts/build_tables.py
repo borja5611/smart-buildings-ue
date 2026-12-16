@@ -3,6 +3,7 @@
 
     python scripts/build_tables.py --raw data/raw_mini --out data/sample
     python scripts/build_tables.py --raw data/raw --out data/processed
+    python scripts/build_tables.py --raw data/raw_ext --out data/processed/nuevos --sin-muestra
 """
 
 import argparse
@@ -24,6 +25,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--sin-muestra", action="store_true", help="no toca data/sample")
     ap.add_argument("--log-dir")
     args = ap.parse_args()
     raw, out = ROOT / args.raw, ROOT / args.out
@@ -31,6 +33,9 @@ def main() -> int:
     t0 = time.perf_counter()
     for k, v in build_tables(raw, out).items():
         print(f"{k}: {v:,}")
+    if args.sin_muestra:
+        print(f"Terminado en {time.perf_counter() - t0:.0f} s")
+        return 0
 
     # La muestra de filas se versiona en data/sample/, venga del mini o del completo.
     muestra = DATA_SAMPLE / "zona_paso_muestra.parquet"

@@ -12,16 +12,19 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from sbue.jobs import NEW_TEST, NEW_TRAIN
 from sbue.obsmap import DAMPER, OUTSIDE_FIELD, REHEAT, ObsMap
 
 K0 = 273.15
 HORIZON = 12  # una hora
 TEST_BUILDING = "building_train_7"
 TRAINVAL = ["building_train_1", "building_train_2", "building_train_4",
-            "building_train_5", "building_train_8"]
+            "building_train_5", "building_train_8", *NEW_TRAIN]
+TEST = [TEST_BUILDING, *NEW_TEST]
 POLICIES = ["pid_water", "fixed_setpoint", "all_off", "explorer", "v1", "pid", "bang_bang",
             "explorer_v1"]
-STATIONS = ["atlanta", "denver", "fairbanks", "phoenix", "singapore"]
+STATIONS = ["atlanta", "denver", "fairbanks", "phoenix", "singapore"]  # las del kit
+NEW_STATION = "minneapolis"  # solo en los escenarios nuevos (M4) y siempre de test
 SAMPLE_ROWS = 200_000
 SEED = 42
 
@@ -53,8 +56,8 @@ COLS_B = (
 )
 
 
-def split_of(building: str) -> str:
-    return "test" if building == TEST_BUILDING else "trainval"
+def split_of(building: str, station: str = "") -> str:
+    return "test" if building in TEST or station == NEW_STATION else "trainval"
 
 
 def dist_to_band(temp, low, high):
@@ -138,11 +141,12 @@ def zone_step_table(ep: Episode) -> pd.DataFrame:
     y, valido = ep.out_of_band_next()
     y_cls = pd.array(y.ravel().astype("int8"), dtype="Int8")
     y_cls[~paso(valido)] = pd.NA
-    grupo = TRAINVAL.index(ep.building) if ep.building in TRAINVAL else None
+    parte = split_of(ep.building, ep.station)
+    grupo = TRAINVAL.index(ep.building) if parte == "trainval" else None
     datos = {
-        "building": fijo(ep.building, sorted([*TRAINVAL, TEST_BUILDING])),
+        "building": fijo(ep.building, sorted([*TRAINVAL, *TEST])),
         "weather": pd.Categorical([ep.weather]).repeat(T * V),
-        "station": fijo(ep.station, STATIONS), "policy": fijo(ep.policy, POLICIES),
+        "station": fijo(ep.station, [*STATIONS, NEW_STATION]), "policy": fijo(ep.policy, POLICIES),
         "episode_id": pd.Categorical([ep.episode_id]).repeat(T * V),
         "step": paso(np.arange(T)), "timestamp": paso(ep.timestamp),
         "hour": paso(ep.hour), "dow": paso(ep.dow), "is_weekday": paso(ep.dow < 5),
@@ -163,7 +167,7 @@ def zone_step_table(ep: Episode) -> pd.DataFrame:
         "zone_temp_next_c": ep.temp[1:].ravel(),
         "dT_next": (ep.temp[1:] - ep.temp[:-1]).ravel(),
         "out_of_band_next_1h": y_cls, "valid_cls": paso(valido),
-        "split": fijo(split_of(ep.building), ["trainval", "test"]),
+        "split": fijo(parte, ["trainval", "test"]),
         "cv_group": pd.array([grupo], dtype="Int8").repeat(T * V),
     }
     return pd.DataFrame(datos).astype(COLS_A)[list(COLS_A)]
@@ -189,7 +193,8 @@ def building_step_table(ep: Episode) -> pd.DataFrame:
         "n_zones_out_of_band": (dist != 0).sum(axis=1).astype("int16"),
         "worst_dist_to_band_c": peor.astype("float32"),
         "hw_pump_cmd": ep.disc[:, ep.om.water_run].astype("int8"),
-        "hw_temp_cmd_c": ep.water_cmd.astype("float32"), "split": split_of(ep.building),
+        "hw_temp_cmd_c": ep.water_cmd.astype("float32"),
+        "split": split_of(ep.building, ep.station),
     })
     return df[COLS_B]
 

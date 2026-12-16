@@ -4,10 +4,13 @@
 - data/sample/p4_trainval.parquet: 300.000 filas de los cinco edificios de entrenamiento.
 - data/sample/p5_test.parquet: 100.000 filas de building_train_7. Solo para el final.
 - data/sample/firma_termica.parquet: la tabla de zonas completa (323 zonas).
+- data/sample/p4_edificios_nuevos.parquet: 200.000 filas de seis edificios que no son del kit.
+- data/sample/p5_edificios_nuevos.parquet: 80.000 filas de test: dos edificios nuevos y el clima
+  de Minneapolis, que no aparece en ningún entrenamiento.
 
-Las dos primeras ya llevan los retardos y el efecto de la orden anterior, que es la que se
+Las muestras de filas ya llevan los retardos y el efecto de la orden anterior, que es la que se
 nota en `dT_next` (el sensor de zona va un paso por detrás). Se hacen a partir de
-data/processed y data/raw.
+data/processed, data/raw y data/raw_ext.
 """
 
 import shutil
@@ -23,13 +26,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from sbue.dataset import write_row_sample
 from sbue.gemelo import X_W, cargar, planta
 from sbue.obsmap import OUTSIDE_FIELD
-from sbue.paths import DATA_PROCESSED, DATA_SAMPLE, KIT_SCENARIOS
+from sbue.paths import (DATA_PROCESSED, DATA_RAW, DATA_RAW_EXT, DATA_SAMPLE, EXTRA_SCENARIOS,
+                        KIT_SCENARIOS)
 from sbue.policy_v2 import geometria
 
 KAPPA = 1.1  # K por cada 10 kW en una zona de 10.000 celdas: solo fija la escala
 
 
-def anadir_fisicas(ruta: Path) -> None:
+def anadir_fisicas(ruta: Path, raw: Path, escenarios: Path) -> None:
     """Añade las columnas `features.FISICAS`, calculadas solo con datos de t o anteriores.
 
     aire_prev_c: grados que debería mover el aire ordenado en t-1, según la física y la
@@ -39,10 +43,10 @@ def anadir_fisicas(ruta: Path) -> None:
     partes, area = [], {}
     claves = ["building", "weather", "policy"]
     for (b, w, p), d in df.groupby(claves, observed=True, sort=False):
-        meta, om, obs, cont, disc, _ = cargar(str(b), str(w), str(p))
+        meta, om, obs, cont, disc, _ = cargar(str(b), str(w), str(p), raw)
         if b not in area:
             for k in ("floor_plan", "zone_map"):
-                meta[k] = np.load(KIT_SCENARIOS / str(b) / str(w) / f"{k}.npy")
+                meta[k] = np.load(escenarios / str(b) / str(w) / f"{k}.npy")
             area[b] = geometria(meta, om)[0]
         s = om.zone_temps_K(obs)
         g, ts, _ = planta(om, s[1:-1], obs[:-2, om.building[OUTSIDE_FIELD]],
@@ -65,11 +69,15 @@ def anadir_fisicas(ruta: Path) -> None:
 
 
 def main() -> int:
-    tabla = DATA_PROCESSED / "zona_paso.parquet"
-    for nombre, filas, parte in (("p4_trainval", 300_000, "trainval"), ("p5_test", 100_000, "test")):
+    kit = DATA_PROCESSED / "zona_paso.parquet", DATA_RAW, KIT_SCENARIOS
+    nuevos = DATA_PROCESSED / "nuevos" / "zona_paso.parquet", DATA_RAW_EXT, EXTRA_SCENARIOS
+    for nombre, filas, parte, (tabla, raw, escenarios) in (
+            ("p4_trainval", 300_000, "trainval", kit), ("p5_test", 100_000, "test", kit),
+            ("p4_edificios_nuevos", 200_000, "trainval", nuevos),
+            ("p5_edificios_nuevos", 80_000, "test", nuevos)):
         destino = DATA_SAMPLE / f"{nombre}.parquet"
         n = write_row_sample(tabla, destino, filas, filtro=parte, con_retardos=True)
-        anadir_fisicas(destino)
+        anadir_fisicas(destino, raw, escenarios)
         print(f"{destino.relative_to(ROOT)}: {n:,} filas, {destino.stat().st_size / 1024**2:.1f} MB")
     shutil.copyfile(DATA_PROCESSED / "zona_estatica.parquet", DATA_SAMPLE / "firma_termica.parquet")
     return 0

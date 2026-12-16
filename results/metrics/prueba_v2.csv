@@ -1,0 +1,10 @@
+escenario,politica,pasos,puntuacion,confort,energia,carbono
+building_train_8/atlanta_1,v2,2016,0.002241,0.000006,0.000851,0.001385
+building_train_8/atlanta_1,v1,2016,0.068805,0.040800,0.013793,0.014211
+building_train_8/atlanta_1,pid_water,2016,0.022926,0.019692,0.001537,0.001698
+building_train_8/phoenix_4,v2,2016,0.009131,0.000047,0.007384,0.001700
+building_train_8/phoenix_4,v1,2016,0.058464,0.031413,0.020695,0.006356
+building_train_8/phoenix_4,pid_water,2016,0.141786,0.082818,0.041760,0.017207
+building_train_1/fairbanks_1,v2,2016,0.044824,0.001816,0.012167,0.030840
+building_train_1/fairbanks_1,v1,2016,0.243885,0.074569,0.061122,0.108194
+building_train_1/fairbanks_1,pid_water,2016,0.378666,0.114752,0.102576,0.161338

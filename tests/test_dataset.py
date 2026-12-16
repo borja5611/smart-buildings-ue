@@ -153,3 +153,11 @@ def test_sample_real():
     zonas = a.groupby(["episode_id", "step"], observed=True).size().reset_index(name="n")
     edificio = zonas["episode_id"].astype(str).str.split("/").str[0]
     np.testing.assert_array_equal(zonas["n"], edificio.map(ZONES))
+
+
+def test_reparto_por_edificio_y_clima():
+    assert D.split_of("building_train_8", "atlanta") == D.split_of("building_0509") == "trainval"
+    assert D.split_of("building_train_7", "denver") == D.split_of("building_0513") == "test"
+    # Minneapolis es de test aunque el edificio sea conocido.
+    assert D.split_of("building_train_8", "minneapolis") == "test"
+    assert not set(D.TRAINVAL) & set(D.TEST)

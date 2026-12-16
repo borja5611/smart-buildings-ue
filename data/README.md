@@ -5,10 +5,14 @@ de uso están en [`docs/CONTRATO_DATOS.md`](../docs/CONTRATO_DATOS.md).
 
 | Carpeta | Contenido | En git |
 |---|---|---|
-| `sample/` | Tablas del mini-dataset (15 episodios de un día) y muestras del dataset completo: `p4_trainval`, `p5_test` y `firma_termica` | sí |
+| `sample/` | Tablas del mini-dataset (15 episodios de un día) y muestras del dataset completo: `p4_trainval`, `p5_test`, `p4_edificios_nuevos`, `p5_edificios_nuevos` y `firma_termica` | sí |
 | `raw_mini/` | Episodios del mini-dataset, sin procesar | no |
 | `raw/` | Los 240 episodios de 30 días, sin procesar (unos 5 GB) | no |
-| `processed/` | Tablas del dataset completo | no |
+| `raw_ext/` | 108 episodios en edificios y climas nuevos (bloque M4) | no |
+| `raw_v2/` | 166 episodios de la política v2 y sus variantes (bloques M5 y M6) | no |
+| `raw_octubre/` | 65 episodios con el simulador de octubre, para comprobar la referencia publicada | no |
+| `escenarios/`, `edificios/` | Planos y configuración de los edificios nuevos | no |
+| `processed/` | Tablas del dataset completo; las de los edificios nuevos, en `processed/nuevos/` | no |
 
 **Para entrenar, empieza por [ENTREGA_COMPANEROS](../docs/ENTREGA_COMPANEROS.md).** Para probar código basta con el mini-dataset de `sample/` (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
 

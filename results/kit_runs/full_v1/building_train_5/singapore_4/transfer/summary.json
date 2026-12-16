@@ -1,0 +1,19 @@
+{
+  "policy": "transfer",
+  "total_reward": -255.02792398218298,
+  "total_steps": 8640,
+  "avg_reward": -0.029517120831271178,
+  "avg_occupancy": 27.926273148148148,
+  "avg_zone_temp": 297.05045994392793,
+  "productivity_weight": 0.6,
+  "energy_weight": 0.2,
+  "carbon_weight": 0.2,
+  "total_normalized_productivity_regret": -255.80395445241857,
+  "total_normalized_energy_cost": 391.00473682116717,
+  "total_normalized_carbon_emission": 116.72302043328818,
+  "seconds_per_step": 0.11829134791537567,
+  "n_discrete_action": 9,
+  "n_continuous_action": 184,
+  "num_zone_temp_features": 79,
+  "num_ahus": 8
+}
