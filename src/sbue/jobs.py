@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from sbue.paths import (DATA_PROCESSED, DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT,
-                        DATA_RAW_V2, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT, RESULTS_V3)
+                        DATA_RAW_V2, DATA_RAW_V3, DATA_SAMPLE, LOGS, METRICS, REPO_ROOT, RESULTS_V3)
 
 # Un hilo por proceso: el paralelismo lo ponen las terminales.
 THREAD_ENV = {
@@ -308,6 +308,20 @@ def _s1() -> list[Job]:
     return [replace(j, id=f"S1-{n:02d}") for n, j in enumerate(js, 1)]
 
 
+def _m9() -> list[Job]:
+    """v3 en el simulador, sin fuga, y cada pieza por separado en los edificios nuevos."""
+    pares = [(b, w, "v3") for b, w in D_NEW] + [(b, w, "v3_fold") for b, w in D_KIT]
+    pares += [(b, w, p) for p in ("v3_floor", "v3_start") for b, w in D_NEW]
+    return [_episodio(f"M9-{n:02d}", "M9", b, w, p, FULL_STEPS, DATA_RAW_V3)
+            for n, (b, w, p) in enumerate(pares, 1)]
+
+
+def _m10() -> list[Job]:
+    """v3 en TEST. Solo se lanza si v3 se adopta con los resultados de M9."""
+    return [_episodio(f"M10-{n:02d}", "M10", b, w, "v3", FULL_STEPS, DATA_RAW_V3)
+            for n, (b, w) in enumerate(TEST, 1)]
+
+
 def _m8() -> list[Job]:
     """Validaciones de v2: simulador anterior, evaluador oficial y pruebas con simulador."""
     js = []
@@ -323,7 +337,7 @@ def _m8() -> list[Job]:
 
 
 BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6, "M7": _m7,
-          "S0": _s0, "G1": _g1, "S1": _s1, "M8": _m8}
+          "S0": _s0, "G1": _g1, "S1": _s1, "M8": _m8, "M9": _m9, "M10": _m10}
 
 
 def jobs(block: str) -> list[Job]:

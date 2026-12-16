@@ -16,7 +16,7 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sbue import jobs as J
-from sbue.paths import DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT, DATA_RAW_V2, LOGS, METRICS
+from sbue.paths import DATA_RAW, DATA_RAW_EXT, DATA_RAW_MINI, DATA_RAW_OCT, DATA_RAW_V2, DATA_RAW_V3, LOGS, METRICS
 from sbue.registry import evaluar, read_csv, write_csv
 
 KV = {"building_train_1": (4, 39), "building_train_2": (9, 85), "building_train_4": (6, 54),
@@ -408,6 +408,30 @@ def cierre_m8() -> tuple[list, str]:
     return c, ""
 
 
+def _v3_frente_a_v2(grupos) -> list:
+    c = []
+    for nombre, politica, esc in grupos:
+        a, b = _puntos(DATA_RAW_V3, esc, politica), _puntos(DATA_RAW_V2, esc, "v2")
+        c.append((f"{politica} frente a v2, {nombre} (menor es mejor)", "—",
+                  f"{_diferencia(a, b)}; mejora {100 * (1 - sum(a) / sum(b)):+.2f} %"
+                  if a and b else "faltan episodios", "INFO"))
+    return c
+
+
+def cierre_m9() -> tuple[list, str]:
+    """v3 completa y cada pieza por separado, frente a v2."""
+    return [_completos("M9"), *_v3_frente_a_v2((
+        ("24 escenarios nuevos", "v3", J.D_NEW),
+        ("25 del kit, sin haber visto el edificio", "v3_fold", J.D_KIT),
+        ("24 nuevos, solo mínimo nocturno", "v3_floor", J.D_NEW),
+        ("24 nuevos, solo arranque", "v3_start", J.D_NEW)))], ""
+
+
+def cierre_m10() -> tuple[list, str]:
+    """v3 en los escenarios reservados para el test."""
+    return [_completos("M10"), *_v3_frente_a_v2((("17 de test", "v3", J.TEST),))], ""
+
+
 def finalizar(block: str) -> int:
     s = situacion(block)
     estados = list(s["estados"].values())
@@ -420,7 +444,7 @@ def finalizar(block: str) -> int:
     checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4,
                      "M5": cierre_m5, "M6": cierre_m6, "M7": cierre_m7,
                      "S0": cierre_s0, "G1": cierre_g1, "S1": cierre_s1,
-                     "M8": cierre_m8}[block]()
+                     "M8": cierre_m8, "M9": cierre_m9, "M10": cierre_m10}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())

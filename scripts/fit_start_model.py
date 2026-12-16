@@ -8,6 +8,7 @@
 
 No simula. La rejilla está fijada y no se amplía si el resultado no gusta.
 Uso: python scripts/fit_start_model.py
+     python scripts/fit_start_model.py --audit   (gemelo frente a simulador, mismas mañanas)
 """
 
 import argparse
@@ -68,13 +69,56 @@ def fit(d, ks, kind, q) -> StartModel:
     return StartModel.fit(d[list(STATE)], d[[f"g{k}" for k in ks]], d.escenario, ks, kind, q)
 
 
+def audit() -> int:
+    """¿Habría servido el gemelo para aprender el arranque? Se compara con S1."""
+    real, ks = load(ROOT / "results/v3/s1")
+    twin = load(ROOT / "results/v3/s1_gemelo")[0].set_index(KEY).loc[
+        pd.MultiIndex.from_frame(real[KEY])].reset_index()
+    cols, cost = [f"g{k}" for k in ks], -real.G0.mean()
+    gr, gt = real[cols].to_numpy(), twin[cols].to_numpy()
+    pick = np.where(gt.max(1) > 0, gt.argmax(1), -1)  # k que elegiría el gemelo; -1 es v2
+    got = np.where(pick < 0, 0.0, gr[np.arange(len(gr)), pick])
+    res = {"mananas": len(real), "ks": ks,
+           "spearman": float(pd.Series(gr.ravel()).corr(pd.Series(gt.ravel()), "spearman")),
+           "spearman_por_k": {str(k): float(real[f"g{k}"].corr(twin[f"g{k}"], "spearman"))
+                              for k in ks},
+           "spearman_por_ciudad": {c: float(pd.Series(gr[m].ravel()).corr(
+               pd.Series(gt[m].ravel()), "spearman")) for c in sorted(real.ciudad.unique())
+               for m in [(real.ciudad == c).to_numpy()]},
+           "coste_v2_gemelo_sobre_simulador": float(twin.G0.mean() / real.G0.mean()),
+           "sesgo_medio_por_k": {str(k): float((twin[f"g{k}"] - real[f"g{k}"]).mean() / cost)
+                                 for k in ks},
+           "elige_distinto_de_v2": float((pick >= 0).mean()),
+           "elige_peor_que_v2": float((got < 0).mean()),
+           "mejor_k_coincide": float((pick == np.where(gr.max(1) > 0, gr.argmax(1), -1)).mean()),
+           "ganancia_prometida": float(np.maximum(gt.max(1), 0).mean() / -twin.G0.mean()),
+           "ganancia_real": float(got.mean() / cost)}
+    # El mismo modelo elegido, entrenado con cada fuente y medido en el simulador.
+    win = json.loads((ROOT / "results/v3/arranque.json").read_text(encoding="utf-8"))["elegido"]
+    for name, src in (("simulador", real), ("gemelo", twin)):
+        out = pd.concat([realized(fit(src[src.edificio != b], ks, win["modelo"], win["q"]),
+                                  real[real.edificio == b]) for b in sorted(real.edificio.unique())])
+        g = out.ganancia.loc[real.index].to_numpy()
+        res[f"modelo_entrenado_en_{name}"] = {
+            "mejora_relativa": float(g.mean() / cost), "ic95": [x / cost for x in bootstrap(real, g)],
+            "mananas_peor_que_v2": float((g < 0).mean())}
+    txt = json.dumps(res, indent=1, ensure_ascii=False)
+    (ROOT / "results/v3/auditoria_gemelo.json").write_text(txt + "\n", encoding="utf-8",
+                                                           newline="\n")
+    print(txt)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default="results/v3/s1")
     ap.add_argument("--models", default="models/v3")
     ap.add_argument("--out", default="results/v3/arranque.json")
+    ap.add_argument("--audit", action="store_true", help="compara el gemelo con el simulador")
     a = ap.parse_args()
+    if a.audit:
+        return audit()
     d, ks = load(ROOT / a.data)
     cost = -d.G0.mean()
     best = np.maximum(d[[f"g{k}" for k in ks]].max(axis=1), 0.0).to_numpy()
