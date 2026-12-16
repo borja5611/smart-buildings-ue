@@ -374,6 +374,20 @@ def cierre_g1() -> tuple[list, str]:
     return c, ""
 
 
+def cierre_s1() -> tuple[list, str]:
+    """Montecarlo de las mañanas: filas completas y ganancia media de cada k."""
+    import pandas as pd
+
+    d = pd.concat([pd.read_parquet(j.done_marker) for j in J.jobs("S1") if j.done_marker.exists()])
+    n = len(J.jobs("S1")) * 6 * (1 + len(J.START_SHIFTS))
+    c = [("Filas (mañana, k)", f"{n}", f"{len(d)}", si_no(len(d) == n))]
+    p = d.pivot(index=["escenario", "manana"], columns="k", values="G")
+    for k in J.START_SHIFTS:
+        c.append((f"Arrancar siempre con k = {k}, frente a v2", "—",
+                  f"{100 * (p[k] - p[0]).mean() / -p[0].mean():+.2f} %", "INFO"))
+    return c, ""
+
+
 def cierre_m8() -> tuple[list, str]:
     """v2 en el simulador anterior y con el evaluador oficial."""
     lista = J.jobs("M8")
@@ -405,7 +419,8 @@ def finalizar(block: str) -> int:
 
     checks, extra = {"M1": cierre_m1, "M2": cierre_m2, "M3": cierre_m3, "M4": cierre_m4,
                      "M5": cierre_m5, "M6": cierre_m6, "M7": cierre_m7,
-                     "S0": cierre_s0, "G1": cierre_g1, "M8": cierre_m8}[block]()
+                     "S0": cierre_s0, "G1": cierre_g1, "S1": cierre_s1,
+                     "M8": cierre_m8}[block]()
     fallidos = [i for i, e in s["estados"].items() if e == "fallido"]
     ok = not fallidos and all(c[3] != "FALLO" for c in checks)
     filas = list(s["ultimas"].values())

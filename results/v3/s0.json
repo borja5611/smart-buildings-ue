@@ -1,0 +1,39 @@
+{
+ "fecha": "2026-12-16T14:37:22",
+ "repo_commit": "3d9f2d4",
+ "kit_commit": "1fb75606d12e016463fbc63de704967c5b2bf9d5",
+ "pasos_previos": 300,
+ "pasos_medidos": 144,
+ "semilla": 42,
+ "cumple": true,
+ "escenarios": [
+  {
+   "escenario": "building_train_8/atlanta_1",
+   "restauraciones_identicas": true,
+   "dif_relativa_original": 3.916228639968586e-07,
+   "dif_max_temperatura_obs": 8.547306060791016e-05,
+   "recompensa_original": -1.0719334571622312,
+   "recompensa_restaurada": -1.0719330373685807,
+   "mb": 50.743713,
+   "s_take": 0.11072620000049938,
+   "s_restore": 0.11664940000082424,
+   "s_paso": 0.02502096300000024,
+   "ram_pico_mb": 549.609375,
+   "cumple": true
+  },
+  {
+   "escenario": "building_train_2/fairbanks_2",
+   "restauraciones_identicas": true,
+   "dif_relativa_original": 1.6456498380663243e-06,
+   "dif_max_temperatura_obs": 0.003082275390625,
+   "recompensa_original": -4.786635743454099,
+   "recompensa_restaurada": -4.786627866327763,
+   "mb": 131.407727,
+   "s_take": 0.34210560000065016,
+   "s_restore": 0.36614854999970703,
+   "s_paso": 0.08673472166666518,
+   "ram_pico_mb": 1120.2265625,
+   "cumple": true
+  }
+ ]
+}

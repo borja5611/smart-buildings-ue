@@ -1,0 +1,14 @@
+{
+ "escenario": "building_train_2/denver_8",
+ "palanca": "none",
+ "suelo_K": 279.0,
+ "origen": "gemelo",
+ "resultado": {
+  "puntuacion": 0.003809686216027255,
+  "confort": 4.8645498357623024e-05,
+  "electricidad": 0.00047106474523873394,
+  "gas": 0.003289975972430898
+ },
+ "segundos": 30.881983700001,
+ "ram_pico_mb": 324.26171875
+}

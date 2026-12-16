@@ -1,0 +1,14 @@
+{
+ "escenario": "building_train_1/singapore_8",
+ "palanca": "none",
+ "suelo_K": 281.0,
+ "origen": "gemelo",
+ "resultado": {
+  "puntuacion": 0.006680736222873143,
+  "confort": 5.141285325403435e-08,
+  "electricidad": 0.006672190542544549,
+  "gas": 8.494267475340027e-06
+ },
+ "segundos": 14.750673899998219,
+ "ram_pico_mb": 208.2265625
+}

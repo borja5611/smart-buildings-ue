@@ -87,6 +87,8 @@ V3_VARIANTS = ("v3", "v3_fold", "v3_floor", "v3_start")
 D_KIT = tuple(e for e in SCENARIOS if e[0] != TEST_BUILDING)
 D_NEW = tuple((b, w) for b, ws in NEW_TRAIN.items() for w in ws)
 NIGHT_FLOORS = (279, 281, 283)  # mínimos nocturnos que se prueban además de los 285 K de v2
+# Los cuatro desplazamientos que más elige el oráculo del gemelo (docs/v3/TECHO_GEMELO.md).
+START_SHIFTS = (-6, 9, 12, 18)
 TEST = tuple(e for e in SCENARIOS + NEW_SCENARIOS if e not in D_KIT + D_NEW)
 MINI_SCENARIOS = (
     ("building_train_8", "atlanta_1"),
@@ -294,6 +296,18 @@ def _g1() -> list[Job]:
     return [replace(j, id=f"G1-{n:03d}") for n, j in enumerate(js, 1)]
 
 
+def _s1() -> list[Job]:
+    """Montecarlo en el simulador: 6 mañanas por escenario y 5 horas de arranque."""
+    js = []
+    for b, w in D_KIT:
+        pasos = 4560 + 6 * (1 + len(START_SHIFTS)) * 192  # hasta la última mañana + ramas
+        js.append(Job("", "S1", _script("sim_mc_collect.py", "--scenario", f"{b}/{w}", "--ks",
+                                        *map(str, START_SHIFTS)),
+                      pasos * ZONES[b], RESULTS_V3 / "s1" / f"{b}__{w}.parquet", building=b,
+                      steps=pasos))
+    return [replace(j, id=f"S1-{n:02d}") for n, j in enumerate(js, 1)]
+
+
 def _m8() -> list[Job]:
     """Validaciones de v2: simulador anterior, evaluador oficial y pruebas con simulador."""
     js = []
@@ -309,7 +323,7 @@ def _m8() -> list[Job]:
 
 
 BLOCKS = {"M1": _m1, "M2": _m2, "M3": _m3, "M4": _m4, "M5": _m5, "M6": _m6, "M7": _m7,
-          "S0": _s0, "G1": _g1, "M8": _m8}
+          "S0": _s0, "G1": _g1, "S1": _s1, "M8": _m8}
 
 
 def jobs(block: str) -> list[Job]:

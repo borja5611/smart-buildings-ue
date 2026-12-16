@@ -1,0 +1,14 @@
+{
+ "escenario": "building_train_1/fairbanks_1",
+ "palanca": "none",
+ "suelo_K": 283.0,
+ "origen": "gemelo",
+ "resultado": {
+  "puntuacion": 0.04957322430272378,
+  "confort": 0.004501333129223345,
+  "electricidad": 0.0012216932008333001,
+  "gas": 0.043850197972667135
+ },
+ "segundos": 18.186296100000618,
+ "ram_pico_mb": 206.94921875
+}

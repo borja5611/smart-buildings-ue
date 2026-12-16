@@ -1,0 +1,14 @@
+{
+ "escenario": "building_train_8/atlanta_1",
+ "palanca": "none",
+ "suelo_K": 283.0,
+ "origen": "gemelo",
+ "resultado": {
+  "puntuacion": 0.004346905978908729,
+  "confort": 4.3644153331977234e-06,
+  "electricidad": 0.0003848366084818441,
+  "gas": 0.0039577049550936876
+ },
+ "segundos": 11.096585600000253,
+ "ram_pico_mb": 188.83984375
+}

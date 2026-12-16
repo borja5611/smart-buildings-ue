@@ -1,0 +1,14 @@
+{
+ "escenario": "building_train_4/phoenix_8",
+ "palanca": "none",
+ "suelo_K": 283.0,
+ "origen": "gemelo",
+ "resultado": {
+  "puntuacion": 0.0011845362388161677,
+  "confort": 0.0,
+  "electricidad": 0.0007544662381002541,
+  "gas": 0.0004300700007159136
+ },
+ "segundos": 21.494569400001637,
+ "ram_pico_mb": 247.9765625
+}

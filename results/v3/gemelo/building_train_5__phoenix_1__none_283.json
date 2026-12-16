@@ -1,0 +1,14 @@
+{
+ "escenario": "building_train_5/phoenix_1",
+ "palanca": "none",
+ "suelo_K": 283.0,
+ "origen": "gemelo",
+ "resultado": {
+  "puntuacion": 0.0018479287022871542,
+  "confort": 0.0,
+  "electricidad": 0.0005169782497734925,
+  "gas": 0.0013309504525136618
+ },
+ "segundos": 27.104370999997627,
+ "ram_pico_mb": 305.55078125
+}
