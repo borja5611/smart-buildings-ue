@@ -403,6 +403,10 @@ def cierre_m8() -> tuple[list, str]:
         o = [abs(d["total_reward"]) / d["total_steps"] for d in
              (json.loads(r.read_text(encoding="utf-8")) for r in oficial)]
         peor = max(abs(x - y) for x, y in zip(o, propio))
+        write_csv(METRICS / "validacion_v2.csv", [
+            {"escenario": f"{b}/{w}", "registrador": propio[i], "evaluador_oficial": o[i],
+             "simulador_anterior": antes[i], "v1_simulador_anterior": v1[i]}
+            for i, (b, w) in enumerate(J.SCENARIOS)] if antes and v1 else [])
         c.append(("Evaluador oficial frente a nuestro registrador, v2", "< 1e-6",
                   f"media {sum(o) / len(o):.5f}; mayor diferencia {peor:.1e}", si_no(peor < 1e-6)))
     return c, ""
