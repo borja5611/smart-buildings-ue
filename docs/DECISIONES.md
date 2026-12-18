@@ -1,7 +1,7 @@
 # Registro de decisiones
 
 Cada decisión con su motivo. Las nuevas se añaden al final de su tabla, sin reescribir las anteriores. De D01 a
-D38 son del 15/12/2026; desde D39, del 16/12/2026.
+D38 son del 15/12/2026; de D39 a D50, del 16/12/2026; desde D51, del 18/12/2026.
 
 ## Planteamiento
 
@@ -56,6 +56,24 @@ D38 son del 15/12/2026; desde D39, del 16/12/2026.
 | D46 | Tampoco se adopta por separado ninguna de sus dos piezas | En los edificios nuevos, el mínimo nocturno de 279 K empeora un 0,4 % y el arranque aprendido mejora un 0,1 %, sin efecto demostrable |
 | D47 | El test no se ha usado con v3 y el bloque M10 no se lanza | Solo tenía sentido si v3 se adoptaba. Así el test sigue sin tocar |
 | D48 | No se prueban correcciones de v3 con los edificios nuevos | Ya se han visto sus resultados: ajustar con ellos les quitaría el valor como validación |
+
+## Modelos de predicción y evaluación final (18/12/2026)
+
+Cerradas **antes** de abrir los datos de test. Resultados en los notebooks [08](../notebooks/08_modelos.ipynb) y [09](../notebooks/09_evaluacion.ipynb).
+
+| ID | Decisión | Motivo |
+|---|---|---|
+| D51 | Cinco modelos por objetivo (lineal, árbol, bosque, *gradient boosting* y red neuronal), con los mismos pliegues, variables y métricas | Comparar familias distintas en igualdad de condiciones. Todas están en el temario |
+| D52 | Regla de elección, escrita antes de aplicarla: gana la mejor media en la validación por edificio; si un modelo más sencillo queda a menos de una desviación entre edificios o de un 5 %, gana el sencillo. Orden de sencillez: lineal, árbol, *gradient boosting*, bosque y red neuronal. Se aplica al error: MAE en regresión y 1 − área ROC en clasificación | Evita elegir a posteriori, y hace que el margen signifique lo mismo en los dos objetivos |
+| D53 | Modelo final de los dos objetivos: *gradient boosting* ajustado (`models/p4_regresion.joblib` y `p4_clasificacion.joblib`) | Regresión: queda a 0,0035 °C de la red neuronal, que tiene la mejor media, dentro de su desviación entre edificios (0,0058), y es más sencillo. Clasificación: tiene la mejor media (área ROC de 0,9973) |
+| D54 | Los modelos finales se entrenan con los cinco edificios del kit y los seis nuevos de desarrollo, con las muestras de `data/sample/` | Ver más edificios es lo que mejora la generalización. Pasar de 300.000 filas a un millón de los mismos edificios solo baja el error un 3,3 %, menos del 5 % fijado para usar las muestras ampliadas |
+| D55 | Se guardan dos modelos secundarios, entrenados solo con los cinco edificios del kit (`p4_regresion_kit.joblib` y `p4_clasificacion_kit.joblib`) | No deciden nada. Sirven para medir en el test cuánto aporta ver más edificios |
+| D56 | Umbral del clasificador: 0,17, el que maximiza F2 con las predicciones hechas fuera de pliegue. Se informa también con 0,50 | No avisar de una zona que se va a salir es peor que avisar de más |
+| D57 | Ni el grupo ni la firma térmica de la zona son variables de los modelos finales, mejoren o no la validación | La firma se obtiene simulando el edificio apagado durante un mes: en un edificio real nuevo no se tendría |
+| D58 | La evaluación final se informa por separado en cuatro casos: edificio de test del kit; edificio y clima nuevos; edificio nuevo con clima conocido; edificio conocido con clima nuevo. Siempre junto a la referencia sencilla | Permite saber qué cuesta más. Los errores de distintos casos no se comparan entre sí, porque la temperatura no cambia lo mismo en todos |
+| D59 | Los ficheros de test se abren una sola vez, en la sección sellada del notebook 09, después de cerrar D51–D58. Antes de leerlos se guarda la huella (sha256) de los cuatro modelos en `results/metrics/09_sello.json` | Si un modelo cambiara después de ver el test, el notebook se detendría. `tests/test_planb_datos.py` comprueba que ningún otro código lee esos ficheros |
+| D60 | La validación anidada usa la mitad de los episodios de cada edificio | Su estimación previa pasaba de 12 minutos. La regla estaba escrita en el notebook antes de ejecutarla, y el error exterior se compara con los mismos datos |
+| D61 | El número de grupos de zonas es el de mayor silueta; se muestra también el resultado con tres grupos | Regla fijada antes de agrupar. Tres grupos es el valor con el que se había probado antes |
 
 ## Política v1
 
