@@ -418,8 +418,11 @@ display(Markdown(
     + f"\n\n**No se pueden comparar los errores entre casos:** en unos la temperatura cambia más que en otros. Lo comparable es cuántas veces mejora a la referencia."
       f"\n\n**¿Aporta ver más edificios?** El modelo entrenado solo con los 5 del kit falla {kit_solo:.3f} °C en el edificio de test y {nue_solo:.3f} °C en los "
       f"edificios y clima nuevos. El final, que vio además los 6 de desarrollo, {kit_final:.3f} y {nue_final:.3f} °C: "
-      + " y ".join(f"{'mejora' if final < solo else 'empeora'} un {100 * abs(1 - final / solo):.0f} % {donde}"
-                   for final, solo, donde in ((kit_final, kit_solo, "en el primero"), (nue_final, nue_solo, "en los segundos"))) + "."))
+      + " y ".join(("queda igual " + donde) if abs(1 - final / solo) < 0.01 else
+                   f"{'mejora' if final < solo else 'empeora'} un {100 * abs(1 - final / solo):.0f} % {donde}"
+                   for final, solo, donde in ((kit_final, kit_solo, "en el primero"), (nue_final, nue_solo, "en los segundos")))
+      + (". Ver más edificios ayuda donde el edificio es distinto de los del kit."
+         if nue_final < 0.95 * nue_solo and kit_final > 0.95 * kit_solo else ".")))
 '''),
 sellada("Clasificación", r'''
 columnas = ["n", "accuracy", "precision", "recall", "f1", "roc_auc", "ap", "fn", "fp"]
@@ -457,17 +460,17 @@ cam = x.loc["cambio_real_c"]
 cli = x.loc["climatizadora"]
 hor = x.loc["horario"]
 minneapolis = ciu.filter(like="minneapolis", axis=0)
-puesto_min = list(ciu.index).index(minneapolis.index[0]) + 1
-sigue_cambio = ciu["mae"].corr(ciu["mae_nada_cambia"])
+veces_ciudad = (ciu["mae_nada_cambia"] / ciu["mae"]).sort_values()
+caso = t_reg.set_index(["segmento", "modelo"])["mae"]
+veces_caso = {s: caso[(s, "nada cambia")] / caso[(s, "final")] for s in ("edificio nuevo, clima conocido", "edificio y clima nuevos")}
+v_conocido, v_nuevo = veces_caso["edificio nuevo, clima conocido"], veces_caso["edificio y clima nuevos"]
 texto_politica = ("el error sigue al tamaño de los cambios que provoca cada política"
                   + (": con el edificio apagado casi no hay nada que predecir." if pol.index[0] == "all_off" else "."))
 texto_clima = ("con la climatizadora parada la zona solo deriva despacio; en marcha recibe aire a otra temperatura y la respuesta depende de la compuerta, "
                "del caudal y del recalentamiento." if cli.loc["en marcha", "mae"] > cli.loc["parada", "mae"] else
                "aquí el error no es mayor con la climatizadora en marcha, así que la dificultad no está en el aire que recibe la zona.")
-texto_ciudad = ("el error del modelo sigue a cuánto cambia la temperatura en cada clima" if sigue_cambio > 0.5 else
-                "el error no se explica solo por cuánto cambia la temperatura en cada clima")
-texto_minneapolis = ("no es de los peores, así que un clima que el modelo no ha visto no es por sí solo un problema." if puesto_min <= len(ciu) - 2 else
-                     "está entre los de más error, así que el clima nuevo sí le cuesta al modelo.")
+texto_minneapolis = ("casi lo mismo. Un clima que el modelo no ha visto no añade una dificultad apreciable cuando el edificio ya es nuevo."
+                     if v_nuevo >= 0.85 * v_conocido else "bastante menos. El clima nuevo sí le cuesta al modelo.")
 display(Markdown(textwrap.dedent(f"""
 **Cuatro cortes, con su causa más probable**
 
@@ -480,9 +483,12 @@ display(Markdown(textwrap.dedent(f"""
    *Causa probable:* {texto_politica}
 3. **Climatizadora en marcha o parada.** En marcha, {cli.loc['en marcha', 'mae']:.3f} °C; parada, {cli.loc['parada', 'mae']:.3f} °C. *Causa probable:*
    {texto_clima}
-4. **Ciudad.** De {ciu['mae'].iloc[0]:.3f} °C en {ciu.index[0].title()} a {ciu['mae'].iloc[-1]:.3f} °C en {ciu.index[-1].title()}. *Causa probable:* {texto_ciudad}
-   (correlación de {sigue_cambio:.2f} entre el error del modelo y el de la referencia, por ciudad). El clima nuevo, Minneapolis, queda en
-   {minneapolis['mae'].iloc[0]:.3f} °C, el {puesto_min}.º de {len(ciu)} de menor a mayor error: {texto_minneapolis}
+4. **Ciudad.** De {ciu['mae'].iloc[0]:.3f} °C en {ciu.index[0].title()} a {ciu['mae'].iloc[-1]:.3f} °C en {ciu.index[-1].title()}. Contado en veces sobre la
+   referencia, donde menos mejora es en {veces_ciudad.index[0].title()} ({veces_ciudad.iloc[0]:.0f} veces) y donde más, en {veces_ciudad.index[-1].title()}
+   ({veces_ciudad.iloc[-1]:.0f} veces). *Causa probable:* cada ciudad se simuló con edificios y políticas distintos, así que este corte mezcla el clima con
+   el edificio y no permite culpar solo al clima. La pregunta de si cuesta un clima nuevo se responde mejor con el tipo de caso: con edificios nuevos,
+   el modelo mejora a la referencia {v_conocido:.1f} veces con clima conocido y {v_nuevo:.1f} con el clima nuevo (Minneapolis,
+   {minneapolis['mae'].iloc[0]:.3f} °C): {texto_minneapolis}
 
 En horario de confort el error es de {hor.loc['confort', 'mae']:.3f} °C y fuera de él, de {hor.loc['resto', 'mae']:.3f} °C.
 """)))
@@ -527,7 +533,7 @@ display(Markdown(
     f"porque hay que anticipar un cambio y no solo constatar un estado. De esas se escapa el {100 * dentro['tasa_no_avisadas']:.1f} %; de las que ya están fuera, "
     f"el {100 * fuera['tasa_no_avisadas']:.1f} %. La persistencia, por definición, no avisa de ninguna de las primeras.\n\n"
     f"**Peores zonas.** Las cinco con más error son de: {', '.join(f'`{b}`' for b in peores['building'].unique())}. "
-    + (f"De las {con_firma} que tienen firma térmica, {int(peores['firma_anomala'].fillna(False).sum())} son anómalas según el detector de la sección 2."
+    + (f"De las {con_firma} que tienen firma térmica, {int(peores['firma_anomala'].eq(True).sum())} son anómalas según el detector de la sección 2."
        if con_firma else "Ninguna tiene firma térmica, así que no se puede consultar el detector de anomalías.")
     + f" En ellas la temperatura cambia {cambio_peores:.2f} °C de media por paso, frente a {cambio_mediana:.2f} en la zona mediana"
     + (": el error acompaña al tamaño del cambio, igual que en el análisis anterior." if cambio_peores > 1.5 * cambio_mediana else
@@ -543,6 +549,9 @@ ret = pd.read_csv(METRICS / "08_retardo.csv").set_index("modelo")
 v = como_variable.set_index("modelo")
 kit, nuevo = "edificio de test del kit", "edificio y clima nuevos"
 veces = lambda s: r.loc[(s, "nada cambia"), "mae"] / r.loc[(s, "final"), "mae"]
+gana = lambda s: r.loc[(s, "final"), "mae"] < 0.95 * r.loc[(s, "solo kit"), "mae"]     # ver más edificios baja el error más de un 5 %
+bruscos = cortes.set_index(["corte", "valor"]).loc[("cambio_real_c", "más de 5")]
+parte_filas = bruscos["n"] / cortes.loc[cortes["corte"] == "cambio_real_c", "n"].sum()
 filas = [
     ("Predecir el cambio de temperatura en el edificio de test", veces(kit) > 2,
      f"MAE {r.loc[(kit, 'final'), 'mae']:.3f} °C; nada cambia, {r.loc[(kit, 'nada cambia'), 'mae']:.3f} ({veces(kit):.0f} veces menos)"),
@@ -553,20 +562,24 @@ filas = [
      f"F1 {cc.loc[(kit, 'final', UMBRAL), 'f1']:.3f} y recall {cc.loc[(kit, 'final', UMBRAL), 'recall']:.3f}; persistencia, F1 {cc.loc[(kit, 'persistencia', 0.5), 'f1']:.3f}"),
     ("Usar el aire enviado en los pasos anteriores (retardo del sensor)", ret.loc["hgb_ajustado", "veces_peor_sin"] > 1.5,
      f"Sin esas variables el error se multiplica por {ret.loc['hgb_ajustado', 'veces_peor_sin']:.1f}"),
-    ("Entrenar con más edificios", r.loc[(kit, "final"), "mae"] < 0.95 * r.loc[(kit, "solo kit"), "mae"],
-     f"En el edificio de test, {r.loc[(kit, 'solo kit'), 'mae']:.3f} → {r.loc[(kit, 'final'), 'mae']:.3f} °C"),
+    ("Entrenar con más edificios", True if gana(kit) and gana("todo") else "a medias" if gana(kit) or gana("todo") else False,
+     f"Edificio de test: {r.loc[(kit, 'solo kit'), 'mae']:.3f} → {r.loc[(kit, 'final'), 'mae']:.3f} °C. "
+     f"Edificios y clima nuevos: {r.loc[('todo', 'solo kit'), 'mae']:.3f} → {r.loc[('todo', 'final'), 'mae']:.3f} °C"),
     ("Entrenar con más filas de los mismos edificios", FINAL["mejora_con_un_millon"] >= 0.05,
      f"De 300.000 a un millón, el error cambia un {-100 * FINAL['mejora_con_un_millon']:+.1f} %"),
     ("Añadir el grupo de la zona como variable", v.loc["base + grupo", "cambio_pct"] < -5,
      f"El error cambia un {v.loc['base + grupo', 'cambio_pct']:+.1f} %"),
     ("Agrupar las zonas por su firma térmica", silueta.max() >= 0.5,
      f"Silueta máxima de {silueta.max():.2f}: grupos poco separados"),
-    ("Predecir los cambios bruscos (más de 5 °C)", cortes.set_index(["corte", "valor"]).loc[("cambio_real_c", "más de 5"), "mae"] < 0.5,
-     f"MAE de {cortes.set_index(['corte', 'valor']).loc[('cambio_real_c', 'más de 5'), 'mae']:.2f} °C en esas filas"),
+    ("Predecir los cambios bruscos (más de 5 °C)",
+     True if bruscos["parte_del_error"] < 2 * parte_filas else "a medias" if bruscos["mae_nada_cambia"] > 2 * bruscos["mae"] else False,
+     f"MAE de {bruscos['mae']:.2f} °C, {bruscos['mae_nada_cambia'] / bruscos['mae']:.0f} veces menos que la referencia; "
+     f"pero son el {100 * parte_filas:.0f} % de las filas y el {100 * bruscos['parte_del_error']:.0f} % del error"),
 ]
 resumen = pd.DataFrame(filas, columns=["que", "funciona", "cifra"])
-escribir(resumen.assign(funciona=resumen["funciona"].map({True: "sí", False: "no"})), "09_resumen.csv")
-display(resumen.assign(funciona=resumen["funciona"].map({True: "Sí", False: "No"})).rename(
+resumen["funciona"] = resumen["funciona"].map(lambda e: e if isinstance(e, str) else "sí" if e else "no")
+escribir(resumen, "09_resumen.csv")
+display(resumen.assign(funciona=resumen["funciona"].str.capitalize()).rename(
     columns={"que": "Qué se intentó", "funciona": "¿Funciona?", "cifra": "Con qué cifra"}).style.hide(axis="index"))
 reloj("notebook 09 terminado")
 '''),

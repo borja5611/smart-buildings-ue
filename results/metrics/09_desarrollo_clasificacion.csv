@@ -1,0 +1,5 @@
+conjunto,segmento,modelo,n,accuracy,precision,recall,f1,roc_auc,ap,umbral,vn,fp,fn,vp
+desarrollo: edificios nuevos,desarrollo: edificios nuevos,siempre sí,199737,0.528916,0.528916,1,0.691883,0.5,0.528916,0.5,0,94093,0,105644
+desarrollo: edificios nuevos,desarrollo: edificios nuevos,persistencia,199737,0.875942,0.992929,0.770938,0.867964,0.882387,0.886641,0.5,93513,580,24199,81445
+desarrollo: edificios nuevos,desarrollo: edificios nuevos,solo kit,199737,0.978352,0.982045,0.976932,0.979482,0.9975,0.997951,0.5,92206,1887,2437,103207
+desarrollo: edificios nuevos,desarrollo: edificios nuevos,solo kit,199737,0.967843,0.952432,0.988575,0.970167,0.9975,0.997951,0.17,88877,5216,1207,104437

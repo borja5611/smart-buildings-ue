@@ -1,0 +1,10 @@
+{
+ "fecha": "2026-12-18T10:38:23",
+ "modelos": {
+  "p4_clasificacion.joblib": "e73edc6c5b653a330313be4c2785499a8dd3b2cf4f2a05151dccb3bae2f9fc0b",
+  "p4_clasificacion_kit.joblib": "664981c6d7fc74d3ddf4cada50b6759fd06d2a6e3664e8549deb239e5b2e76e3",
+  "p4_regresion.joblib": "360822d239b85df944307098fe14fd94eda73ff371095cf88f9aaa9709b53475",
+  "p4_regresion_kit.joblib": "d582334397093ce05045559e12a85073437b5c2bcaa8b94a47deb79258f4a445"
+ },
+ "sklearn": "1.6.1"
+}

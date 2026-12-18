@@ -1,0 +1,10 @@
+que,funciona,cifra
+Predecir el cambio de temperatura en el edificio de test,sí,"MAE 0.052 °C; nada cambia, 0.854 (16 veces menos)"
+Predecirlo con edificio y clima nuevos a la vez,sí,"MAE 0.028 °C; nada cambia, 0.244 (9 veces menos)"
+Avisar de que una zona saldrá de su banda (edificio de test),sí,"F1 0.976 y recall 0.986; persistencia, F1 0.852"
+Usar el aire enviado en los pasos anteriores (retardo del sensor),sí,Sin esas variables el error se multiplica por 4.1
+Entrenar con más edificios,a medias,Edificio de test: 0.052 → 0.052 °C. Edificios y clima nuevos: 0.037 → 0.033 °C
+Entrenar con más filas de los mismos edificios,no,"De 300.000 a un millón, el error cambia un -3.3 %"
+Añadir el grupo de la zona como variable,no,El error cambia un +1.2 %
+Agrupar las zonas por su firma térmica,no,Silueta máxima de 0.45: grupos poco separados
+Predecir los cambios bruscos (más de 5 °C),a medias,"MAE de 0.30 °C, 29 veces menos que la referencia; pero son el 3 % de las filas y el 20 % del error"
