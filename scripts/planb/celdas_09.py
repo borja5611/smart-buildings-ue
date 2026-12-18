@@ -258,7 +258,7 @@ def mostrar(fig, nombre):
 
 def figura_regresion(pred, cortes, modelo, nombre=None):
     """Predicho frente a real, y error por tipo de caso y por tamaño del cambio."""
-    fig, (a, b) = plt.subplots(1, 2, figsize=(16 * CM, 7.4 * CM), constrained_layout=True, width_ratios=[1, 1.15])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(15.5 * CM, 6 * CM), constrained_layout=True, width_ratios=[1, 1.15])
     limite = float(np.quantile(pred["y_reg"].abs(), 0.999))
     hb = a.hexbin(pred["y_reg"], pred[f"pred_{modelo}"], gridsize=55, bins="log", cmap=viz.mapa_secuencial(),
                   extent=(-limite, limite, -limite, limite), mincnt=1, linewidths=0)
@@ -272,7 +272,7 @@ def figura_regresion(pred, cortes, modelo, nombre=None):
     b.set(yticks=pos, xlabel="MAE (°C), escala logarítmica", title="Por caso y por cambio (°C)")
     escala_log(b)
     b.set_yticklabels(t["valor"], fontsize=7.5)
-    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncols=2, frameon=False, fontsize=7.5)
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.26), ncols=2, frameon=False, fontsize=7.5)
     mostrar(fig, nombre)
 
 
@@ -280,24 +280,26 @@ def figura_clasificacion(pred, modelo, umbral, nombre=None):
     """Matriz de confusión al umbral elegido y curvas ROC por tipo de caso."""
     c = pred[pred["y_cls"].notna()]
     y, prob = c["y_cls"].astype(int), c[f"prob_{modelo}"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(16 * CM, 7 * CM), constrained_layout=True)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(14.5 * CM, 6 * CM), constrained_layout=True, width_ratios=[1, 1.3])
     matriz = pd.crosstab(y, (prob >= umbral).astype(int), normalize="index").reindex(index=[0, 1], columns=[0, 1], fill_value=0).to_numpy()
     a.imshow(matriz, cmap=viz.mapa_secuencial(), vmin=0, vmax=1)
     for i in range(2):
         for j in range(2):
-            a.text(j, i, f"{100 * matriz[i, j]:.1f} %", ha="center", va="center", fontsize=11, color="white" if matriz[i, j] > 0.5 else viz.TINTA)
+            a.text(j, i, f"{100 * matriz[i, j]:.1f} %", ha="center", va="center", fontsize=10, color="white" if matriz[i, j] > 0.5 else viz.TINTA)
     a.set(xticks=[0, 1], yticks=[0, 1], xticklabels=["No avisa", "Avisa"], yticklabels=["Sigue dentro", "Sale de la banda"],
-          xlabel=f"Predicción (umbral {umbral:.2f})", ylabel="Lo que pasó", title="Matriz de confusión (por filas)")
+          xlabel=f"Predicción (umbral {umbral:.2f})", ylabel="Lo que pasó", title="Matriz de confusión")
     a.grid(False)
     estilos = ["-", "--", "-.", ":"]
+    breve = {"edificio de test del kit": "test del kit", "edificio nuevo, clima conocido": "edificio nuevo",
+             "edificio conocido, clima nuevo": "clima nuevo"}
     for k, (s, g) in enumerate(c.groupby("segmento", sort=False)):
         if g["y_cls"].nunique() == 2:
             fpr, tpr, _ = roc_curve(g["y_cls"].astype(int), g[f"prob_{modelo}"])
             b.plot(fpr, tpr, linestyle=estilos[k % 4], linewidth=1.5,
-                   label=f"{s} ({M.metricas('clasificacion', g['y_cls'], g[f'prob_{modelo}'])['roc_auc']:.3f})")
+                   label=f"{breve.get(s, s)} ({M.metricas('clasificacion', g['y_cls'], g[f'prob_{modelo}'])['roc_auc']:.3f})")
     b.plot([0, 1], [0, 1], color=viz.GRIS, linewidth=1)
-    b.set(xlabel="Falsos positivos", ylabel="Verdaderos positivos", title="Curvas ROC (con su área)", xlim=(0, 0.4), ylim=(0.6, 1.005))
-    b.legend(fontsize=7, loc="lower right")
+    b.set(xlabel="Falsos positivos", ylabel="Verdaderos positivos", title="Curvas ROC y su área", xlim=(0, 0.4), ylim=(0.6, 1.005))
+    b.legend(fontsize=7.5, loc="lower right", handlelength=1.8)
     mostrar(fig, nombre)
 
 
