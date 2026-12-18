@@ -12,7 +12,7 @@ Estado a 18/12/2026. `FECHA_CANVAS = 22/12/2026`.
 | Rama unida a `main` y repositorio público | antes del 22/12/2026 |
 | **Entrega en Canvas** | **martes 22/12/2026** |
 
-**P1, P2 y P3 están terminadas. P4 y P5 están hechas en la rama `planb-entrega` (plan B).** Faltan los nombres del equipo en `entrega/equipo.json`, unir la rama a `main`, hacer público el repositorio y entregar en Canvas. La guía que se repartió al equipo: [INFORME_FINAL](INFORME_FINAL.md).
+**P1, P2 y P3 están terminadas. P4 y P5 están hechas en la rama `planb-entrega` (plan B).** Faltan los nombres del equipo en `entrega/equipo.json`, unir la rama a `main`, hacer público el repositorio y entregar en Canvas.
 
 ## P1 · Coordinación e integración
 
@@ -54,7 +54,7 @@ Estado a 18/12/2026. `FECHA_CANVAS = 22/12/2026`.
 | P3.8 | Extensión: política v2 con un modelo entrenado | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V2_RESUMEN](POLITICA_V2_RESUMEN.md), [notebook 07](../notebooks/07_politica_v2.ipynb) |
 | P3.9 | Extensión: política v3, medida y descartada | P3 | Borja | 17/12/2026 | hecho | [INFORME_V3](v3/INFORME_V3.md) |
 | P3.10 | Comprobar v2 con el evaluador oficial y con el simulador anterior | P3 | Borja | 17/12/2026 | hecho | [VALIDACIONES_V2](v3/VALIDACIONES_V2.md) |
-| P3.11 | Texto de control para el PDF, revisión del notebook 08, prueba desde cero y defensa | P3 | Persona 3 | 21/12/2026 | texto de control: hecho (plan B, rama `planb-entrega`); revisión, prueba desde cero y defensa: pendiente | [resultados de control](../entrega/informe/05_resultados_control.md), [guía](INFORME_FINAL.md) |
+| P3.11 | Texto de control para el PDF, revisión del notebook 08, prueba desde cero y defensa | P3 | Persona 3 | 21/12/2026 | texto de control: hecho (plan B, rama `planb-entrega`); revisión, prueba desde cero y defensa: pendiente | [resultados de control](../entrega/informe/05_resultados_control.md) |
 
 ## P4 · Modelos y optimización
 

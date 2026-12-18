@@ -16,7 +16,7 @@ de uso están en [`docs/CONTRATO_DATOS.md`](../docs/CONTRATO_DATOS.md).
 | `escenarios/`, `edificios/` | Planos y configuración de los edificios nuevos | no |
 | `processed/` | Tablas del dataset completo; las de los edificios nuevos, en `processed/nuevos/` | no |
 
-**Para entrenar, empieza por el [informe final](../docs/INFORME_FINAL.md) y la [guía de los datos](../docs/ENTREGA_COMPANEROS.md).** Para probar código basta con el mini-dataset de `sample/` (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
+**Para entrenar, empieza por la [guía de los datos](../docs/ENTREGA_COMPANEROS.md).** Para probar código basta con el mini-dataset de `sample/` (su único día es un domingo, sin horario de confort): los notebooks la usan si no encuentran `processed/`.
 
 ```python
 import pandas as pd

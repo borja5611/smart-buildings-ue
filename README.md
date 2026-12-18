@@ -167,8 +167,7 @@ tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se 
 
 Quién hizo qué, con sus ficheros: [reparto de tareas](entrega/informe/07_reparto_tareas.md).
 
-**Quien continúe debe empezar por el [informe final y guía](docs/INFORME_FINAL.md).** El estado de cada tarea está en el
-[tablero](docs/TABLERO.md).
+El estado de cada tarea está en el [tablero](docs/TABLERO.md) y las decisiones, en [`docs/DECISIONES.md`](docs/DECISIONES.md).
 
 ## Licencia
 

@@ -1,7 +1,6 @@
 # Guía de los datos para P4 y P5
 
-Qué ficheros hay, qué significan y cómo usarlos sin hacer trampas. **Las tareas de cada persona, la instalación y el calendario están en el
-[informe final](INFORME_FINAL.md).**
+Qué ficheros hay, qué significan y cómo usarlos sin hacer trampas. **La instalación está en [INSTALL](INSTALL.md) y las tareas y el calendario, en el [tablero](TABLERO.md).**
 
 ## Lo esencial
 
@@ -20,7 +19,7 @@ Qué ficheros hay, qué significan y cómo usarlos sin hacer trampas. **Las tare
 
 ## Ejemplo mínimo
 
-Con el proyecto instalado ([informe final](INFORME_FINAL.md), apartado 4), ejecutad esto desde la raíz. Tarda unos segundos:
+Con el proyecto instalado ([INSTALL](INSTALL.md)), ejecutad esto desde la raíz. Tarda unos segundos:
 
 ```python
 import sys; sys.path.insert(0, "src")
