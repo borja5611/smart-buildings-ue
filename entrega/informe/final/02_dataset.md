@@ -18,5 +18,5 @@ Tabla[particiones]: Particiones del dataset. Todas tienen las mismas columnas.
 |---|---:|---|---|
 | **Desarrollo** | {{n:part_trainval_filas}} | 5 del kit | Validación cruzada por edificio |
 | **Edificios nuevos** | {{n:part_nuevos_filas}} | 6 nuevos | Generalización y modelos finales |
-| **Test del kit** | {{n:part_test_kit_filas}} | 1 del kit, reservado | Evaluación final, una sola vez |
+| **Test del kit** | {{n:part_test_kit_filas}} | 1 del kit, reservado | Solo la evaluación final |
 | **Test ampliado** | {{n:part_test_nuevo_filas}} | 2 nuevos, y Minneapolis en 2 del kit | Edificio y clima desconocidos |

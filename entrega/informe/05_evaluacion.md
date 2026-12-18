@@ -69,10 +69,10 @@ variables describen la física de la zona y no la identidad del edificio. Es un 
 
 ![Cambio de cada variable en los edificios nuevos](../../results/figures/09_deriva.png)
 
-## 5.5 Evaluación final, con el test abierto una sola vez
+## 5.5 Evaluación final en el test
 
 **Protocolo.** Los modelos, el umbral y las decisiones D51 a D61 se cerraron antes. El notebook guarda entonces la huella (sha256) de los cuatro
-modelos en `09_sello.json` y solo después lee los ficheros de test. Si un modelo cambiara, el notebook se detendría al repetirlo. Un test automático
+modelos en `09_sello.json` y solo después lee los ficheros de test. Si un modelo cambiara, el notebook se detendría al repetirlo. Con el test no se eligió ni se ajustó nada. Un test automático
 comprueba que ningún otro código lee esos ficheros.
 
 **Cuatro casos**, para saber qué cuesta más:

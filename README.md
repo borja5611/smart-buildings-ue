@@ -7,7 +7,29 @@ dataset de 154 millones de filas y entrena un modelo que **predice la temperatur
 decide cada 5 minutos qué equipos encender. Su puntuación es unas **7 veces más baja (mejor)** que la del mejor controlador de
 referencia, y unas 4,6 veces en edificios que nunca había visto.
 
-## Resultados
+## Resultados en una tabla
+
+<!-- generado:informe -->
+El informe completo está en [`entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf`](entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf). Es un borrador hasta que estén los nombres del equipo en `entrega/equipo.json`.
+<!-- /generado:informe -->
+Estas cifras salen de [`results/metrics/informe_numeros.json`](results/metrics/informe_numeros.json), que se calcula a partir de los
+resultados de los notebooks. Los datos de test solo se usaron para la evaluación final, con los modelos ya cerrados.
+
+<!-- generado:resultados -->
+| Tarea | Resultado | Referencia sencilla | Dónde |
+|---|---|---|---|
+| **Regresión:** cambio de temperatura de una zona en 5 minutos | Gradient boosting ajustado: error medio de **0,052 °C** en el edificio de test (0,041 °C en validación) | Suponer que nada cambia: 0,854 °C | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |
+| **Clasificación:** ¿saldrá la zona de su banda en la hora siguiente? | Gradient boosting ajustado: F1 de **0,976** y área ROC de 0,997 en el edificio de test | Persistencia: F1 de 0,852 | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |
+| **Edificios y clima nuevos a la vez** | Error de 0,028 °C y F1 de 0,976 | 0,244 °C y F1 de 0,875 | [notebook 09](notebooks/09_evaluacion.ipynb) |
+| **No supervisado:** grupos de zonas y anomalías | 2 grupos (silueta de 0,45) y 9 zonas anómalas; usar el grupo como variable cambia el error un +1,2 % | — | [notebook 09](notebooks/09_evaluacion.ipynb) |
+| **Control:** política v2 en 30 escenarios de 30 días | Puntuación media de **0,0077** (menor es mejor); gana en 30 de 30 | Mejor referencia del kit: 0,0579 | [notebook 07](notebooks/07_politica_v2.ipynb) |
+<!-- /generado:resultados -->
+
+![Validación de los modelos, dejando un edificio fuera cada vez](results/figures/08_modelos_comparacion.png)
+
+![Evaluación final del modelo de regresión en los datos de test](results/figures/09_eval_regresion.png)
+
+## Resultados de control
 
 Puntuación en 30 escenarios (6 edificios × 5 climas), con 30 días simulados en cada uno. **Menor es mejor:** suma el malestar de las
 personas (60 %), el coste de la energía (20 %) y las emisiones (20 %).
@@ -47,8 +69,33 @@ Están guardados con sus resultados: basta con abrirlos.
 | [05](notebooks/05_preprocesamiento.ipynb) | Preprocesamiento y particiones | c | P2 |
 | [06](notebooks/06_politica_v1.ipynb) | Política v1, con reglas | base de d–f | P3 |
 | [07](notebooks/07_politica_v2.ipynb) | Política v2, con un modelo entrenado | d, f | P3 |
+| [08](notebooks/08_modelos.ipynb) | Cinco modelos por objetivo, ajuste de hiperparámetros, sobreajuste y modelos finales | d, e | P4 |
+| [09](notebooks/09_evaluacion.ipynb) | Grupos de zonas, anomalías, evaluación final en test y análisis de errores | f, g | P5 |
 
-Los modelos de predicción (d, e), el análisis no supervisado, la evaluación final (f) y las conclusiones (g) son de P4 y P5.
+Los notebooks 08 y 09 no simulan nada: trabajan con las muestras de `data/`. Para ejecutarlos de nuevo (PowerShell, desde la raíz):
+
+```powershell
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/08_modelos.ipynb
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/09_evaluacion.ipynb
+```
+
+El 08 tarda cerca de una hora y el 09, unos minutos. Usan el kernel `sbue`, que se registra al [instalar](docs/INSTALL.md). El 09 comprueba
+antes de evaluar que los modelos son los mismos que cuando se abrió el test (`results/metrics/09_sello.json`). Para una prueba corta, que no
+cambia ningún resultado guardado, se pone `$env:SBUE_RAPIDO = "1"` y se cambia `--inplace` por `--output-dir` con una carpeta temporal.
+
+## Técnicas y temario
+
+| Técnica | Unidad | Dónde |
+|---|---|---|
+| Regresión lineal con regularización (Ridge) y regresión logística | U2 | Notebook 08 |
+| Árbol de decisión, bosque aleatorio (*bagging*) y *gradient boosting* | U2 | Notebook 08 |
+| Red neuronal (perceptrón multicapa) | U2 | Notebook 08 |
+| K-means, número de grupos (codo y silueta) y agrupamiento jerárquico (Ward) | U3 | Notebook 09 |
+| *Isolation forest* para detectar anomalías | U3 | Notebook 09 |
+| Proceso de decisión de Markov: estado, acción y recompensa. La política v2 es control basado en un modelo; el aprendizaje por refuerzo queda como siguiente paso | U4 | Notebooks 00 y 07 |
+| Validación cruzada por grupos, métricas, fugas de información y *pipelines* | U5 | Notebooks 05, 08 y 09 |
+| Búsqueda en rejilla y aleatoria, validación anidada, curvas de validación y de aprendizaje | U5 | Notebook 08 |
+| Ensembles, deriva de datos, despliegue con respaldo y registro de experimentos | U6 | Notebooks 07 a 09, [`experimentos/`](experimentos/) y [decisiones](docs/DECISIONES.md) |
 
 ## Instalar
 
@@ -101,7 +148,7 @@ tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se 
 ├── data/              muestras versionadas y explicación del dataset
 ├── results/           métricas, figuras y registros de cada bloque
 ├── experimentos/      una ficha por experimento
-├── entrega/           notebook de entrega y borradores del informe
+├── entrega/           informe PDF, su generador, borradores y notebook de entrega
 ├── docs/              guías, decisiones y contratos
 ├── tests/             pruebas automáticas
 └── smart_buildings/   kit oficial; nuestra política v1 está en baselines/transfer_policy.py
@@ -109,11 +156,16 @@ tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se 
 
 ## Equipo
 
-| Rol | Persona |
-|---|---|
-| P1 Coordinación · P2 Simulador y datos · P3 Control | Borja |
-| P4 Modelos y optimización | Persona 4 |
-| P5 Evaluación e informe | Persona 5 |
+<!-- generado:equipo -->
+| Persona | Roles | Aportaciones |
+|---|---|---|
+| Borja Andrés Sabio | P1 · Coordinación e integración, P2 · Simulador y datos, P3 · Control | Coordinación e integración; instalación del simulador, generación del dataset, EDA y preprocesamiento; políticas de control v1, v2 y v3. |
+| *por completar* | P3 · Revisión y pruebas | *por completar* |
+| *por completar* | P4 · Modelos y optimización | *por completar* |
+| *por completar* | P5 · Evaluación e informe | *por completar* |
+<!-- /generado:equipo -->
+
+Quién hizo qué, con sus ficheros: [reparto de tareas](entrega/informe/07_reparto_tareas.md).
 
 **Quien continúe debe empezar por el [informe final y guía](docs/INFORME_FINAL.md).** El estado de cada tarea está en el
 [tablero](docs/TABLERO.md).

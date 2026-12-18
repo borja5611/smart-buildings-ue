@@ -1,15 +1,18 @@
 # Tablero de tareas
 
-Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
+Estado a 18/12/2026. `FECHA_CANVAS = 22/12/2026`.
 
 | Hito | Fecha |
 |---|---|
 | Entrega interna de P1–P3 a los compañeros | jueves 17/12/2026 |
 | P4: modelos y optimización | domingo 20/12/2026 |
 | P5: evaluación, conclusiones e informe PDF | lunes 21/12/2026 |
+| Plan B: notebooks 08 y 09, informe PDF y documentación, en la rama `planb-entrega` | viernes 18/12/2026 (hecho) |
+| Nombres del equipo en `entrega/equipo.json` y PDF definitivo | antes del 22/12/2026 |
+| Rama unida a `main` y repositorio público | antes del 22/12/2026 |
 | **Entrega en Canvas** | **martes 22/12/2026** |
 
-**P1, P2 y P3 están terminadas.** Faltan P4, P5 y el cierre de la persona 3. Qué tiene que hacer cada uno, paso a paso: [INFORME_FINAL](INFORME_FINAL.md).
+**P1, P2 y P3 están terminadas. P4 y P5 están hechas en la rama `planb-entrega` (plan B).** Faltan los nombres del equipo en `entrega/equipo.json`, unir la rama a `main`, hacer público el repositorio y entregar en Canvas. La guía que se repartió al equipo: [INFORME_FINAL](INFORME_FINAL.md).
 
 ## P1 · Coordinación e integración
 
@@ -51,26 +54,26 @@ Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
 | P3.8 | Extensión: política v2 con un modelo entrenado | P3 | Borja | 17/12/2026 | hecho | [POLITICA_V2_RESUMEN](POLITICA_V2_RESUMEN.md), [notebook 07](../notebooks/07_politica_v2.ipynb) |
 | P3.9 | Extensión: política v3, medida y descartada | P3 | Borja | 17/12/2026 | hecho | [INFORME_V3](v3/INFORME_V3.md) |
 | P3.10 | Comprobar v2 con el evaluador oficial y con el simulador anterior | P3 | Borja | 17/12/2026 | hecho | [VALIDACIONES_V2](v3/VALIDACIONES_V2.md) |
-| P3.11 | Texto de control para el PDF, revisión del notebook 08, prueba desde cero y defensa | P3 | Persona 3 | 21/12/2026 | pendiente; propuesta | [guía](INFORME_FINAL.md) |
+| P3.11 | Texto de control para el PDF, revisión del notebook 08, prueba desde cero y defensa | P3 | Persona 3 | 21/12/2026 | texto de control: hecho (plan B, rama `planb-entrega`); revisión, prueba desde cero y defensa: pendiente | [resultados de control](../entrega/informe/05_resultados_control.md), [guía](INFORME_FINAL.md) |
 
 ## P4 · Modelos y optimización
 
 | ID | Tarea | Rol | Responsable | Fecha prevista | Estado | Enlace |
 |---|---|---|---|---|---|---|
-| P4.1 | Modelos de regresión para `dT_next` (rúbrica d) | P4 | Persona 4 | 20/12/2026 | pendiente | |
-| P4.2 | Modelos de clasificación para `out_of_band_next_1h` (rúbrica d) | P4 | Persona 4 | 20/12/2026 | pendiente | |
-| P4.3 | Optimización de hiperparámetros con `GroupKFold` por edificio (rúbrica e) | P4 | Persona 4 | 20/12/2026 | pendiente | |
-| P4.4 | Opcional: mejorar v2 con un cambio por experimento y una ficha para cada uno | P4 | Persona 4 | 20/12/2026 | pendiente | [runbook](RUNBOOK.md), [plantilla](../experimentos/EXP-000_plantilla.md) |
+| P4.1 | Modelos de regresión para `dT_next` (rúbrica d) | P4 | Persona 4 | 20/12/2026 | hecho (plan B, rama `planb-entrega`) | [notebook 08](../notebooks/08_modelos.ipynb), [EXP-004](../experimentos/EXP-004_modelos_p4.md) |
+| P4.2 | Modelos de clasificación para `out_of_band_next_1h` (rúbrica d) | P4 | Persona 4 | 20/12/2026 | hecho (plan B, rama `planb-entrega`) | [notebook 08](../notebooks/08_modelos.ipynb), `results/metrics/08_cv_clasificacion.csv` |
+| P4.3 | Optimización de hiperparámetros con `GroupKFold` por edificio (rúbrica e) | P4 | Persona 4 | 20/12/2026 | hecho (plan B, rama `planb-entrega`): rejilla, búsqueda aleatoria, validación anidada y sobreajuste | [notebook 08](../notebooks/08_modelos.ipynb), [borrador](../entrega/informe/04_modelos.md) |
+| P4.4 | Opcional: mejorar v2 con un cambio por experimento y una ficha para cada uno | P4 | Persona 4 | 20/12/2026 | no se ha hecho (era opcional) | [runbook](RUNBOOK.md), [plantilla](../experimentos/EXP-000_plantilla.md) |
 
 ## P5 · Evaluación e informe
 
 | ID | Tarea | Rol | Responsable | Fecha prevista | Estado | Enlace |
 |---|---|---|---|---|---|---|
-| P5.1 | Agrupar zonas por firma térmica y detectar anomalías | P5 | Persona 5 | 21/12/2026 | pendiente | |
-| P5.2 | Registro y comparación de ejecuciones en los 30 escenarios | P5 | Persona 5 | 21/12/2026 | comparación de políticas: hecha por P3; falta citarla en el informe | `results/metrics/comparacion_pareada.csv` |
-| P5.3 | Evaluación final de los modelos en `building_train_7` y en los edificios nuevos de test (rúbrica f) | P5 | Persona 5 | 21/12/2026 | pendiente | |
-| P5.4 | Conclusiones (rúbrica g) | P5 | Persona 5 | 21/12/2026 | pendiente | |
-| P5.5 | Informe PDF de 8 a 12 páginas, sin código | P5 | Persona 5 | 21/12/2026 | pendiente; borradores de P1–P3 en `entrega/informe/` | [informe](../entrega/informe/) |
+| P5.1 | Agrupar zonas por firma térmica y detectar anomalías | P5 | Persona 5 | 21/12/2026 | hecho (plan B, rama `planb-entrega`) | [notebook 09](../notebooks/09_evaluacion.ipynb), `results/metrics/09_clusters_*`, `09_anomalias.csv` |
+| P5.2 | Registro y comparación de ejecuciones en los 30 escenarios | P5 | Persona 5 | 21/12/2026 | comparación de políticas: hecha por P3; citada en el informe (sección 5.4) | `results/metrics/comparacion_pareada.csv` |
+| P5.3 | Evaluación final de los modelos en `building_train_7` y en los edificios nuevos de test (rúbrica f) | P5 | Persona 5 | 21/12/2026 | hecho (plan B, rama `planb-entrega`) | [notebook 09](../notebooks/09_evaluacion.ipynb), [EXP-005](../experimentos/EXP-005_evaluacion_p5.md) |
+| P5.4 | Conclusiones (rúbrica g) | P5 | Persona 5 | 21/12/2026 | hecho (plan B, rama `planb-entrega`) | [borrador](../entrega/informe/06_conclusiones.md), sección 6 del PDF |
+| P5.5 | Informe PDF de 8 a 12 páginas, sin código | P5 | Persona 5 | 21/12/2026 | hecho (plan B, rama `planb-entrega`): 15 páginas, 11 de contenido; faltan los nombres del equipo | [PDF y Word](../entrega/), [generador](../entrega/informe/generador/README.md) |
 | P5.6 | Entrega en Canvas | P5 | Persona 5 | 22/12/2026 | pendiente | |
 
 > Las filas de P4 y P5 son una propuesta a partir de la rúbrica, porque la guía del equipo no está en el
@@ -96,7 +99,7 @@ Estado a 16/12/2026. `FECHA_CANVAS = 22/12/2026`.
 
 Antes de Canvas, entre todos:
 
-- [ ] Nombres y apellidos del equipo en el README y en `entrega/informe/07_reparto_tareas.md`
-- [ ] Ramas de las personas 3, 4 y 5 unidas a `main` con *pull requests*
+- [ ] Nombres, expedientes y aportaciones del equipo en `entrega/equipo.json`; después, regenerar el PDF, el README y el reparto ([cómo](../entrega/informe/generador/README.md))
+- [ ] Rama `planb-entrega`, o las de las personas 3, 4 y 5, unida a `main` con *pull requests*
 - [ ] Hacer público el repositorio
 - [ ] Informe PDF con el enlace al repositorio

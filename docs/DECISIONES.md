@@ -74,6 +74,11 @@ Cerradas **antes** de abrir los datos de test. Resultados en los notebooks [08](
 | D59 | Los ficheros de test se abren una sola vez, en la sección sellada del notebook 09, después de cerrar D51–D58. Antes de leerlos se guarda la huella (sha256) de los cuatro modelos en `results/metrics/09_sello.json` | Si un modelo cambiara después de ver el test, el notebook se detendría. `tests/test_planb_datos.py` comprueba que ningún otro código lee esos ficheros |
 | D60 | La validación anidada usa la mitad de los episodios de cada edificio | Su estimación previa pasaba de 12 minutos. La regla estaba escrita en el notebook antes de ejecutarla, y el error exterior se compara con los mismos datos |
 | D61 | El número de grupos de zonas es el de mayor silueta; se muestra también el resultado con tres grupos | Regla fijada antes de agrupar. Tres grupos es el valor con el que se había probado antes |
+| D62 | El informe se escribe en Markdown y cada cifra es un marcador que se sustituye por el valor de `results/metrics/informe_numeros.json` | Ninguna cifra se copia a mano: el PDF no puede decir algo distinto de los resultados |
+| D63 | El generador del informe usa un entorno aparte (`.venv-informe`, con `python-docx`, `pypdf` y `pypdfium2`) | Son herramientas para maquetar, no dependencias del proyecto: `requirements.txt` no cambia |
+| D64 | El informe se monta sobre la plantilla de la universidad (portada, cabecera, pie y estilos), con márgenes superior e inferior de 3,5 y 2,5 cm | Mismo aspecto que piden; con los márgenes de la plantilla el contenido pasaba de 11 páginas |
+| D65 | Seis figuras del informe se dibujan otra vez, con las mismas cifras, al tamaño de la página (`scripts/planb/figuras_informe.py`); las dos del test salen del notebook 09 | Las figuras de los notebooks, reducidas, quedaban con letras de menos de 7 puntos |
+| D66 | Después de la evaluación final, el notebook 09 se ha vuelto a ejecutar para corregir textos de lectura y el tamaño de dos figuras. No se ha cambiado ningún modelo, umbral ni decisión | El sello de `09_sello.json` (18/12/2026, 10:38) se comprueba en cada ejecución y las tablas de resultados no han cambiado. D59 se refiere a que el test solo se lee en esa parte del notebook y solo para medir |
 
 ## Política v1
 

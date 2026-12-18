@@ -13,7 +13,7 @@ De la competición tomamos solo la idea: no enviamos nada a Kaggle. A cambio, re
 - **No supervisado:** agrupar las zonas por su comportamiento térmico y detectar las anómalas.
 - **Control:** elegir la acción de cada paso con un modelo térmico entrenado (política v2).
 
-**Suposiciones y riesgos.** Suponemos que el simulador es determinista, y lo comprobamos. Había tres riesgos. Con datos de un solo controlador no se separa el efecto de la acción del efecto del estado: usamos ocho políticas, dos con perturbaciones al azar. Las fugas de información darían resultados optimistas: partimos por edificio completo y reservamos un test que se abre una sola vez. Y una mejora puede ser fruto del azar: comparamos con referencias sencillas y con intervalos de confianza.
+**Suposiciones y riesgos.** Suponemos que el simulador es determinista, y lo comprobamos. Había tres riesgos. Con datos de un solo controlador no se separa el efecto de la acción del efecto del estado: usamos ocho políticas, dos con perturbaciones al azar. Las fugas de información darían resultados optimistas: partimos por edificio completo y reservamos un test que solo se usa en la evaluación final. Y una mejora puede ser fruto del azar: comparamos con referencias sencillas y con intervalos de confianza.
 
 El hilo del informe es un hallazgo del análisis de datos, el retardo del sensor, que explica por qué los modelos predicen bien y por qué la política v2 gana. La {{tab:resumen}} adelanta los resultados.
 

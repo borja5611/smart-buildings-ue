@@ -30,7 +30,7 @@ Ninguno sobre los modelos: se miden tal como quedaron. Notebook: [09](../noteboo
 ## Escenarios y pasos
 No se simula nada. Datos de test: `data/sample/p5_test.parquet` (100.000 filas de
 `building_train_7`, el edificio de test del kit) y `data/sample/p5_edificios_nuevos.parquet` (80.000 filas con
-edificios o clima que no estaban en el desarrollo). Se abren una sola vez, en la parte sellada del notebook.
+edificios o clima que no estaban en el desarrollo). Solo se leen en la parte sellada del notebook, para medir.
 
 ## Referencia
 Regresión: suponer que la temperatura no cambia. Clasificación: persistencia (la zona sigue como está) y «siempre sí».

@@ -374,13 +374,13 @@ Están registradas en `docs/DECISIONES.md`. A partir de aquí no se cambia ning�
 | Modelos secundarios | Los mismos, entrenados solo con los 5 del kit. No deciden nada: miden cuánto aporta ver más edificios |
 | Grupo y firma de la zona | No se usan como variables |
 | Cómo se informa | Por separado: edificio de test del kit; edificio y clima nuevos; edificio nuevo con clima conocido; edificio conocido con clima nuevo |
-| Cuántas veces se abre el test | Una |
+| Para qué se usa el test | Solo para medir, en la evaluación final. Con él no se elige ni se ajusta nada |
 """))
 '''),
 ("md", r'''
 ## 6. Evaluación final
 
-Esta parte se ejecuta **una sola vez**. Antes de leer los datos se comprueba el **sello**: la huella de los cuatro modelos guardados. Si alguien cambiara un
+Esta parte es la única que lee los datos de test, y solo los usa para medir. Antes de leerlos se comprueba el **sello**: la huella de los cuatro modelos guardados. Si alguien cambiara un
 modelo después de haber visto el test, el notebook se detendría con un error.
 
 Los datos de test son de dos tipos:
@@ -389,7 +389,7 @@ Los datos de test son de dos tipos:
 - **Dos edificios nuevos y el clima de Minneapolis**, que no aparece en ningún dato de desarrollo. Se informa por separado de cada combinación, para saber
   qué cuesta más: un edificio nuevo, un clima nuevo o las dos cosas.
 '''),
-sellada("Evaluación final: se abren los datos de test por primera y única vez", r'''
+sellada("Evaluación final: el único punto donde se leen los datos de test", r'''
 sello = E.sellar([M.MODELS / f"{n}.joblib" for n in MODELOS], METRICS / "09_sello.json")
 print(f"Sello del {sello['fecha']}: los cuatro modelos son los mismos que entonces.")
 

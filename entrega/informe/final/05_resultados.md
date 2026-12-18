@@ -12,7 +12,7 @@ Un *isolation forest* (Liu et al., 2008) marca {{n:ano_n}} zonas anómalas, {{n:
 
 ## Evaluación final en el test
 
-Abrimos los datos de test una sola vez, con los modelos, el umbral y las decisiones ya cerrados y con la huella de los modelos guardada antes. La {{tab:test}} separa cuatro casos (`results/metrics/09_test_regresion.csv` y `09_test_clasificacion.csv`).
+Los datos de test solo se usaron para esta evaluación, con los modelos, el umbral y las decisiones ya cerrados y con la huella de los modelos guardada antes: nada se eligió ni se ajustó después de verlos. La {{tab:test}} separa cuatro casos (`results/metrics/09_test_regresion.csv` y `09_test_clasificacion.csv`).
 
 Tabla[test]: Evaluación final. Regresión: error medio (MAE, en °C) del modelo y de la referencia «nada cambia». Clasificación: modelo final con el umbral elegido, frente a la persistencia.
 {anchos=5.0,1.4,1.5,1.5,1.3,1.4,1.4,1.5}

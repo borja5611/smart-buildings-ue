@@ -835,6 +835,14 @@ def construir(modo: str | None, salida: Path, carpeta_texto: Path = FINAL, fiche
         raise ErrorInforme("queda algún marcador {{…}} en el texto")
 
     salida.parent.mkdir(parents=True, exist_ok=True)
+    # Propiedades del fichero: las de la plantilla son de otro trabajo.
+    propiedades = documento.core_properties
+    propiedades.title = str(equipo.get("titulo", "")).capitalize()
+    propiedades.subject = str(equipo.get("asignatura", "")).capitalize()
+    propiedades.keywords = propiedades.comments = propiedades.category = ""
+    con_nombre = [m["nombre"] for m in equipo.get("miembros", []) if m.get("nombre") and "[COMPLETAR" not in m["nombre"]]
+    if con_nombre:
+        propiedades.author = propiedades.last_modified_by = "; ".join(con_nombre)
     documento.save(str(salida))
 
     avisos = huecos(equipo)
@@ -881,6 +889,11 @@ def main():
         codigo = subprocess.run(orden).returncode
         if codigo != 0:
             sys.exit(codigo)
+        # Solo queda un PDF: al pasar de borrador a definitivo (o al revés) se quita el que ya no vale.
+        otro = r["docx"].with_name(r["docx"].stem + ("" if r["borrador"] else "_BORRADOR") + ".pdf")
+        if pdf.exists() and otro.exists():
+            otro.unlink()
+            print(f"Quitado el PDF anterior: {otro.name}")
 
 
 if __name__ == "__main__":
