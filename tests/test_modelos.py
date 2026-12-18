@@ -137,3 +137,10 @@ def test_umbral_f2_prefiere_no_perder_positivos():
     prob = np.array([0.1, 0.2, 0.45, 0.4, 0.6, 0.7, 0.9, 0.55])
     t = M.umbral_f2(y, prob)
     assert t.loc[t["f2"].idxmax(), "umbral"] <= 0.4
+
+
+def test_todas_las_variables_tienen_descripcion():
+    from sbue.features import BINARIAS, CONTINUAS, ESTATICAS, FISICAS
+    faltan = [c for c in FISICAS + CONTINUAS + ESTATICAS + BINARIAS if c not in M.DESCRIPCION]
+    assert not faltan, faltan
+    assert len(set(M.DESCRIPCION.values())) == len(M.DESCRIPCION), "hay dos variables con la misma descripción"

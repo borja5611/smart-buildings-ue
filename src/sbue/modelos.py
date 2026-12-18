@@ -271,12 +271,15 @@ def buscar_lineal(X, y, grupos, tarea: str):
     return busqueda.fit(X, y, groups=grupos)
 
 
-def cv_anidada_hgb(X, y, grupos, tarea: str, n_iter: int = 8, meta=None, mitad: bool = False):
+def cv_anidada_hgb(X, y, grupos, tarea: str, n_iter: int = 8, meta=None, mitad: bool = False,
+                   referencia: dict | None = None):
     """Validación cruzada anidada: la búsqueda se repite dentro de cada pliegue exterior.
 
     El edificio exterior no interviene en la elección de parámetros, así que su error dice si
     la búsqueda ha sobreajustado la validación. Con `mitad=True` usa la mitad de los episodios
-    de cada edificio, para acortar.
+    de cada edificio, para acortar. Con `referencia` (parámetros fijos, los de la búsqueda
+    normal) mide además esos parámetros en los mismos pliegues y con los mismos datos: es la
+    cifra con la que se puede comparar el error exterior.
     """
     grupos = np.asarray(grupos)
     if mitad:
@@ -290,9 +293,12 @@ def cv_anidada_hgb(X, y, grupos, tarea: str, n_iter: int = 8, meta=None, mitad: 
         m = metricas(tarea, y.iloc[va], predecir(b.best_estimator_, X.iloc[va], tarea))
         clave = "mae" if tarea == "regresion" else "roc_auc"
         signo = -1 if tarea == "regresion" else 1
-        filas.append({"edificio": grupos[va][0], "n": len(va), f"{clave}_exterior": m[clave],
-                      f"{clave}_interior": signo * b.best_score_,
-                      "parametros": json.dumps(b.best_params_, sort_keys=True)})
+        fila = {"edificio": grupos[va][0], "n": len(va), f"{clave}_exterior": m[clave],
+                f"{clave}_interior": signo * b.best_score_}
+        if referencia is not None:
+            fijo = hgb(tarea, **PARADA_HGB, **referencia).fit(X.iloc[tr], y.iloc[tr])
+            fila[f"{clave}_referencia"] = metricas(tarea, y.iloc[va], predecir(fijo, X.iloc[va], tarea))[clave]
+        filas.append(fila | {"parametros": json.dumps(b.best_params_, sort_keys=True)})
     return pd.DataFrame(filas)
 
 
@@ -329,9 +335,51 @@ def importancia(modelo, X_val, y_val, n: int = 50_000, repeticiones: int = 5,
     Xm = X_val.sample(min(n, len(X_val)), random_state=SEED)
     r = permutation_importance(modelo, Xm, y_val.loc[Xm.index], n_repeats=repeticiones,
                                random_state=SEED, scoring=_puntuacion(tarea), n_jobs=1)
-    return (pd.DataFrame({"variable": X_val.columns, "importancia": r.importances_mean,
-                          "desviacion": r.importances_std})
+    return (pd.DataFrame({"variable": X_val.columns, "descripcion": [DESCRIPCION.get(c, c) for c in X_val.columns],
+                          "importancia": r.importances_mean, "desviacion": r.importances_std})
             .sort_values("importancia", ascending=False).reset_index(drop=True))
+
+
+# Qué es cada variable, para tablas y figuras.
+DESCRIPCION = {
+    "aire_prev_c": "Efecto esperado del aire del paso anterior",
+    "aire_prev2_c": "Efecto esperado del aire de dos pasos antes",
+    "caudal_prev_w_k": "Caudal de aire del paso anterior",
+    "superficie_m2": "Superficie de la zona",
+    "outside_temp_c": "Temperatura exterior",
+    "zone_temp_c": "Temperatura de la zona",
+    "band_low_c": "Límite inferior de la banda",
+    "band_high_c": "Límite superior de la banda",
+    "dist_to_band_c": "Distancia a la banda de confort",
+    "delta_out_c": "Diferencia entre exterior y zona",
+    "occupants": "Personas en el edificio",
+    "hour_sin": "Hora del día (seno)",
+    "hour_cos": "Hora del día (coseno)",
+    "dow_sin": "Día de la semana (seno)",
+    "dow_cos": "Día de la semana (coseno)",
+    "damper_obs_frac": "Posición real de la compuerta",
+    "reheat_obs_frac": "Recalentamiento real",
+    "damper_cmd_frac": "Compuerta pedida",
+    "reheat_cmd_frac": "Recalentamiento pedido",
+    "ahu_sat_cmd_c": "Consigna de impulsión",
+    "ahu_pressure_cmd_frac": "Presión pedida a la climatizadora",
+    "ahu_recirc_cmd_frac": "Recirculación pedida",
+    "ahu_supply_temp_c": "Temperatura de impulsión",
+    "hw_temp_cmd_c": "Consigna del agua caliente",
+    "supply_minus_zone_c": "Diferencia entre impulsión y zona",
+    "ahu_zone_count": "Zonas de la climatizadora",
+    "zone_temp_lag1_c": "Temperatura de la zona 5 min antes",
+    "zone_temp_lag3_c": "Temperatura de la zona 15 min antes",
+    "dT_prev": "Cambio de temperatura en el paso anterior",
+    "comfort_now": "Horario de confort ahora",
+    "comfort_soon": "Horario de confort dentro de una hora",
+    "is_weekday": "Día laborable",
+    "ahu_on_cmd": "Climatizadora en marcha",
+    "hw_pump_cmd": "Bomba de agua caliente en marcha",
+    "passive_drift_c_per_h": "Deriva sin climatizar",
+    "passive_coupling": "Acoplamiento con el exterior",
+    "drift_std": "Variabilidad de la deriva",
+}
 
 
 # -------------------------------------------------------------------------- elección

@@ -1,0 +1,35 @@
+variable,descripcion,importancia,desviacion
+aire_prev_c,Efecto esperado del aire del paso anterior,1.43117,0.0035831
+aire_prev2_c,Efecto esperado del aire de dos pasos antes,0.744992,0.000558532
+dT_prev,Cambio de temperatura en el paso anterior,0.340086,0.000172113
+caudal_prev_w_k,Caudal de aire del paso anterior,0.0349226,0.000281949
+zone_temp_lag3_c,Temperatura de la zona 15 min antes,0.0313769,0.000266322
+zone_temp_lag1_c,Temperatura de la zona 5 min antes,0.0227644,0.000204064
+superficie_m2,Superficie de la zona,0.0185246,0.000491705
+delta_out_c,Diferencia entre exterior y zona,0.0177165,0.000220468
+zone_temp_c,Temperatura de la zona,0.0152205,4.87412e-05
+supply_minus_zone_c,Diferencia entre impulsión y zona,0.0136939,0.000148798
+band_low_c,Límite inferior de la banda,0.00352461,6.69659e-05
+outside_temp_c,Temperatura exterior,0.00290436,0.000148522
+damper_obs_frac,Posición real de la compuerta,0.00277797,0.000136525
+ahu_supply_temp_c,Temperatura de impulsión,0.00266865,3.47402e-05
+dist_to_band_c,Distancia a la banda de confort,0.0023974,4.58519e-05
+ahu_pressure_cmd_frac,Presión pedida a la climatizadora,0.00213857,6.01289e-05
+ahu_sat_cmd_c,Consigna de impulsión,0.00173445,3.83495e-05
+damper_cmd_frac,Compuerta pedida,0.00123095,3.52748e-05
+hw_temp_cmd_c,Consigna del agua caliente,0.00101354,3.12591e-05
+hour_sin,Hora del día (seno),0.000715576,3.20487e-05
+band_high_c,Límite superior de la banda,0.000696469,2.56236e-05
+reheat_obs_frac,Recalentamiento real,0.000458082,5.13858e-05
+ahu_on_cmd,Climatizadora en marcha,0.000358471,1.64981e-05
+hw_pump_cmd,Bomba de agua caliente en marcha,0.00035802,1.81622e-05
+occupants,Personas en el edificio,0.000346267,3.75123e-05
+hour_cos,Hora del día (coseno),0.000319724,6.10893e-05
+dow_sin,Día de la semana (seno),0.000190599,2.85454e-05
+reheat_cmd_frac,Recalentamiento pedido,0.000180361,1.24552e-05
+dow_cos,Día de la semana (coseno),2.06103e-05,2.70852e-05
+comfort_soon,Horario de confort dentro de una hora,2.00456e-06,5.68935e-06
+comfort_now,Horario de confort ahora,9.11865e-07,6.31383e-06
+ahu_recirc_cmd_frac,Recirculación pedida,4.75973e-07,2.92366e-06
+ahu_zone_count,Zonas de la climatizadora,0,0
+is_weekday,Día laborable,0,0

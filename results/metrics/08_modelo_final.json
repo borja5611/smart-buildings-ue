@@ -1,0 +1,52 @@
+{
+ "regresion": {
+  "elegido": "hgb_ajustado",
+  "motivo": "hgb_ajustado queda a 0.0035 del mejor (mlp), dentro del margen de 0.0058, y es más sencillo",
+  "parametros_hgb": {
+   "min_samples_leaf": 20,
+   "max_leaf_nodes": 255,
+   "max_iter": 300,
+   "learning_rate": 0.1,
+   "l2_regularization": 0
+  },
+  "mae_validacion": 0.0412975134380821,
+  "mae_desviacion": 0.010149470672551954,
+  "mae_nada_cambia": 0.7418853140198693
+ },
+ "clasificacion": {
+  "elegido": "hgb_ajustado",
+  "motivo": "hgb_ajustado tiene la mejor media y ningún modelo más sencillo se le acerca",
+  "parametros_hgb": {
+   "min_samples_leaf": 100,
+   "max_leaf_nodes": 255,
+   "max_iter": 600,
+   "learning_rate": 0.03,
+   "l2_regularization": 0
+  },
+  "umbral": 0.17,
+  "roc_auc_validacion": 0.9973040019522041,
+  "f1_validacion": 0.9797238446739536,
+  "f1_persistencia": 0.8578788707524572
+ },
+ "datos_finales": "data/sample",
+ "mejora_con_un_millon": 0.0332557338095435,
+ "modelos": {
+  "p4_regresion": {
+   "filas": 500000,
+   "mb": 3.65
+  },
+  "p4_clasificacion": {
+   "filas": 499270,
+   "mb": 6.9
+  },
+  "p4_regresion_kit": {
+   "filas": 300000,
+   "mb": 3.62
+  },
+  "p4_clasificacion_kit": {
+   "filas": 299533,
+   "mb": 5.51
+  }
+ },
+ "rapido": false
+}
