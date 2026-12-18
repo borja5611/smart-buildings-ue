@@ -64,3 +64,6 @@ data/raw_v3/
 # Zip y PDF que se envian al equipo: no caben en git o se generan
 entrega/*.zip
 entrega/INFORME_FINAL.pdf
+
+# Entorno aparte para generar el informe (entrega/informe/generador)
+.venv-informe/

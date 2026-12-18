@@ -1,0 +1,16 @@
+{
+  "titulo": "SMART BUILDINGS: PREDICCIÓN Y CONTROL DE LA CLIMATIZACIÓN CON MACHINE LEARNING",
+  "asignatura": "MACHINE LEARNING: APRENDIZAJE SUPERVISADO, NO SUPERVISADO Y REFORZADO",
+  "fecha": "22 de diciembre de 2026",
+  "repositorio": "https://github.com/borja5611/smart-buildings-ue",
+  "enlace_datos_completos": "",
+  "miembros": [
+    {"nombre": "Borja Andrés Sabio", "expediente": "22221841", "roles": ["P1", "P2", "P3"],
+     "aportaciones": "Coordinación e integración; instalación del simulador, generación del dataset, EDA y preprocesamiento; políticas de control v1, v2 y v3."},
+    {"nombre": "[COMPLETAR]", "expediente": "[COMPLETAR]", "roles": ["P3-calidad"], "aportaciones": "[COMPLETAR]"},
+    {"nombre": "[COMPLETAR]", "expediente": "[COMPLETAR]", "roles": ["P4"], "aportaciones": "[COMPLETAR]"},
+    {"nombre": "[COMPLETAR]", "expediente": "[COMPLETAR]", "roles": ["P5"], "aportaciones": "[COMPLETAR]"}
+  ],
+  "forma_de_trabajo": "[COMPLETAR: cómo trabajó el equipo de verdad (ramas, revisiones, reuniones)]",
+  "declaracion_ia": ""
+}
