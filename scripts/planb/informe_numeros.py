@@ -22,7 +22,8 @@ import pyarrow.parquet as pq
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "src"))
-from sbue.modelos import DESCRIPCION  # noqa: E402
+from sbue import features as F  # noqa: E402
+from sbue.modelos import DESCRIPCION, REJILLA_HGB  # noqa: E402
 METRICS = RAIZ / "results" / "metrics"
 ESP = "\u00a0"   # espacio que no se parte, entre la cifra y su unidad
 
@@ -130,6 +131,22 @@ def datos() -> None:
     descripcion = json.loads((RAIZ / "models" / "p4_modelos.json").read_text(encoding="utf-8"))
     primero = next(iter(descripcion.values()))
     pon("ds_variables", ent(len(primero["variables"])), "models/p4_modelos.json, lista de variables")
+
+    # Preprocesamiento: tipos de variable, duplicados y nulos de la muestra de desarrollo.
+    pon("pre_continuas", ent(len(F.CONTINUAS)), "src/sbue/features.py, lista CONTINUAS")
+    pon("pre_binarias", ent(len(F.BINARIAS)), "src/sbue/features.py, lista BINARIAS")
+    pon("pre_fisicas", ent(len(F.FISICAS)), "src/sbue/features.py, lista FISICAS")
+    if len(F.CONTINUAS) + len(F.BINARIAS) + len(F.FISICAS) != len(primero["variables"]):
+        raise SystemExit("las listas de variables no suman las del modelo")
+    claves = pd.read_parquet(RAIZ / "data/sample/p4_trainval.parquet", columns=["episode_id", "vav_id", "step"])
+    pon("pre_duplicados", ent(claves.duplicated().sum()), "data/sample/p4_trainval.parquet, filas con el mismo episodio, zona y paso")
+    pon("pre_nulos_cls_pct", pct(100 * muestra["out_of_band_next_1h"].isna().mean(), 2),
+        "data/sample/p4_trainval.parquet, filas sin out_of_band_next_1h")
+    combinaciones = 1
+    for opciones in REJILLA_HGB.values():
+        combinaciones *= len(opciones)
+    pon("hpo_espacio", ent(combinaciones), "src/sbue/modelos.py, combinaciones posibles de REJILLA_HGB")
+    pon("hpo_parametros", ent(len(REJILLA_HGB)), "src/sbue/modelos.py, hiperparámetros de REJILLA_HGB")
 
     h = csv("hipotesis_retardo.csv").groupby("grupo")[["h2_misma_fila", "h2_con_retardo"]].mean()
     for grupo, sufijo in (("entrenamiento", ""), ("test", "_test")):
@@ -461,6 +478,17 @@ def control() -> None:
     pon("ctrl_abl_n", ent(len(escenarios)), f"{origen}, número")
     pon("ctrl_abl_v2", dec(mismos["v2"], 4), f"{origen}, media de v2")
     pon("ctrl_abl_sin_retardo", dec(mismos["v2_sin_retardo"], 4), f"{origen}, media de v2_sin_retardo")
+
+    # Modelo térmico de la política v2: alternativas comparadas con validación por edificio.
+    termico = csv("modelo_termico_cv.csv")
+    origen = "modelo_termico_cv.csv, media de mae_K"
+    for modelo, clave in (("lineal", "lineal"), ("bosque", "bosque"), ("media", "media")):
+        pon(f"mt_{clave}_mae", dec(termico.loc[termico["modelo"] == modelo, "mae_K"].mean(), 3), f"{origen}, modelo {modelo}")
+    pon("mt_nada_mae", dec(termico.loc[termico["modelo"] == "lineal", "mae_sin_cambio_K"].mean(), 3), "modelo_termico_cv.csv, media de mae_sin_cambio_K")
+    oficial = csv("validacion_v2.csv")
+    iguales = (oficial["registrador"] - oficial["evaluador_oficial"]).abs() < 1e-12
+    pon("ctrl_oficial_iguales", ent(iguales.sum()), "validacion_v2.csv, escenarios con la misma puntuación en el registrador y en el evaluador oficial")
+    pon("ctrl_oficial_n", ent(len(oficial)), "validacion_v2.csv, número de escenarios")
 
     texto = (RAIZ / "docs" / "v3" / "RESULTADOS.md").read_text(encoding="utf-8")
     origen = "docs/v3/RESULTADOS.md, primera tabla"

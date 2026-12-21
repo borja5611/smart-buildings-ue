@@ -10,7 +10,7 @@ referencia, y unas 4,6 veces en edificios que nunca había visto.
 ## Resultados en una tabla
 
 <!-- generado:informe -->
-El informe completo está en [`entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf`](entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf). Es un borrador hasta que estén los nombres del equipo en `entrega/equipo.json`.
+El informe completo está en [`entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf`](entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf). Hay también una versión compacta, de 12 páginas en total: [`entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_V2_BORRADOR.pdf`](entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_V2_BORRADOR.pdf). Son borradores hasta que estén los nombres del equipo en `entrega/equipo.json`.
 <!-- /generado:informe -->
 Estas cifras salen de [`results/metrics/informe_numeros.json`](results/metrics/informe_numeros.json), que se calcula a partir de los
 resultados de los notebooks. Los datos de test solo se usaron para la evaluación final, con los modelos ya cerrados.

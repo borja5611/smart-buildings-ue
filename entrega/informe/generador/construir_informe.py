@@ -12,7 +12,10 @@ Escribe:
 Modo A: si existe entrega/plantilla/referencia.docx, se usa como base (portada, cabecera, pie, estilos e índice).
 Modo B: si no existe, el documento se construye desde cero con las mismas medidas.
 
-Uso: .venv-informe/Scripts/python entrega/informe/generador/construir_informe.py [--pdf] [--modo A|B] [--salida ruta.docx]
+Uso: .venv-informe/Scripts/python entrega/informe/generador/construir_informe.py [--pdf] [--v2] [--modo A|B] [--salida ruta.docx]
+
+Con --v2 se construye la versión compacta: el texto de entrega/informe/final_v2, letra de 10 puntos, márgenes más
+estrechos, ficha e índice en la misma página y bibliografía a continuación del texto. Se guarda con el sufijo _V2.
 """
 from __future__ import annotations
 
@@ -36,6 +39,7 @@ from lxml import etree
 
 RAIZ = Path(__file__).resolve().parents[3]
 FINAL = RAIZ / "entrega" / "informe" / "final"
+FINAL_V2 = RAIZ / "entrega" / "informe" / "final_v2"
 PLANTILLA = RAIZ / "entrega" / "plantilla"
 PLANB = RAIZ / "entrega" / "planb"
 NOMBRE = "VAL_PGIA02_UA2_AA01_Grupal_22221841"
@@ -48,6 +52,27 @@ ANCHO_TEXTO_CM = 15.0
 MARGENES_CM = {"left": 3.0, "right": 3.0, "top": 3.5, "bottom": 2.5, "header": 1.25, "footer": 1.25}
 GRIS_CABECERA, GRIS_BORDE = "D9D9D9", "BFBFBF"
 TAM_TABLA, TAM_PIE = 9.5, 9.5
+
+# Medidas que cambian entre la versión normal y la compacta (--v2). Tamaños en puntos; None deja lo que tenga la plantilla.
+PERFIL = {"nombre": "normal", "tam_normal": None, "tam_h1": None, "tam_h2": None, "tam_bibliografia": None,
+          "h1_antes": 18, "h1_despues": 8, "h2_antes": 12, "h2_despues": 4, "parrafo_despues": 6, "lista_despues": 3,
+          "figura_antes": 6, "pie_despues": 9, "ficha_interlineado": 2.0, "ficha_espacio": 6,
+          "salto_indice": True, "salto_bibliografia": True, "sangria_lista_cm": 0.7}
+COMPACTO = {"nombre": "compacto", "tam_normal": 10, "tam_h1": 14, "tam_h2": 11.5, "tam_bibliografia": 9,
+            "h1_antes": 11, "h1_despues": 4, "h2_antes": 7, "h2_despues": 2, "parrafo_despues": 4, "lista_despues": 2,
+            "figura_antes": 3, "pie_despues": 6, "ficha_interlineado": 1.15, "ficha_espacio": 3,
+            "salto_indice": False, "salto_bibliografia": False, "sangria_lista_cm": 0.6}
+
+
+def usar_perfil_compacto():
+    """Activa las medidas de la versión compacta. Hay que llamarla antes de leer el texto."""
+    global ANCHO_TEXTO_CM, TAM_TABLA, TAM_PIE
+    PERFIL.update(COMPACTO)
+    MARGENES_CM.update({"left": 2.5, "right": 2.5, "top": 3.0, "bottom": 2.0})
+    ANCHO_TEXTO_CM = 21.0 - MARGENES_CM["left"] - MARGENES_CM["right"]
+    TAM_TABLA, TAM_PIE = 8.5, 8.5
+
+
 ROLES = {"P1": "P1 · Coordinación e integración", "P2": "P2 · Simulador y datos", "P3": "P3 · Control",
          "P3-calidad": "P3 · Revisión y pruebas", "P4": "P4 · Modelos y optimización", "P5": "P5 · Evaluación e informe"}
 
@@ -187,7 +212,7 @@ class Marcadores:
         return RE_MARCADOR.sub(cambio, texto)
 
 
-RE_EN_LINEA = re.compile(r"(\*\*\*[^*]+\*\*\*|\*\*.+?\*\*|\*[^*\s][^*]*?\*|`[^`]+`|\[[^\]]+\]\([^)]+\))")
+RE_EN_LINEA = re.compile(r"(\*\*\*[^*]+\*\*\*|\*\*.+?\*\*|\*[^*\s][^*]*?\*|`[^`]+`|\[[^\]]+\]\((?:[^()]|\([^()]*\))+\))")
 
 
 def trozos(texto: str) -> list[tuple[str, dict]]:
@@ -205,7 +230,7 @@ def trozos(texto: str) -> list[tuple[str, dict]]:
             salida.append((parte[1:-1], {"cursiva": True}))
         elif parte.startswith("`") and parte.endswith("`"):
             salida.append((parte[1:-1], {}))
-        elif parte.startswith("[") and (m := re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", parte)):
+        elif parte.startswith("[") and (m := re.fullmatch(r"\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)", parte)):
             salida.append((m[1], {"enlace": m[2]}))
         else:
             salida.append((parte, {}))
@@ -388,7 +413,7 @@ class Escritor:
         if nivel == 1:
             parrafo = self.doc.add_paragraph(style="Heading 1")
             poner_run(parrafo, f"{bloque['numero']} {texto.upper()}")
-            if self.primer_h1 or "BIBLIOGRAF" in texto.upper():
+            if self.primer_h1 or ("BIBLIOGRAF" in texto.upper() and PERFIL["salto_bibliografia"]):
                 parrafo.paragraph_format.page_break_before = True
             self.primer_h1 = False
         else:
@@ -399,11 +424,11 @@ class Escritor:
 
     def parrafo(self, texto: str, bibliografia: bool = False):
         parrafo = self.doc.add_paragraph(style="Normal")
-        escribir(parrafo, self.m(texto))
+        escribir(parrafo, self.m(texto), tam=PERFIL["tam_bibliografia"] if bibliografia else None)
         if bibliografia:
             parrafo.paragraph_format.left_indent = Cm(1.27)
             parrafo.paragraph_format.first_line_indent = Cm(-1.27)
-            formato_parrafo(parrafo, antes=0, despues=6, alinear=WD_ALIGN_PARAGRAPH.LEFT, junto=True)
+            formato_parrafo(parrafo, antes=0, despues=PERFIL["parrafo_despues"], alinear=WD_ALIGN_PARAGRAPH.LEFT, junto=True)
         return parrafo
 
     def lista(self, elementos: list[str]):
@@ -411,14 +436,14 @@ class Escritor:
             parrafo = self.doc.add_paragraph(style="List Paragraph")
             propiedades = parrafo._p.get_or_add_pPr()
             propiedades.append(parse_xml(f'<w:numPr {nsdecls("w")}><w:ilvl w:val="0"/><w:numId w:val="{self.lista_id}"/></w:numPr>'))
-            formato_parrafo(parrafo, antes=0, despues=3)
-            parrafo.paragraph_format.left_indent = Cm(0.7)
+            formato_parrafo(parrafo, antes=0, despues=PERFIL["lista_despues"])
+            parrafo.paragraph_format.left_indent = Cm(PERFIL["sangria_lista_cm"])
             parrafo.paragraph_format.first_line_indent = Cm(-0.5)
             escribir(parrafo, self.m(elemento))
 
     def pie(self, etiqueta: str, texto: str, con_siguiente: bool):
         parrafo = self.doc.add_paragraph(style="Normal")
-        formato_parrafo(parrafo, antes=4 if con_siguiente else 3, despues=3 if con_siguiente else 9, interlineado=1.0,
+        formato_parrafo(parrafo, antes=4 if con_siguiente else 3, despues=3 if con_siguiente else PERFIL["pie_despues"], interlineado=1.0,
                         alinear=WD_ALIGN_PARAGRAPH.CENTER, con_siguiente=con_siguiente, junto=True)
         poner_run(parrafo, f"{etiqueta} ", negrita=True, cursiva=True, tam=TAM_PIE)
         escribir(parrafo, self.m(texto), tam=TAM_PIE, cursiva=True)
@@ -437,7 +462,7 @@ class Escritor:
         if ruta is None:
             return
         parrafo = self.doc.add_paragraph(style="Normal")
-        formato_parrafo(parrafo, antes=6, despues=0, interlineado=1.0, alinear=WD_ALIGN_PARAGRAPH.CENTER, con_siguiente=True)
+        formato_parrafo(parrafo, antes=PERFIL["figura_antes"], despues=0, interlineado=1.0, alinear=WD_ALIGN_PARAGRAPH.CENTER, con_siguiente=True)
         parrafo.add_run().add_picture(str(ruta), width=Cm(bloque["ancho"]))
         self.pie(f"Figura {bloque['numero']}.", bloque["pie"], con_siguiente=False)
 
@@ -589,9 +614,10 @@ def escribir_ficha(documento, equipo: dict, antes_de=None, modelo=None):
         parrafo = documento.add_paragraph(style="Normal")
         if antes_de is not None:
             antes_de.addprevious(parrafo._p)
-        formato_parrafo(parrafo, antes=6, despues=6, interlineado=2.0, alinear=WD_ALIGN_PARAGRAPH.LEFT)
+        espacio = PERFIL["ficha_espacio"]
+        formato_parrafo(parrafo, antes=espacio, despues=espacio, interlineado=PERFIL["ficha_interlineado"], alinear=WD_ALIGN_PARAGRAPH.LEFT)
         if etiqueta == "" or etiqueta == "AUTORES":
-            formato_parrafo(parrafo, antes=0 if etiqueta == "" else 6, despues=0, interlineado=1.5)
+            formato_parrafo(parrafo, antes=0 if etiqueta == "" else espacio, despues=0, interlineado=min(1.5, PERFIL["ficha_interlineado"]))
         if primero:
             parrafo.paragraph_format.page_break_before = True
             primero = False
@@ -641,13 +667,16 @@ def ajustar_estilos(documento, desde_cero: bool):
                 propiedades.remove(viejo)
         estilo.paragraph_format.keep_with_next = True
         estilo.paragraph_format.keep_together = True
-    estilos["Heading 1"].paragraph_format.space_before = Pt(18)
-    estilos["Heading 1"].paragraph_format.space_after = Pt(8)
-    estilos["Heading 2"].paragraph_format.space_before = Pt(12)
-    estilos["Heading 2"].paragraph_format.space_after = Pt(4)
+    estilos["Heading 1"].paragraph_format.space_before = Pt(PERFIL["h1_antes"])
+    estilos["Heading 1"].paragraph_format.space_after = Pt(PERFIL["h1_despues"])
+    estilos["Heading 2"].paragraph_format.space_before = Pt(PERFIL["h2_antes"])
+    estilos["Heading 2"].paragraph_format.space_after = Pt(PERFIL["h2_despues"])
     estilos["Normal"].paragraph_format.widow_control = True
-    estilos["Normal"].paragraph_format.space_before = Pt(0)     # 6 pt después de cada párrafo, nada antes
-    estilos["Normal"].paragraph_format.space_after = Pt(6)
+    estilos["Normal"].paragraph_format.space_before = Pt(0)     # espacio solo después de cada párrafo
+    estilos["Normal"].paragraph_format.space_after = Pt(PERFIL["parrafo_despues"])
+    for nombre, clave in (("Normal", "tam_normal"), ("Heading 1", "tam_h1"), ("Heading 2", "tam_h2")):
+        if PERFIL[clave]:
+            estilos[nombre].font.size = Pt(PERFIL[clave])
     if desde_cero:
         normal = estilos["Normal"]
         normal.font.name, normal.font.size = "Calibri", Pt(11)
@@ -674,7 +703,12 @@ def indice_limpio(sdt):
     for viejo in parrafos[1:]:
         contenido.remove(viejo)
     propiedades = xp(titulo, "./w:pPr")[0]
-    propiedades.append(parse_xml(f'<w:pageBreakBefore {nsdecls("w")}/>'))
+    if PERFIL["salto_indice"]:
+        propiedades.append(parse_xml(f'<w:pageBreakBefore {nsdecls("w")}/>'))
+    else:   # el índice sigue a la ficha en la misma página: menos aire antes del título
+        for viejo in xp(propiedades, "./w:spacing"):
+            propiedades.remove(viejo)
+        propiedades.append(parse_xml(f'<w:spacing {nsdecls("w")} w:before="280" w:after="80"/>'))
     campo_xml = parse_xml(
         f'<w:p {nsdecls("w")}><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
         f'<w:r><w:instrText xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText></w:r>'
@@ -710,11 +744,20 @@ def base_modo_a(equipo: dict, diagnostico: list[str]):
 
     for seccion in documento.sections:
         seccion.top_margin, seccion.bottom_margin = Cm(MARGENES_CM["top"]), Cm(MARGENES_CM["bottom"])
+        seccion.left_margin, seccion.right_margin = Cm(MARGENES_CM["left"]), Cm(MARGENES_CM["right"])
     diagnostico.append(f"- Márgenes superior e inferior: {MARGENES_CM['top']} y {MARGENES_CM['bottom']} cm (la plantilla tenía 4,0 y 3,25).")
+    diagnostico.append(f"- Márgenes laterales: {MARGENES_CM['left']} cm (la plantilla tenía 3,0).")
 
     cabecera = documento.sections[0].header
     autores, tam = linea_autores(equipo)
     cambiar_texto(cabecera.paragraphs[1]._p, autores, tam if tam != 11 else None)
+    # El logo de la cabecera está anclado a 11,5 cm del margen izquierdo: si el texto es más ancho, se lleva al borde derecho.
+    extra = int(round((ANCHO_TEXTO_CM - 15.0) * 360000))
+    if extra:
+        for posicion in etree._Element.xpath(cabecera._element, ".//wp:positionH/wp:posOffset",
+                                             namespaces={"wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"}):
+            if int(posicion.text) > 3_000_000:
+                posicion.text = str(int(posicion.text) + extra)
 
     # Las imágenes del cuerpo antiguo ya no se usan: fuera del fichero.
     xml = etree.tostring(documento.element).decode()
@@ -870,13 +913,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--pdf", action="store_true", help="exporta también el PDF con Word")
     parser.add_argument("--modo", choices=["A", "B"], help="fuerza el modo de construcción")
-    parser.add_argument("--salida", type=Path, default=RAIZ / "entrega" / f"{NOMBRE}.docx")
-    parser.add_argument("--texto", type=Path, default=FINAL, help="carpeta con los .md")
+    parser.add_argument("--v2", action="store_true", help="versión compacta: texto de final_v2, 12 páginas en total, sufijo _V2")
+    parser.add_argument("--salida", type=Path, help="fichero .docx de salida")
+    parser.add_argument("--texto", type=Path, help="carpeta con los .md")
     parser.add_argument("--numeros", type=Path, help="fichero de cifras (por defecto, results/metrics/informe_numeros.json)")
     parser.add_argument("--equipo", type=Path, help="fichero del equipo (por defecto, entrega/equipo.json)")
     args = parser.parse_args()
+    if args.v2:
+        usar_perfil_compacto()
+    salida = args.salida or RAIZ / "entrega" / (f"{NOMBRE}_V2.docx" if args.v2 else f"{NOMBRE}.docx")
+    texto = args.texto or (FINAL_V2 if args.v2 else FINAL)
 
-    r = construir(args.modo, args.salida.resolve(), args.texto.resolve(), args.numeros, args.equipo)
+    r = construir(args.modo, salida.resolve(), texto.resolve(), args.numeros, args.equipo)
     print(f"Modo {r['modo']} · {r['palabras']} palabras en párrafos y listas · {r['figuras']} figuras · {r['tablas']} tablas · "
           f"{r['cifras_usadas']} cifras enlazadas")
     print(f"Word: {r['docx']}")

@@ -72,10 +72,14 @@ def enlace_informe() -> str:
     """Enlace al PDF que haya en entrega/: el definitivo o, mientras falten datos del equipo, el borrador."""
     base = "VAL_PGIA02_UA2_AA01_Grupal_22221841"
     definitivo, borrador = RAIZ / "entrega" / f"{base}.pdf", RAIZ / "entrega" / f"{base}_BORRADOR.pdf"
+    compacta = next((RAIZ / "entrega" / f"{base}_V2{sufijo}.pdf" for sufijo in ("", "_BORRADOR")
+                     if (RAIZ / "entrega" / f"{base}_V2{sufijo}.pdf").exists()), None)
+    extra = (f" Hay también una versión compacta, de 12 páginas en total: [`entrega/{compacta.name}`](entrega/{compacta.name})."
+             if compacta else "")
     if definitivo.exists():
-        return f"El informe completo está en [`entrega/{definitivo.name}`](entrega/{definitivo.name})."
+        return f"El informe completo está en [`entrega/{definitivo.name}`](entrega/{definitivo.name}).{extra}"
     if borrador.exists():
-        return (f"El informe completo está en [`entrega/{borrador.name}`](entrega/{borrador.name}). Es un borrador hasta que "
+        return (f"El informe completo está en [`entrega/{borrador.name}`](entrega/{borrador.name}).{extra} Son borradores hasta que "
                 "estén los nombres del equipo en `entrega/equipo.json`.")
     return "El informe se genera con `entrega/informe/generador/` (ver su README)."
 
