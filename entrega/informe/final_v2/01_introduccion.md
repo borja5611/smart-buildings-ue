@@ -4,7 +4,7 @@ Climatizar un edificio de oficinas cuesta energía y emisiones, y hacerlo mal de
 
 Partimos de la *Smart Buildings Competition* (NeurIPS 2026) y de su kit público, que simula edificios con climas distintos. Cada cinco minutos, un controlador, al que llamamos *política*, observa el edificio y decide qué equipos encender y con qué intensidad. La puntuación de un episodio de 30 días ({{n:ctx_pasos_episodio}} pasos) es la penalización media por paso: falta de confort (peso 0,6), coste de la energía (0,2) y emisiones (0,2). **Menor es mejor.**
 
-De la competición tomamos solo la idea: no enviamos nada a Kaggle. A cambio, recorremos un proyecto completo con datos propios: simulamos {{n:ds_edificios_total}} edificios con {{n:ds_politicas}} políticas, construimos el dataset, comparamos modelos y diseñamos tres políticas de control.
+De la competición tomamos la idea, sin enviar nada a Kaggle, y recorremos un proyecto completo con datos propios: simulamos {{n:ds_edificios_total}} edificios con {{n:ds_politicas}} políticas, construimos el dataset, comparamos modelos y diseñamos tres políticas de control.
 
 **Tipo de problema.** El problema original es de control secuencial: un proceso de decisión de Markov, con un estado (lo que miden los sensores), una acción (las órdenes a los equipos) y una recompensa (la penalización). Lo abordamos con cuatro tareas:
 
@@ -13,7 +13,7 @@ De la competición tomamos solo la idea: no enviamos nada a Kaggle. A cambio, re
 - **No supervisado:** agrupar las zonas por su comportamiento térmico y detectar las anómalas.
 - **Control:** elegir la acción de cada paso con un modelo térmico entrenado (política v2).
 
-**Suposiciones y riesgos.** Suponemos que el simulador es determinista, y lo comprobamos. Había tres riesgos. Con datos de un solo controlador no se separa el efecto de la acción del efecto del estado: usamos ocho políticas, dos con perturbaciones al azar. Las fugas de información darían resultados optimistas: partimos por edificio completo, usamos solo lo que se sabe al predecir y reservamos datos de test con los que no se elige nada. Y una mejora puede ser fruto del azar: comparamos con referencias sencillas y con intervalos de confianza.
+**Suposiciones y riesgos.** Suponemos que el simulador es determinista, y lo comprobamos. Había tres riesgos. Con datos de un solo controlador no se separa el efecto de la acción del efecto del estado: usamos ocho políticas, dos con perturbaciones al azar. Las fugas de información darían resultados optimistas: partimos por edificio completo, usamos solo lo que se sabe al predecir y reservamos datos de test con los que no se elige nada. Y una mejora puede ser azar: comparamos con referencias sencillas e intervalos de confianza.
 
 El hilo del informe es un hallazgo del análisis de datos, el retardo del sensor, que explica por qué los modelos predicen bien y por qué la política v2 gana. La {{tab:resumen}} adelanta los resultados.
 

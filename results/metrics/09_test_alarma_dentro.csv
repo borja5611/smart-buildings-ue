@@ -1,0 +1,13 @@
+evaluacion,zonas,umbral,filas,positivos,sin_aviso,falsas_alarmas,precision,recall,f1,roc_auc
+independiente (edificios y clima nuevos),todas,0.5,79877,40221,858,711,0.982258,0.978668,0.98046,0.997952
+independiente (edificios y clima nuevos),todas,0.18,79877,40221,471,1679,0.959473,0.98829,0.973668,0.997952
+independiente (edificios y clima nuevos),dentro de la banda ahora,0.5,49511,10092,838,585,0.940543,0.916964,0.928604,0.993063
+independiente (edificios y clima nuevos),dentro de la banda ahora,0.18,49511,10092,465,1520,0.86364,0.953924,0.90654,0.993063
+independiente (edificios y clima nuevos),fuera de la banda ahora,0.5,30366,30129,20,126,0.995833,0.999336,0.997581,0.991472
+independiente (edificios y clima nuevos),fuera de la banda ahora,0.18,30366,30129,6,159,0.994749,0.999801,0.997269,0.991472
+secundaria (edificio de test del kit),todas,0.5,99845,57117,1466,905,0.983998,0.974333,0.979142,0.996538
+secundaria (edificio de test del kit),todas,0.18,99845,57117,840,1987,0.965897,0.985293,0.975499,0.996538
+secundaria (edificio de test del kit),dentro de la banda ahora,0.5,56902,14481,1438,740,0.946311,0.900697,0.922941,0.987847
+secundaria (edificio de test del kit),dentro de la banda ahora,0.18,56902,14481,838,1763,0.885564,0.942131,0.912972,0.987847
+secundaria (edificio de test del kit),fuera de la banda ahora,0.5,42943,42636,28,165,0.996142,0.999343,0.99774,0.992098
+secundaria (edificio de test del kit),fuera de la banda ahora,0.18,42943,42636,2,224,0.994773,0.999953,0.997357,0.992098

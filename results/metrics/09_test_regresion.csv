@@ -1,16 +1,16 @@
 conjunto,segmento,modelo,n,mae,rmse,r2
 edificio de test del kit,edificio de test del kit,nada cambia,100000,0.854435,2.24419,-4.16915e-06
-edificio de test del kit,edificio de test del kit,final,100000,0.0524684,0.131814,0.99655
-edificio de test del kit,edificio de test del kit,solo kit,100000,0.0522413,0.129991,0.996645
+edificio de test del kit,edificio de test del kit,final,100000,0.0523196,0.131321,0.996576
+edificio de test del kit,edificio de test del kit,solo kit,100000,0.0518724,0.128884,0.996702
 edificios y clima nuevos,todo,nada cambia,80000,0.321207,0.849286,-8.88833e-07
-edificios y clima nuevos,todo,final,80000,0.0334343,0.101384,0.985749
-edificios y clima nuevos,todo,solo kit,80000,0.0369566,0.108812,0.983585
+edificios y clima nuevos,todo,final,80000,0.0336506,0.100354,0.986038
+edificios y clima nuevos,todo,solo kit,80000,0.036651,0.107416,0.984003
 edificios y clima nuevos,"edificio nuevo, clima conocido",nada cambia,29586,0.318661,0.781459,-6.25512e-06
-edificios y clima nuevos,"edificio nuevo, clima conocido",final,29586,0.034058,0.101329,0.983187
-edificios y clima nuevos,"edificio nuevo, clima conocido",solo kit,29586,0.0395468,0.115901,0.978003
+edificios y clima nuevos,"edificio nuevo, clima conocido",final,29586,0.0346234,0.101069,0.983273
+edificios y clima nuevos,"edificio nuevo, clima conocido",solo kit,29586,0.0390461,0.112995,0.979092
 edificios y clima nuevos,edificio y clima nuevos,nada cambia,29586,0.244072,0.645583,-1.28746e-06
-edificios y clima nuevos,edificio y clima nuevos,final,29586,0.0280992,0.0889382,0.981021
-edificios y clima nuevos,edificio y clima nuevos,solo kit,29586,0.0329051,0.103468,0.974313
+edificios y clima nuevos,edificio y clima nuevos,final,29586,0.0282199,0.0874877,0.981635
+edificios y clima nuevos,edificio y clima nuevos,solo kit,29586,0.0324848,0.100561,0.975736
 edificios y clima nuevos,"edificio conocido, clima nuevo",nada cambia,20828,0.434394,1.14497,-3.62366e-05
-edificios y clima nuevos,"edificio conocido, clima nuevo",final,20828,0.0401269,0.116874,0.98958
-edificios y clima nuevos,"edificio conocido, clima nuevo",solo kit,20828,0.0390321,0.105775,0.991465
+edificios y clima nuevos,"edificio conocido, clima nuevo",final,20828,0.0399832,0.115322,0.989855
+edificios y clima nuevos,"edificio conocido, clima nuevo",solo kit,20828,0.0391668,0.108705,0.990986

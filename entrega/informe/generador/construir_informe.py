@@ -58,7 +58,7 @@ PERFIL = {"nombre": "normal", "tam_normal": None, "tam_h1": None, "tam_h2": None
           "h1_antes": 18, "h1_despues": 8, "h2_antes": 12, "h2_despues": 4, "parrafo_despues": 6, "lista_despues": 3,
           "figura_antes": 6, "pie_despues": 9, "ficha_interlineado": 2.0, "ficha_espacio": 6,
           "salto_indice": True, "salto_bibliografia": True, "sangria_lista_cm": 0.7}
-COMPACTO = {"nombre": "compacto", "tam_normal": 10, "tam_h1": 14, "tam_h2": 11.5, "tam_bibliografia": 9,
+COMPACTO = {"nombre": "compacto", "tam_normal": 10, "tam_h1": 14, "tam_h2": 11.5, "tam_bibliografia": 8.5,
             "h1_antes": 11, "h1_despues": 4, "h2_antes": 7, "h2_despues": 2, "parrafo_despues": 4, "lista_despues": 2,
             "figura_antes": 3, "pie_despues": 6, "ficha_interlineado": 1.15, "ficha_espacio": 3,
             "salto_indice": False, "salto_bibliografia": False, "sangria_lista_cm": 0.6}

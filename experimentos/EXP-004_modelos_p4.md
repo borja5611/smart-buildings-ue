@@ -4,7 +4,7 @@
 |---|---|
 | Autor | Borja |
 | Fecha | 18/12/2026 |
-| Estado | terminado |
+| Estado | terminado; revisado el 22/12/2026 (D68) |
 | Versión del código | `ac1667d` y el commit de esta ficha |
 
 ## Hipótesis
@@ -89,7 +89,38 @@ Se confirma. **Modelos finales: Gradient boosting ajustado para los dos objetivo
   Ocupan 3,6 y 6,9 MB. Los secundarios, solo con los del kit,
   sirven para medir cuánto aporta ver más edificios (notebook 09).
 
+## Revisión del 22/12/2026 (D68)
+Una revisión señaló que dos variables, la temperatura de impulsión del aire (`ahu_supply_temp_c`) y su diferencia con la zona
+(`supply_minus_zone_c`), se miden durante el paso que se quiere predecir: no se conocen en el instante de predicción. Se retiraron
+(`sbue.modelos.POSTERIORES`; `preparar(..., con_posteriores=False)` por defecto) y se repitió todo el notebook 08 con las mismas
+reglas, registradas antes. Las cifras de arriba son las del 18/12; las vigentes son estas. Copia de los resultados anteriores en
+`results/metrics/anterior/`.
+
+| Modelo | MAE (°C) | MAE entrenamiento | F1 | Área ROC |
+|---|---|---|---|---|
+| Referencia | 0,742 ± 0,173 | — | 0,858 | 0,874 |
+| Lineal (Ridge / logística) | 0,121 ± 0,022 | 0,113 | 0,805 | 0,864 |
+| Árbol de decisión | 0,126 ± 0,027 | 0,114 | 0,971 | 0,986 |
+| Bosque aleatorio | 0,040 ± 0,011 | 0,021 | 0,979 | 0,997 |
+| *Gradient boosting* | 0,057 ± 0,014 | 0,049 | 0,978 | 0,997 |
+| Red neuronal | 0,039 ± 0,006 | 0,034 | 0,974 | 0,996 |
+| *Gradient boosting* ajustado | 0,041 ± 0,010 | 0,020 | 0,980 | 0,997 |
+
+| Experimento | Resultado | Fichero |
+|---|---|---|
+| Qué se sabe al predecir | Con las 2 variables medidas durante el paso, 0,0413 °C; sin ellas, 0,0410 °C (no aportaban). Sin además las 8 órdenes del paso, 0,0414 °C y área ROC de 0,9967 | `08_variables_disponibles.csv` |
+| Validación anidada, regresión | 0,0410 °C en el edificio exterior frente a 0,0410 con los parámetros elegidos en los mismos pliegues (0,0 %), ya con todos los episodios y 8 combinaciones por búsqueda interior | `08_cv_anidada.csv` |
+| Validación anidada, clasificación | Área ROC de 0,9973 frente a 0,9973 | `08_cv_anidada_clasificacion.csv` |
+| Retardo del sensor | Sin las 4 variables del análisis, ×3,7 (0,151 frente a 0,041 °C); el lineal, ×3,8. Sin solo las 3 del aire anterior, ×3,5 | `08_retardo.csv` |
+| Alarma en zonas dentro de la banda | Son el 58 % de las filas; F1 de 0,904, frente a 0,974 con todas | `08_alarma_dentro.csv` |
+| Umbral | 0,18 (antes 0,17): *recall* de 0,976 a 0,987 y precisión de 0,982 a 0,962 | `08_umbral.csv` |
+| Más datos | De 300.000 a un millón de filas, −3,8 % | `08_curva_aprendizaje.csv` |
+
+**La elección no cambia:** *gradient boosting* ajustado para los dos objetivos. En regresión queda a 0,0022 °C de la red
+neuronal, dentro de su desviación entre edificios (0,0056 °C). Dos pruebas nuevas en `tests/test_modelos.py` impiden que las
+variables posteriores vuelvan a entrar en los modelos.
+
 ## Registro
 No hay filas en `runs.csv`, porque no se simula. Resultados en `results/metrics/08_*`, figuras en `results/figures/08_modelos_*.png` y modelos en
 `models/p4_*.joblib`, descritos en `models/p4_modelos.json`. Para repetirlo:
-`jupyter nbconvert --to notebook --execute --inplace notebooks/08_modelos.ipynb` (unos 55 minutos con 8 hilos; con `SBUE_RAPIDO=1`, 10 minutos y sin guardar nada).
+`jupyter nbconvert --to notebook --execute --inplace notebooks/08_modelos.ipynb` (unos 70 minutos con 8 hilos desde la revisión, porque la validación anidada usa todos los episodios; con `SBUE_RAPIDO=1`, 10 minutos y sin guardar nada).

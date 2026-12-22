@@ -22,11 +22,11 @@ variables que no se conocen en el momento de predecir (D68, comparación en el n
 <!-- generado:resultados -->
 | Tarea | Resultado | Referencia sencilla | Dónde |
 |---|---|---|---|
-| **Regresión:** cambio de temperatura de una zona en 5 minutos | Gradient boosting ajustado: error medio de **0,052 °C** en el edificio de test (0,041 °C en validación) | Suponer que nada cambia: 0,854 °C | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |
-| **Clasificación:** ¿saldrá la zona de su banda en la hora siguiente? | Gradient boosting ajustado: F1 de **0,976** y área ROC de 0,997 en el edificio de test | Persistencia: F1 de 0,852 | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |
-| **Edificios y clima nuevos a la vez** | Error de 0,028 °C y F1 de 0,976 | 0,244 °C y F1 de 0,875 | [notebook 09](notebooks/09_evaluacion.ipynb) |
-| **No supervisado:** grupos de zonas y anomalías | 2 grupos (silueta de 0,45) y 9 zonas anómalas; usar el grupo como variable cambia el error un +1,2 % | — | [notebook 09](notebooks/09_evaluacion.ipynb) |
-| **Control:** política v2 en 30 escenarios de 30 días | Puntuación media de **0,0077** (menor es mejor); gana en 30 de 30 | Mejor referencia del kit: 0,0579 | [notebook 07](notebooks/07_politica_v2.ipynb) |
+| **Regresión:** cambio de temperatura de una zona en 5 minutos | Gradient boosting ajustado: error medio de **0,034 °C** con edificios y clima nuevos, el test independiente (0,041 °C en validación) | Suponer que nada cambia: 0,321 °C | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |
+| **Clasificación:** ¿saldrá la zona de su banda en la hora siguiente? | Gradient boosting ajustado: F1 de **0,974** y área ROC de 0,998 en el test independiente; F1 de 0,907 contando solo las zonas que aún están dentro de la banda | Persistencia: F1 de 0,854, y no avisa de ninguna de las que están dentro | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |
+| **Comprobación secundaria:** edificio del kit reservado | Error de 0,052 °C y F1 de 0,975 | 0,854 °C y F1 de 0,852 | [notebook 09](notebooks/09_evaluacion.ipynb) |
+| **No supervisado:** grupos de zonas y anomalías | 2 grupos (silueta de 0,45) y 9 zonas singulares (el 3 % más raro, no averías); usar el grupo como variable cambia el error un +1,5 % | — | [notebook 09](notebooks/09_evaluacion.ipynb) |
+| **Control:** política v2 en 30 escenarios de 30 días | Puntuación media de **0,0077** (menor es mejor); gana en 30 de 30 y cuesta un 67 % menos en dólares | Mejor referencia del kit: 0,0579 | [notebook 07](notebooks/07_politica_v2.ipynb) |
 <!-- /generado:resultados -->
 
 ![Validación de los modelos, dejando un edificio fuera cada vez](results/figures/08_modelos_comparacion.png)

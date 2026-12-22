@@ -1,0 +1,6 @@
+conjunto,segmento,mae_antes,mae_ahora,f1_antes,auc_antes,f1_ahora,auc_ahora,cambio_mae_pct
+edificio de test del kit,edificio de test del kit,0.0524684,0.0523196,0.975901,0.996808,0.975499,0.996538,-0.283605
+edificios y clima nuevos,todo,0.0334343,0.0336506,0.973996,0.998025,0.973668,0.997952,0.647075
+edificios y clima nuevos,"edificio nuevo, clima conocido",0.034058,0.0346234,0.976656,0.997843,0.97625,0.997772,1.66023
+edificios y clima nuevos,edificio y clima nuevos,0.0280992,0.0282199,0.97639,0.998444,0.976434,0.998415,0.429478
+edificios y clima nuevos,"edificio conocido, clima nuevo",0.0401269,0.0399832,0.965694,0.997588,0.964925,0.997425,-0.358229

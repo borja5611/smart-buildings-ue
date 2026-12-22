@@ -1,19 +1,19 @@
 corte,valor,saldran_de_la_banda,no_avisadas,tasa_no_avisadas,no_avisadas_umbral_050
-ahora,ahora dentro de la banda,24573,1244,0.0506247,2217
-ahora,ahora fuera de la banda,72765,8,0.000109943,46
-horario,confort,58549,230,0.00392833,584
-horario,resto,38789,1022,0.0263477,1679
-climatizadora,en marcha,51924,736,0.0141746,1337
-climatizadora,parada,45414,516,0.0113621,926
-politica,pid_water,22828,85,0.0037235,236
-politica,fixed_setpoint,6117,61,0.00997221,164
-politica,all_off,10369,10,0.000964413,18
-politica,explorer,15302,118,0.00771141,251
-politica,v1,16452,99,0.00601751,305
-politica,pid,7298,49,0.00671417,102
-politica,bang_bang,7126,201,0.0282066,269
-politica,explorer_v1,11846,629,0.0530981,918
-segmento,"edificio conocido, clima nuevo",9343,124,0.013272,236
-segmento,edificio de test del kit,57117,809,0.0141639,1421
-segmento,"edificio nuevo, clima conocido",16132,171,0.0106,329
-segmento,edificio y clima nuevos,14746,148,0.0100366,277
+ahora,ahora dentro de la banda,24573,1303,0.0530257,2276
+ahora,ahora fuera de la banda,72765,8,0.000109943,48
+horario,confort,58549,259,0.00442365,605
+horario,resto,38789,1052,0.0271211,1719
+climatizadora,en marcha,51924,762,0.0146753,1366
+climatizadora,parada,45414,549,0.0120888,958
+politica,pid_water,22828,103,0.004512,248
+politica,fixed_setpoint,6117,62,0.0101357,161
+politica,all_off,10369,9,0.000867972,22
+politica,explorer,15302,124,0.00810352,258
+politica,v1,16452,108,0.00656455,313
+politica,pid,7298,57,0.00781036,106
+politica,bang_bang,7126,203,0.0284872,277
+politica,explorer_v1,11846,645,0.0544488,939
+segmento,"edificio conocido, clima nuevo",9343,127,0.0135931,241
+segmento,edificio de test del kit,57117,840,0.0147067,1466
+segmento,"edificio nuevo, clima conocido",16132,183,0.0113439,349
+segmento,edificio y clima nuevos,14746,161,0.0109182,268

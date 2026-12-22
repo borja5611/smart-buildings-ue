@@ -1,3 +1,3 @@
 conjunto,segmento,modelo,n,mae,rmse,r2
 desarrollo: edificios nuevos,desarrollo: edificios nuevos,nada cambia,200000,0.267677,0.699205,-3.90522e-06
-desarrollo: edificios nuevos,desarrollo: edificios nuevos,solo kit,200000,0.025256,0.0778237,0.987612
+desarrollo: edificios nuevos,desarrollo: edificios nuevos,solo kit,200000,0.0249961,0.077366,0.987757

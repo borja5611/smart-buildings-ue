@@ -1,10 +1,10 @@
 {
- "fecha": "2026-12-18T10:38:23",
+ "fecha": "2026-12-22T11:38:19",
  "modelos": {
-  "p4_clasificacion.joblib": "e73edc6c5b653a330313be4c2785499a8dd3b2cf4f2a05151dccb3bae2f9fc0b",
-  "p4_clasificacion_kit.joblib": "664981c6d7fc74d3ddf4cada50b6759fd06d2a6e3664e8549deb239e5b2e76e3",
-  "p4_regresion.joblib": "360822d239b85df944307098fe14fd94eda73ff371095cf88f9aaa9709b53475",
-  "p4_regresion_kit.joblib": "d582334397093ce05045559e12a85073437b5c2bcaa8b94a47deb79258f4a445"
+  "p4_clasificacion.joblib": "9c3cb0437f20d2dc3a4ed0b5115e54e255e0d0d84a2aa6e17e882a14dc6d1047",
+  "p4_clasificacion_kit.joblib": "31063f8feca543066b033b8862cbdd797687302f66734fbc0cc3809fdbeab3df",
+  "p4_regresion.joblib": "a14a8ed4433465a67d55461a5dc5806f5dbbb5d671ae90c6a28906200cbaf53e",
+  "p4_regresion_kit.joblib": "d8e4c6702460f3febea97c73033c19829013f6a2abaa6298acac7d05f818ae7e"
  },
  "sklearn": "1.6.1"
 }

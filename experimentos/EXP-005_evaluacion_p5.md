@@ -4,7 +4,7 @@
 |---|---|
 | Autor | Borja |
 | Fecha | 18/12/2026 |
-| Estado | terminado |
+| Estado | terminado; test reabierto el 22/12/2026 (D68) |
 | Versión del código | `756a3d4` y el commit de esta ficha |
 
 ## Hipótesis
@@ -86,6 +86,30 @@ Se confirma en lo principal, con matices.
 - **Los grupos existen, pero poco separados,** y usar el grupo como variable no mejora la predicción. Las anomalías sí son útiles: marcan zonas
   donde el modelo falla el doble, y dos de las cinco peores zonas del test lo son.
 - El umbral bajo cumple su función: menos zonas sin aviso a cambio de más avisos de sobra.
+
+## Revisión del 22/12/2026 (D68)
+Tras la revisión de EXP-004 (retirada de las dos variables medidas durante el paso) **el test se abrió por segunda vez**. La primera
+apertura fue el 18/12/2026; su sello y sus resultados están en `results/metrics/anterior/`. Entre las dos no se eligió nada mirando
+el test: los modelos nuevos salen del notebook 08 con las mismas reglas. Además, la revisión fijó que **la evaluación independiente
+es la de los edificios nuevos y Minneapolis**: `building_train_7` (edificio de test del kit) sirvió para confirmar hipótesis del
+análisis exploratorio, así que queda como comprobación secundaria (D71). Las cifras de arriba son las de la primera apertura.
+
+| Cifra | Primera apertura | Segunda apertura | Fichero |
+|---|---|---|---|
+| Cambio del MAE por caso | — | entre −0,4 % y +1,7 % | `09_antes_despues.csv` |
+| Cambio del F1 por caso | — | entre −0,001 y +0,000 | `09_antes_despues.csv` |
+| MAE, test independiente (nada cambia: 0,321) | 0,033 | 0,034 | `09_test_regresion.csv` |
+| MAE, edificio del kit | 0,052 | 0,052 | `09_test_regresion.csv` |
+| MAE del modelo solo kit, test independiente | 0,037 | 0,037 | `09_test_regresion.csv` |
+| Avisos que faltan | 1.252 de 97.338 (2.263 con 0,50) | 1.311 de 97.338 (2.324 con 0,50) | `09_errores_clasificacion.csv` |
+
+**Alarma en las zonas que ahora están dentro de la banda** (nuevo, `09_test_alarma_dentro.csv`): es el caso en que la persistencia
+no avisa nunca. En el test independiente (49.511 filas), precisión 0,864, *recall* 0,954 y F1 0,907; en el edificio del kit, F1 0,913.
+Bajar el umbral de 0,50 a 0,18 evita ahí 373 omisiones a cambio de 935 falsas alarmas.
+
+**Precisiones de lectura.** Las 9 zonas del *isolation forest* son el 3 % más singular, no averías comprobadas. De las cinco zonas
+del test con más error, solo 3 tienen firma térmica, y 2 de ellas son singulares. El caso «edificio nuevo, clima nuevo» usa un solo
+clima nuevo (Minneapolis): no basta para generalizar a otros climas.
 
 ## Registro
 No hay filas en `runs.csv`, porque no se simula. Resultados en `results/metrics/09_*` y figuras en `results/figures/09_*.png`. Para repetirlo:

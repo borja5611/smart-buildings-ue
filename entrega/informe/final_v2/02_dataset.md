@@ -8,7 +8,7 @@ La unidad de análisis es **una zona en un paso de cinco minutos**. La tabla com
 
 Los objetivos son dos: el cambio de temperatura en el paso siguiente y si la zona sale de su banda durante la hora siguiente, que ocurre en el {{n:ds_positivos_pct}} de las filas: las clases están equilibradas.
 
-Para modelar usamos muestras de filas que caben en el repositorio (carpetas `data/sample` y `data/ampliado`), con las particiones de la {{tab:particiones}}. **Partimos por edificio completo**, porque interesa acertar en edificios que el modelo no conoce. Con una partición al azar, dos instantes consecutivos de la misma zona, casi idénticos, caerían uno en entrenamiento y otro en validación, y el error saldría artificialmente bajo.
+Para modelar usamos muestras de filas que caben en el repositorio (carpetas `data/sample` y `data/ampliado`), con las particiones de la {{tab:particiones}}. **Partimos por edificio completo**, porque interesa acertar en edificios que el modelo no conoce. Al azar, dos instantes casi idénticos de una zona caerían en entrenamiento y en validación, y el error saldría artificialmente bajo.
 
 {{equipo:datos_completos}}
 

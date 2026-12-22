@@ -1,31 +1,31 @@
 conjunto,segmento,modelo,n,accuracy,precision,recall,f1,roc_auc,ap,umbral,vn,fp,fn,vp
 edificio de test del kit,edificio de test del kit,siempre sí,99845,0.572057,0.572057,1,0.727781,0.5,0.572057,0.5,0,42728,0,57117
 edificio de test del kit,edificio de test del kit,persistencia,99845,0.85189,0.992851,0.746468,0.852209,0.869641,0.886166,0.5,42421,307,14481,42636
-edificio de test del kit,edificio de test del kit,final,99845,0.976734,0.984063,0.975121,0.979572,0.996808,0.997854,0.5,41826,902,1421,55696
-edificio de test del kit,edificio de test del kit,final,99845,0.972147,0.966163,0.985836,0.975901,0.996808,0.997854,0.17,40756,1972,809,56308
-edificio de test del kit,edificio de test del kit,solo kit,99845,0.975692,0.983161,0.974193,0.978657,0.996721,0.99778,0.5,41775,953,1474,55643
-edificio de test del kit,edificio de test del kit,solo kit,99845,0.971055,0.964105,0.986116,0.974987,0.996721,0.99778,0.17,40631,2097,793,56324
+edificio de test del kit,edificio de test del kit,final,99845,0.976253,0.983998,0.974333,0.979142,0.996538,0.997713,0.5,41823,905,1466,55651
+edificio de test del kit,edificio de test del kit,final,99845,0.971686,0.965897,0.985293,0.975499,0.996538,0.997713,0.18,40741,1987,840,56277
+edificio de test del kit,edificio de test del kit,solo kit,99845,0.975422,0.982641,0.974246,0.978426,0.996464,0.997656,0.5,41745,983,1471,55646
+edificio de test del kit,edificio de test del kit,solo kit,99845,0.971566,0.965602,0.985398,0.9754,0.996464,0.997656,0.18,40723,2005,834,56283
 edificios y clima nuevos,todo,siempre sí,79877,0.503537,0.503537,1,0.669803,0.5,0.503537,0.5,0,39656,0,40221
 edificios y clima nuevos,todo,persistencia,79877,0.870689,0.992195,0.749086,0.85367,0.871555,0.869584,0.5,39419,237,10092,30129
-edificios y clima nuevos,todo,final,79877,0.980783,0.982706,0.979066,0.980883,0.998025,0.998181,0.5,38963,693,842,39379
-edificios y clima nuevos,todo,final,79877,0.973409,0.959454,0.988986,0.973996,0.998025,0.998181,0.17,37975,1681,443,39778
-edificios y clima nuevos,todo,solo kit,79877,0.979168,0.981806,0.976729,0.979261,0.997597,0.997804,0.5,38928,728,936,39285
-edificios y clima nuevos,todo,solo kit,79877,0.968902,0.951475,0.988663,0.969712,0.997597,0.997804,0.17,37628,2028,456,39765
+edificios y clima nuevos,todo,final,79877,0.980357,0.982258,0.978668,0.98046,0.997952,0.998121,0.5,38945,711,858,39363
+edificios y clima nuevos,todo,final,79877,0.973084,0.959473,0.98829,0.973668,0.997952,0.998121,0.18,37977,1679,471,39750
+edificios y clima nuevos,todo,solo kit,79877,0.979243,0.981424,0.977276,0.979345,0.997644,0.99784,0.5,38912,744,914,39307
+edificios y clima nuevos,todo,solo kit,79877,0.970242,0.954092,0.988464,0.970974,0.997644,0.99784,0.18,37743,1913,464,39757
 edificios y clima nuevos,"edificio nuevo, clima conocido",siempre sí,29549,0.545941,0.545941,1,0.706289,0.5,0.545941,0.5,0,13417,0,16132
 edificios y clima nuevos,"edificio nuevo, clima conocido",persistencia,29549,0.871671,0.99289,0.770456,0.867644,0.881911,0.890296,0.5,13328,89,3703,12429
-edificios y clima nuevos,"edificio nuevo, clima conocido",final,29549,0.980642,0.984856,0.979606,0.982224,0.997843,0.998354,0.5,13174,243,329,15803
-edificios y clima nuevos,"edificio nuevo, clima conocido",final,29549,0.974178,0.964236,0.9894,0.976656,0.997843,0.998354,0.17,12825,592,171,15961
-edificios y clima nuevos,"edificio nuevo, clima conocido",solo kit,29549,0.978747,0.983473,0.977498,0.980476,0.997396,0.998029,0.5,13152,265,363,15769
-edificios y clima nuevos,"edificio nuevo, clima conocido",solo kit,29549,0.969034,0.955735,0.98909,0.972127,0.997396,0.998029,0.17,12678,739,176,15956
+edificios y clima nuevos,"edificio nuevo, clima conocido",final,29549,0.979898,0.984714,0.978366,0.98153,0.997772,0.998303,0.5,13172,245,349,15783
+edificios y clima nuevos,"edificio nuevo, clima conocido",final,29549,0.973739,0.964152,0.988656,0.97625,0.997772,0.998303,0.18,12824,593,183,15949
+edificios y clima nuevos,"edificio nuevo, clima conocido",solo kit,29549,0.978409,0.982679,0.977684,0.980175,0.997419,0.998034,0.5,13139,278,360,15772
+edificios y clima nuevos,"edificio nuevo, clima conocido",solo kit,29549,0.97005,0.95795,0.988532,0.973001,0.997419,0.998034,0.18,12717,700,185,15947
 edificios y clima nuevos,edificio y clima nuevos,siempre sí,29536,0.499255,0.499255,1,0.666004,0.5,0.499255,0.5,0,14790,0,14746
 edificios y clima nuevos,edificio y clima nuevos,persistencia,29536,0.888543,0.991926,0.783128,0.875246,0.888386,0.885079,0.5,14696,94,3198,11548
-edificios y clima nuevos,edificio y clima nuevos,final,29536,0.983207,0.98509,0.981215,0.983149,0.998444,0.99851,0.5,14571,219,277,14469
-edificios y clima nuevos,edificio y clima nuevos,final,29536,0.976097,0.963183,0.989963,0.97639,0.998444,0.99851,0.17,14232,558,148,14598
-edificios y clima nuevos,edificio y clima nuevos,solo kit,29536,0.98104,0.98423,0.977689,0.980948,0.997972,0.99809,0.5,14559,231,329,14417
-edificios y clima nuevos,edificio y clima nuevos,solo kit,29536,0.970511,0.953639,0.989014,0.971004,0.997972,0.99809,0.17,14081,709,162,14584
+edificios y clima nuevos,edificio y clima nuevos,final,29536,0.983342,0.984764,0.981826,0.983293,0.998415,0.998491,0.5,14566,224,268,14478
+edificios y clima nuevos,edificio y clima nuevos,final,29536,0.976165,0.964106,0.989082,0.976434,0.998415,0.998491,0.18,14247,543,161,14585
+edificios y clima nuevos,edificio y clima nuevos,solo kit,29536,0.981548,0.984114,0.978842,0.981471,0.998065,0.998176,0.5,14557,233,312,14434
+edificios y clima nuevos,edificio y clima nuevos,solo kit,29536,0.972508,0.957032,0.989353,0.972924,0.998065,0.998176,0.18,14135,655,157,14589
 edificios y clima nuevos,"edificio conocido, clima nuevo",siempre sí,20792,0.449356,0.449356,1,0.620076,0.5,0.449356,0.5,0,11449,0,9343
 edificios y clima nuevos,"edificio conocido, clima nuevo",persistencia,20792,0.84393,0.991299,0.658461,0.791305,0.826872,0.806204,0.5,11395,54,3191,6152
-edificios y clima nuevos,"edificio conocido, clima nuevo",final,20792,0.977539,0.975262,0.97474,0.975001,0.997588,0.99723,0.5,11218,231,236,9107
-edificios y clima nuevos,"edificio conocido, clima nuevo",final,20792,0.968497,0.945538,0.986728,0.965694,0.997588,0.99723,0.17,10918,531,124,9219
-edificios y clima nuevos,"edificio conocido, clima nuevo",solo kit,20792,0.977107,0.975137,0.973884,0.97451,0.997282,0.996858,0.5,11217,232,244,9099
-edificios y clima nuevos,"edificio conocido, clima nuevo",solo kit,20792,0.966429,0.940847,0.98737,0.963547,0.997282,0.996858,0.17,10869,580,118,9225
+edificios y clima nuevos,"edificio conocido, clima nuevo",final,20792,0.97677,0.974101,0.974205,0.974153,0.997425,0.99706,0.5,11207,242,241,9102
+edificios y clima nuevos,"edificio conocido, clima nuevo",final,20792,0.967776,0.944359,0.986407,0.964925,0.997425,0.99706,0.18,10906,543,127,9216
+edificios y clima nuevos,"edificio conocido, clima nuevo",solo kit,20792,0.977155,0.975037,0.974098,0.974568,0.997282,0.996849,0.5,11216,233,242,9101
+edificios y clima nuevos,"edificio conocido, clima nuevo",solo kit,20792,0.967295,0.942939,0.986942,0.964439,0.997282,0.996849,0.18,10891,558,122,9221

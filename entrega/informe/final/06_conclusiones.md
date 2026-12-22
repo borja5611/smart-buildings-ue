@@ -4,7 +4,7 @@
 
 - **Predecir la temperatura de una zona.** El modelo final falla {{n:test_nuevo_reg_final_mae}} °C en edificios y un clima que no había visto, {{n:test_nuevo_reg_veces}} veces menos que la referencia, usando solo lo que se sabe al predecir.
 - **Avisar de que una zona saldrá de su banda.** El clasificador alcanza un F1 de {{n:test_nuevo_cls_final_f1}} en el test independiente, frente a {{n:test_nuevo_cls_pers_f1}} de la persistencia, y de {{n:test_alarma_ind_dentro_f1}} en las zonas que aún están dentro, que la persistencia no avisa nunca.
-- **Entender los datos antes de modelar.** El retardo del sensor, hallado en el análisis exploratorio, vale más que cambiar de algoritmo: sin sus variables el error de predicción se multiplica por {{n:ret_hgba_veces}}, y sin él la puntuación de la política v2 sube de {{n:ctrl_abl_v2}} a {{n:ctrl_abl_sin_retardo}}.
+- **Entender los datos antes de modelar.** El retardo del sensor, hallado en el análisis exploratorio, vale más que cambiar de algoritmo: sin sus variables el error se multiplica por {{n:ret_hgba_veces}}.
 - **Controlar con un modelo entrenado.** La política v2 baja la puntuación de {{n:ctrl_kit_pidwater_media}} a {{n:ctrl_kit_v2_media}}, gana en todos los escenarios, también en los nuevos, y cuesta un {{n:en_usd_ahorro_pct}} menos en dólares.
 
 **Qué no ha funcionado.**
