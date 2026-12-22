@@ -1,0 +1,45 @@
+{
+ "bosque": {
+  "mae_K": 0.03423,
+  "rmse_K": 0.08636,
+  "mae_implicito_K": 0.04418,
+  "mae_sin_cambio_K": 0.49561,
+  "rmse_sin_cambio_K": 1.15539
+ },
+ "lineal": {
+  "mae_K": 0.03726,
+  "rmse_K": 0.09099,
+  "mae_implicito_K": 0.0482,
+  "mae_sin_cambio_K": 0.49561,
+  "rmse_sin_cambio_K": 1.15539
+ },
+ "media": {
+  "mae_K": 0.12924,
+  "rmse_K": 0.336,
+  "mae_implicito_K": 0.1653,
+  "mae_sin_cambio_K": 0.49561,
+  "rmse_sin_cambio_K": 1.15539
+ },
+ "propios": {
+  "mae_K": 0.02297,
+  "rmse_K": 0.05442,
+  "mae_implicito_K": 0.02898,
+  "mae_sin_cambio_K": 0.49561,
+  "rmse_sin_cambio_K": 1.15539
+ },
+ "ridge": {
+  "mae_K": 0.03729,
+  "rmse_K": 0.09101,
+  "mae_implicito_K": 0.04822,
+  "mae_sin_cambio_K": 0.49561,
+  "rmse_sin_cambio_K": 1.15539
+ },
+ "test_modelo_v2": {
+  "mae_K": 0.038,
+  "rmse_K": 0.08539,
+  "mae_implicito_K": 0.04788,
+  "mae_sin_cambio_K": 0.53958,
+  "rmse_sin_cambio_K": 1.36031
+ },
+ "nota": "mae_K y rmse_K: predicción con la ecuación despejada (prospectiva). mae_implicito_K: residuo de la ecuación con el calor calculado con la temperatura final, como en train_thermal.py."
+}

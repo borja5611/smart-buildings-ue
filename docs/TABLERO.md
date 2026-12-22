@@ -80,6 +80,22 @@ Estado a 18/12/2026. `FECHA_CANVAS = 22/12/2026`.
 > Las filas de P4 y P5 son una propuesta a partir de la rúbrica, porque la guía del equipo no está en el
 > repositorio; también los números P4.x y P5.x. **Persona 4 y Persona 5: revisadlas con la guía y corregid lo que falte.**
 
+## Revisión del 22/12/2026
+
+Una revisión externa del trabajo señaló varios puntos. Decisiones D68 a D73 en [DECISIONES](DECISIONES.md).
+
+| ID | Tarea | Estado | Enlace |
+|---|---|---|---|
+| R.1 | Retirar las dos variables medidas durante el paso, repetir el notebook 08 y abrir el test por segunda vez, de forma declarada | hecho | [notebook 08](../notebooks/08_modelos.ipynb), [09](../notebooks/09_evaluacion.ipynb), `results/metrics/anterior/` |
+| R.2 | `building_train_7` como comprobación secundaria; la evaluación independiente es la de los edificios nuevos y Minneapolis | hecho | notebook 09, README, informe |
+| R.3 | Error prospectivo del modelo térmico de v2 | hecho | [`scripts/evaluar_termico.py`](../scripts/evaluar_termico.py), notebook 07 |
+| R.4 | Alarma medida solo en las zonas que aún están dentro de la banda | hecho | notebooks 08 y 09 |
+| R.5 | Fallo de la ocupación en v2 y v3: documentado y medido, no corregido | hecho | [`scripts/energia_politicas.py`](../scripts/energia_politicas.py), notebook 07 |
+| R.6 | Energía en dólares, kWh y carbono | hecho | `results/metrics/energia_politicas.csv` |
+| R.7 | Validación anidada también en clasificación; alcance dicho con precisión | hecho | notebook 08 |
+| R.8 | Regenerar desde el ZIP sin `.git` | hecho | `src/sbue/registry.py` |
+| R.9 | Precisiones del informe (episodios, extremos, nulos, filas válidas, Minneapolis, firma, ZIP) | hecho | informe |
+
 ## Reglas de trabajo sin coordinador
 
 1. Cada notebook tiene una sola persona responsable; las demás no lo editan.

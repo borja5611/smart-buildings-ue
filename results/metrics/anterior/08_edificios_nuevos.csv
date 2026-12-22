@@ -1,0 +1,7 @@
+tarea,modelo,mae,rmse,r2,accuracy,precision,recall,f1,roc_auc,ap
+regresion,nada cambia,0.267677,0.699205,-3.90522e-06,,,,,,
+regresion,lineal,0.0813258,0.146708,0.955975,,,,,,
+regresion,hgb_ajustado,0.025256,0.0778237,0.987612,,,,,,
+clasificacion,siempre sí,,,,0.528916,0.528916,1,0.691883,0.5,0.528916
+clasificacion,persistencia,,,,0.875942,0.992929,0.770938,0.867964,0.882387,0.886641
+clasificacion,hgb_ajustado,,,,0.978352,0.982045,0.976932,0.979482,0.9975,0.997951

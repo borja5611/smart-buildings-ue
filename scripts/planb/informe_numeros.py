@@ -23,7 +23,7 @@ import pyarrow.parquet as pq
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "src"))
 from sbue import features as F  # noqa: E402
-from sbue.modelos import DESCRIPCION, REJILLA_HGB  # noqa: E402
+from sbue.modelos import DESCRIPCION, ORDENES, POSTERIORES, REJILLA_HGB  # noqa: E402
 METRICS = RAIZ / "results" / "metrics"
 ESP = "\u00a0"   # espacio que no se parte, entre la cifra y su unidad
 
@@ -133,10 +133,14 @@ def datos() -> None:
     pon("ds_variables", ent(len(primero["variables"])), "models/p4_modelos.json, lista de variables")
 
     # Preprocesamiento: tipos de variable, duplicados y nulos de la muestra de desarrollo.
-    pon("pre_continuas", ent(len(F.CONTINUAS)), "src/sbue/features.py, lista CONTINUAS")
+    continuas = [v for v in F.CONTINUAS if v not in POSTERIORES]
+    pon("pre_continuas", ent(len(continuas)), "src/sbue/features.py, lista CONTINUAS sin las POSTERIORES de modelos.py")
     pon("pre_binarias", ent(len(F.BINARIAS)), "src/sbue/features.py, lista BINARIAS")
     pon("pre_fisicas", ent(len(F.FISICAS)), "src/sbue/features.py, lista FISICAS")
-    if len(F.CONTINUAS) + len(F.BINARIAS) + len(F.FISICAS) != len(primero["variables"]):
+    pon("pre_posteriores", ent(len(POSTERIORES)), "src/sbue/modelos.py, lista POSTERIORES")
+    pon("pre_ordenes", ent(len(ORDENES)), "src/sbue/modelos.py, lista ORDENES")
+    pon("pre_variables_antes", ent(len(F.CONTINUAS) + len(F.BINARIAS) + len(F.FISICAS)), "src/sbue/features.py, todas las listas")
+    if len(continuas) + len(F.BINARIAS) + len(F.FISICAS) != len(primero["variables"]):
         raise SystemExit("las listas de variables no suman las del modelo")
     claves = pd.read_parquet(RAIZ / "data/sample/p4_trainval.parquet", columns=["episode_id", "vav_id", "step"])
     pon("pre_duplicados", ent(claves.duplicated().sum()), "data/sample/p4_trainval.parquet, filas con el mismo episodio, zona y paso")
@@ -147,6 +151,12 @@ def datos() -> None:
         combinaciones *= len(opciones)
     pon("hpo_espacio", ent(combinaciones), "src/sbue/modelos.py, combinaciones posibles de REJILLA_HGB")
     pon("hpo_parametros", ent(len(REJILLA_HGB)), "src/sbue/modelos.py, hiperparámetros de REJILLA_HGB")
+
+    dt = pd.read_parquet(RAIZ / "data/sample/p4_trainval.parquet", columns=["dT_next"])["dT_next"].dropna()
+    pon("eda_dt_min", dec(dt.min(), 1), "data/sample/p4_trainval.parquet, mínimo de dT_next")
+    pon("eda_dt_max", dec(dt.max(), 1), "data/sample/p4_trainval.parquet, máximo de dT_next")
+    pon("eda_dt_fuera15", ent((dt.abs() > 15).sum()), "data/sample/p4_trainval.parquet, filas con |dT_next| > 15 (fuera de la figura)")
+    pon("eda_dt_dentro01_pct", pct(100 * (dt.abs() < 0.1).mean(), 0), "data/sample/p4_trainval.parquet, filas con |dT_next| < 0,1")
 
     h = csv("hipotesis_retardo.csv").groupby("grupo")[["h2_misma_fila", "h2_con_retardo"]].mean()
     for grupo, sufijo in (("entrenamiento", ""), ("test", "_test")):
@@ -229,6 +239,10 @@ def modelos() -> None:
         if exterior / referencia < 1.05 else "La búsqueda era optimista: la cifra que se puede citar es la exterior.",
         "08_cv_anidada.csv, según si mae_exterior supera en un 5 % a mae_referencia")
     pon("anid_combinaciones", ent(anidada["parametros"].nunique()), "08_cv_anidada.csv, combinaciones distintas en parametros")
+    pon("anid_n_iter", "8", "scripts/planb/celdas_08.py, n_iter de cv_anidada_hgb")
+    anid_cls = csv("08_cv_anidada_clasificacion.csv")
+    pon("anid_cls_auc_exterior", dec(anid_cls["roc_auc_exterior"].mean(), 4), "08_cv_anidada_clasificacion.csv, media de roc_auc_exterior")
+    pon("anid_cls_auc_referencia", dec(anid_cls["roc_auc_referencia"].mean(), 4), "08_cv_anidada_clasificacion.csv, media de roc_auc_referencia")
     pon("anid_pliegues", ent(len(anidada)), "08_cv_anidada.csv, número de filas")
     lineal = csv("08_hpo_lineal_regresion.csv")
     pon("hpo_lineal_reg_mejor", dec(lineal["validacion"].min(), 4), "08_hpo_lineal_regresion.csv, validacion mínima")
@@ -258,6 +272,34 @@ def modelos() -> None:
         pon(f"ret_{clave}_con", dec(ret.loc[nombre, "mae_con"]), f"{origen}, mae_con")
         pon(f"ret_{clave}_sin", dec(ret.loc[nombre, "mae_sin"]), f"{origen}, mae_sin")
         pon(f"ret_{clave}_veces", dec(ret.loc[nombre, "veces_peor_sin"], 1), f"{origen}, veces_peor_sin")
+        pon(f"ret_{clave}_sin_aire", dec(ret.loc[nombre, "mae_sin_aire"]), f"{origen}, mae_sin_aire")
+        pon(f"ret_{clave}_veces_sin_aire", dec(ret.loc[nombre, "veces_peor_sin_aire"], 1), f"{origen}, veces_peor_sin_aire")
+
+    # Qué se sabe en el momento de predecir (D68)
+    disp = csv("08_variables_disponibles.csv").set_index(["juego", "tarea"])
+    for juego, clave in (("con las dos medidas durante el paso", "post"), ("modelo final", "final"), ("sin las órdenes del paso", "sinord")):
+        origen = f"08_variables_disponibles.csv, {juego}"
+        pon(f"disp_{clave}_vars", ent(disp.loc[(juego, "regresion"), "variables"]), f"{origen}, variables")
+        pon(f"disp_{clave}_mae", dec(disp.loc[(juego, "regresion"), "mae"], 4), f"{origen}, regresion, mae")
+        pon(f"disp_{clave}_auc", dec(disp.loc[(juego, "clasificacion"), "roc_auc"], 4), f"{origen}, clasificacion, roc_auc")
+        pon(f"disp_{clave}_f1", dec(disp.loc[(juego, "clasificacion"), "f1"], 3), f"{origen}, clasificacion, f1")
+    for clave in ("post", "sinord"):
+        juego = {"post": "con las dos medidas durante el paso", "sinord": "sin las órdenes del paso"}[clave]
+        cambio = 100 * (disp.loc[(juego, "regresion"), "mae"] / disp.loc[("modelo final", "regresion"), "mae"] - 1)
+        pon(f"disp_{clave}_vs_final_pct", pct(cambio, 1, signo=True), f"08_variables_disponibles.csv, mae de {juego} frente al modelo final")
+
+    # La alarma en validación, separando zonas que ahora están dentro y fuera de la banda
+    al = csv("08_alarma_dentro.csv").set_index(["zonas", "umbral"])
+    for zonas, z in (("todas", "todas"), ("dentro de la banda ahora", "dentro"), ("fuera de la banda ahora", "fuera")):
+        for umbral_, u in (("elegido", ""), ("0,50", "_u50")):
+            f = al.loc[(zonas, umbral_)]
+            origen = f"08_alarma_dentro.csv, {zonas}, umbral {umbral_}"
+            for columna in ("precision", "recall", "f1"):
+                pon(f"cv_alarma_{z}_{columna}{u}", dec(f[columna]), f"{origen}, {columna}")
+            for columna in ("filas", "sin_aviso", "falsas_alarmas"):
+                pon(f"cv_alarma_{z}_{columna}{u}", ent(f[columna]), f"{origen}, {columna}")
+    pon("cv_alarma_dentro_filas_pct", pct(100 * al.loc[("dentro de la banda ahora", "elegido"), "filas"] / al.loc[("todas", "elegido"), "filas"], 0),
+        "08_alarma_dentro.csv, filas dentro / todas")
 
     nue = csv("08_edificios_nuevos.csv").set_index(["tarea", "modelo"])
     origen = "08_edificios_nuevos.csv"
@@ -352,6 +394,36 @@ def no_supervisado() -> None:
 def evaluacion() -> None:
     sello = json.loads((METRICS / "09_sello.json").read_text(encoding="utf-8"))
     pon("sello_fecha", str(sello["fecha"])[:10], "09_sello.json, fecha")
+    anterior = json.loads((METRICS / "anterior" / "09_sello.json").read_text(encoding="utf-8"))
+    pon("sello_fecha_anterior", str(anterior["fecha"])[:10], "anterior/09_sello.json, fecha")
+
+    al = csv("09_test_alarma_dentro.csv")
+    for ev, e in (("independiente (edificios y clima nuevos)", "ind"), ("secundaria (edificio de test del kit)", "kit")):
+        for zonas, z in (("todas", "todas"), ("dentro de la banda ahora", "dentro"), ("fuera de la banda ahora", "fuera")):
+            for es_elegido, u in ((True, ""), (False, "_u50")):
+                g = al[(al["evaluacion"] == ev) & (al["zonas"] == zonas)]
+                f = g[(g["umbral"] - 0.5).abs() > 1e-9].iloc[0] if es_elegido else g[(g["umbral"] - 0.5).abs() < 1e-9].iloc[0]
+                origen = f"09_test_alarma_dentro.csv, {ev}, {zonas}, umbral {f['umbral']:.2f}"
+                for columna in ("precision", "recall", "f1"):
+                    pon(f"test_alarma_{e}_{z}_{columna}{u}", dec(f[columna]), f"{origen}, {columna}")
+                for columna in ("filas", "positivos", "sin_aviso", "falsas_alarmas"):
+                    pon(f"test_alarma_{e}_{z}_{columna}{u}", ent(f[columna]), f"{origen}, {columna}")
+        d5, du = (al[(al["evaluacion"] == ev) & (al["zonas"] == "dentro de la banda ahora")].set_index("umbral").sort_index().iloc[i] for i in (1, 0))
+        pon(f"test_alarma_{e}_evita", ent(d5["sin_aviso"] - du["sin_aviso"]), f"09_test_alarma_dentro.csv, {ev}, dentro: sin_aviso a 0,50 menos al umbral")
+        pon(f"test_alarma_{e}_extra", ent(du["falsas_alarmas"] - d5["falsas_alarmas"]), f"09_test_alarma_dentro.csv, {ev}, dentro: falsas alarmas de más")
+
+    ad = csv("09_antes_despues.csv")
+    pon("ad_mae_cambio_min", pct(ad["cambio_mae_pct"].min(), 1, signo=True), "09_antes_despues.csv, mínimo de cambio_mae_pct")
+    pon("ad_mae_cambio_max", pct(ad["cambio_mae_pct"].max(), 1, signo=True), "09_antes_despues.csv, máximo de cambio_mae_pct")
+    pon("ad_f1_cambio_min", con_signo((ad["f1_ahora"] - ad["f1_antes"]).min(), 3), "09_antes_despues.csv, mínimo de f1_ahora - f1_antes")
+    pon("ad_f1_cambio_max", con_signo((ad["f1_ahora"] - ad["f1_antes"]).max(), 3), "09_antes_despues.csv, máximo de f1_ahora - f1_antes")
+    for segmento, s in SEGMENTOS.items():
+        f = ad[ad["segmento"] == segmento]
+        if len(f) == 1:
+            pon(f"ad_{s}_mae_antes", dec(f["mae_antes"].iloc[0]), f"09_antes_despues.csv, {segmento}, mae_antes")
+            pon(f"ad_{s}_f1_antes", dec(f["f1_antes"].iloc[0]), f"09_antes_despues.csv, {segmento}, f1_antes")
+    umbral_antes = json.loads((METRICS / "anterior" / "08_modelo_final.json").read_text(encoding="utf-8"))["clasificacion"]["umbral"]
+    pon("ad_umbral_antes", dec(umbral_antes, 2), "anterior/08_modelo_final.json, clasificacion.umbral")
     umbral = fila(csv("08_umbral.csv"), elegido=True)["umbral"]
 
     reg = csv("09_test_regresion.csv")
@@ -385,6 +457,8 @@ def evaluacion() -> None:
             sufijo = ""
         if f"test_{s}_cls_{m}_f1{sufijo}" in valores:
             continue
+        if f"test_{s}_cls_filas" not in valores:
+            pon(f"test_{s}_cls_filas", ent(f["n"]), f"09_test_clasificacion.csv, {f['segmento']}, n (filas con etiqueta válida)")
         origen = f"09_test_clasificacion.csv, {f['conjunto']} / {f['segmento']} / {f['modelo']} / umbral {f['umbral']:.2f}"
         for columna, clave in (("f1", "f1"), ("recall", "recall"), ("precision", "precision"), ("roc_auc", "auc"), ("accuracy", "acc"), ("ap", "ap")):
             pon(f"test_{s}_cls_{m}_{clave}{sufijo}", dec(f[columna]), f"{origen}, {columna}")
@@ -479,12 +553,37 @@ def control() -> None:
     pon("ctrl_abl_v2", dec(mismos["v2"], 4), f"{origen}, media de v2")
     pon("ctrl_abl_sin_retardo", dec(mismos["v2_sin_retardo"], 4), f"{origen}, media de v2_sin_retardo")
 
-    # Modelo térmico de la política v2: alternativas comparadas con validación por edificio.
-    termico = csv("modelo_termico_cv.csv")
-    origen = "modelo_termico_cv.csv, media de mae_K"
-    for modelo, clave in (("lineal", "lineal"), ("bosque", "bosque"), ("media", "media")):
-        pon(f"mt_{clave}_mae", dec(termico.loc[termico["modelo"] == modelo, "mae_K"].mean(), 3), f"{origen}, modelo {modelo}")
-    pon("mt_nada_mae", dec(termico.loc[termico["modelo"] == "lineal", "mae_sin_cambio_K"].mean(), 3), "modelo_termico_cv.csv, media de mae_sin_cambio_K")
+    # Modelo térmico de la política v2: alternativas comparadas con validación por edificio, con la ecuación despejada (D70).
+    termico = csv("modelo_termico_prospectivo.csv")
+    origen = "modelo_termico_prospectivo.csv, media por escenario"
+    for modelo, clave in (("lineal", "lineal"), ("bosque", "bosque"), ("media", "media"), ("propios", "propios")):
+        t_ = termico[termico["modelo"] == modelo]
+        pon(f"mt_{clave}_mae", dec(t_["mae_K"].mean(), 3), f"{origen}, modelo {modelo}, mae_K (prospectivo)")
+        pon(f"mt_{clave}_rmse", dec(t_["rmse_K"].mean(), 3), f"{origen}, modelo {modelo}, rmse_K (prospectivo)")
+        pon(f"mt_{clave}_implicito", dec(t_["mae_implicito_K"].mean(), 3), f"{origen}, modelo {modelo}, mae_implicito_K")
+    lineal = termico[termico["modelo"] == "lineal"]
+    pon("mt_nada_mae", dec(lineal["mae_sin_cambio_K"].mean(), 3), f"{origen}, lineal, mae_sin_cambio_K")
+    test = termico[termico["modelo"] == "test_modelo_v2"]
+    pon("mt_test_mae", dec(test["mae_K"].mean(), 3), f"{origen}, test_modelo_v2, mae_K")
+    pon("mt_test_nada", dec(test["mae_sin_cambio_K"].mean(), 3), f"{origen}, test_modelo_v2, mae_sin_cambio_K")
+
+    # Energía en unidades físicas y coste del fallo de la ocupación (D69, D72)
+    en = csv("energia_politicas.csv").groupby("politica").sum(numeric_only=True)
+    v, r = en.loc["v2"], en.loc["pid_water"]
+    origen = "energia_politicas.csv, suma de los 30 escenarios del kit"
+    pon("en_usd_v2", ent(v["usd_total"]), f"{origen}, v2, usd_total")
+    pon("en_usd_pidwater", ent(r["usd_total"]), f"{origen}, pid_water, usd_total")
+    pon("en_usd_ahorro_pct", pct(100 * (1 - v["usd_total"] / r["usd_total"]), 0), f"{origen}, 1 - v2 / pid_water, usd_total")
+    pon("en_mwh_v2", ent(v["kwh_total"] / 1e3), f"{origen}, v2, kwh_total / 1000")
+    pon("en_mwh_pidwater", ent(r["kwh_total"] / 1e3), f"{origen}, pid_water, kwh_total / 1000")
+    pon("en_kwh_ahorro_pct", pct(100 * (1 - v["kwh_total"] / r["kwh_total"]), 0), f"{origen}, 1 - v2 / pid_water, kwh_total")
+    pon("en_t_carbono_v2", ent(v["kg_carbono"] / 1e3), f"{origen}, v2, kg_carbono / 1000")
+    pon("en_t_carbono_pidwater", ent(r["kg_carbono"] / 1e3), f"{origen}, pid_water, kg_carbono / 1000")
+    pon("en_carbono_ahorro_pct", pct(100 * (1 - v["kg_carbono"] / r["kg_carbono"]), 0), f"{origen}, 1 - v2 / pid_water, kg_carbono")
+    pon("en_norm_ahorro_pct", pct(100 * (1 - medias.loc["v2", "energia"] / medias.loc["pid_water", "energia"]), 0),
+        "puntuaciones.csv, conjunto kit, 1 - energia de v2 / pid_water")
+    pon("ocu_vacios_pct", pct(100 * v["pasos_confort_vacios"] / v["pasos_confort"], 1), f"{origen}, v2, pasos_confort_vacios / pasos_confort")
+    pon("ocu_coste_pct", pct(100 * v["usd_confort_vacio"] / v["usd_total"], 1), f"{origen}, v2, usd_confort_vacio / usd_total")
     oficial = csv("validacion_v2.csv")
     iguales = (oficial["registrador"] - oficial["evaluador_oficial"]).abs() < 1e-12
     pon("ctrl_oficial_iguales", ent(iguales.sum()), "validacion_v2.csv, escenarios con la misma puntuación en el registrador y en el evaluador oficial")

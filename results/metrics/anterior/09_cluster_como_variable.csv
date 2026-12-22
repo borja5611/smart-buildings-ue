@@ -1,0 +1,4 @@
+modelo,mae,mae_desv,cambio_pct
+base,0.0412975,0.0101495,0
+base + grupo,0.0417792,0.0103026,1.16628
+base + firma,0.0455566,0.0123374,10.3132

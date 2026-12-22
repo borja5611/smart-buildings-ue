@@ -1,0 +1,6 @@
+modelo,tecnica,por_que_puede_encajar,desventaja
+lineal,Ridge (regresión) y regresión logística (clasificación),"Si la física es casi lineal, basta, y se entiende coeficiente a coeficiente",No recoge umbrales ni efectos combinados: la compuerta solo importa si la climatizadora está en marcha
+arbol,Árbol de decisión,"Aprende reglas con umbrales, como las de un controlador, y se puede leer",Predice a escalones y es inestable: cambia mucho si cambian un poco los datos
+bosque,Bosque aleatorio (bagging),Promedia muchos árboles y corrige esa inestabilidad,Ocupa mucho y tiende a memorizar el entrenamiento
+hgb,Gradient boosting por histogramas,Cada árbol corrige el error de los anteriores; suele ser el más preciso con datos en tabla,Tiene más hiperparámetros y sobreajusta si no se detiene a tiempo
+mlp,"Red neuronal (perceptrón multicapa, 64 y 32 neuronas)",Aproxima relaciones suaves y no lineales entre variables continuas,Necesita escalado y es la más difícil de interpretar

@@ -3,9 +3,10 @@
 Actividad 2 de aprendizaje automático, Universidad Europea. Basado en el kit del reto *Smart Buildings*.
 
 Climatizar un edificio de oficinas cuesta mucha energía. Este proyecto simula 14 edificios en 6 ciudades, crea con ellos un
-dataset de 154 millones de filas y entrena un modelo que **predice la temperatura de cada zona**. Con ese modelo, nuestra política v2
-decide cada 5 minutos qué equipos encender. Su puntuación es unas **7 veces más baja (mejor)** que la del mejor controlador de
-referencia, y unas 4,6 veces en edificios que nunca había visto.
+dataset de 154 millones de filas y entrena modelos que **predicen la temperatura de cada zona** y avisan de las que van a salir de su
+banda de confort. Con un modelo térmico aprendido de esos datos, nuestra política v2 decide cada 5 minutos qué equipos encender. Su
+puntuación es unas **7 veces más baja (mejor)** que la del mejor controlador de referencia, y unas 4,6 veces en edificios que nunca
+había visto; en el kit, gasta un 67 % menos en dólares.
 
 ## Resultados en una tabla
 
@@ -13,7 +14,10 @@ referencia, y unas 4,6 veces en edificios que nunca había visto.
 El informe completo está en [`entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf`](entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_BORRADOR.pdf). Hay también una versión compacta, de 12 páginas en total: [`entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_V2_BORRADOR.pdf`](entrega/VAL_PGIA02_UA2_AA01_Grupal_22221841_V2_BORRADOR.pdf). Son borradores hasta que estén los nombres del equipo en `entrega/equipo.json`.
 <!-- /generado:informe -->
 Estas cifras salen de [`results/metrics/informe_numeros.json`](results/metrics/informe_numeros.json), que se calcula a partir de los
-resultados de los notebooks. Los datos de test solo se usaron para la evaluación final, con los modelos ya cerrados.
+resultados de los notebooks. Con los datos de test no se eligió ni se ajustó ningún modelo, variable ni umbral. Dos matices, declarados en
+[`docs/DECISIONES.md`](docs/DECISIONES.md): el edificio del kit reservado se usó para comprobar tres hipótesis del análisis exploratorio, así
+que la evaluación independiente es la de los edificios nuevos y Minneapolis (D71); y el test se abrió dos veces, la segunda tras retirar dos
+variables que no se conocen en el momento de predecir (D68, comparación en el notebook 09).
 
 <!-- generado:resultados -->
 | Tarea | Resultado | Referencia sencilla | Dónde |
@@ -110,6 +114,10 @@ python -m pip install -r requirements.txt
 python -m pytest -m "not sim"
 ```
 
+Con el ZIP de la entrega no hace falta `git clone`: se descomprime, se entra en la carpeta y se siguen los demás pasos. Todo funciona sin
+`.git`; el único script que necesita la historia del kit (`check_kit_version.py`) la descarga en una carpeta temporal. Sin el dataset
+completo, unas pocas pruebas se saltan solas (las que leen episodios grabados de `data/raw`) y las demás deben pasar.
+
 Para macOS y Linux, y si algo falla: [INSTALL](docs/INSTALL.md).
 
 ## Datos
@@ -135,7 +143,9 @@ Los resultados se obtienen en bloques de simulaciones que se reparten entre vari
 | 9 | M8 | v2 con el evaluador oficial y con el simulador anterior | 1,5 h (N = 8) |
 
 Cada bloque se cierra con `python scripts/block_status.py BLOQUE --finalize`, que comprueba los resultados. Después se calculan las
-tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se ejecutan los notebooks por orden. Comandos completos en
+tablas con `make_scores.py`, `make_comparison.py` y `make_oscillation.py`, y se ejecutan los notebooks por orden. Dos scripts más, que no
+simulan y tardan menos de un minuto, leen los episodios grabados: `evaluar_termico.py` mide el error prospectivo del modelo térmico de v2 y
+`energia_politicas.py` da el coste en dólares, los kWh y el carbono de v2 y de la mejor referencia. Comandos completos en
 [RUNBOOK](docs/RUNBOOK.md); cuántas terminales usar, en [PLAN_RECURSOS](docs/PLAN_RECURSOS.md).
 
 ## Estructura

@@ -40,6 +40,14 @@ DATA_AMPLIADO = REPO_ROOT / "data" / "ampliado"
 MODELS = REPO_ROOT / "models"
 MAX_MB = 50
 
+# Momento de predecir: al principio del paso t, con las órdenes de t ya decididas (o como candidatas que se
+# quieren probar) y antes de aplicarlas. Estas dos variables se miden mientras se ejecuta el paso, así que en
+# ese momento todavía no se conocen: no entran en los modelos (decisión D68).
+POSTERIORES = ("ahu_supply_temp_c", "supply_minus_zone_c")
+# Órdenes del paso t. Sin ellas, el modelo predice antes de decidir qué hacer (experimento del notebook 08).
+ORDENES = ("damper_cmd_frac", "reheat_cmd_frac", "ahu_on_cmd", "ahu_sat_cmd_c", "ahu_pressure_cmd_frac",
+           "ahu_recirc_cmd_frac", "hw_pump_cmd", "hw_temp_cmd_c")
+
 # De más sencillo a menos. El gradient boosting va antes que el bosque porque ocupa menos,
 # predice más rápido y se regula solo con la parada temprana.
 SENCILLEZ = ("lineal", "arbol", "hgb", "bosque", "mlp")
@@ -80,13 +88,18 @@ def cargar(nombre: str, rapido: bool = False) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-def preparar(df: pd.DataFrame, con_fisicas: bool = True, df_estatica: pd.DataFrame | None = None):
+def preparar(df: pd.DataFrame, con_fisicas: bool = True, df_estatica: pd.DataFrame | None = None,
+             con_posteriores: bool = False):
     """Devuelve `X, y_reg, y_cls, grupos, meta, cls_ok`.
 
     `cls_ok` marca las filas con objetivo de clasificación (falta en la última hora de cada
     episodio). Con `con_fisicas=False` se quitan las cuatro variables del aire enviado antes.
+    Las variables de `POSTERIORES` se quitan siempre, salvo con `con_posteriores=True`, que solo
+    sirve para medir cuánto cambiaba el resultado con ellas.
     """
     X, y_reg, y_cls, grupos, meta = construir_features(df, df_estatica)
+    if not con_posteriores:
+        X = X.drop(columns=[c for c in POSTERIORES if c in X.columns])
     if not con_fisicas:
         X = X.drop(columns=[c for c in FISICAS if c in X.columns])
     return X, y_reg, y_cls, grupos, meta, y_cls.notna()

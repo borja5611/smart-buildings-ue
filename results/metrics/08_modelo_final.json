@@ -1,51 +1,51 @@
 {
  "regresion": {
   "elegido": "hgb_ajustado",
-  "motivo": "hgb_ajustado queda a 0.0035 del mejor (mlp), dentro del margen de 0.0058, y es más sencillo",
+  "motivo": "hgb_ajustado queda a 0.0022 del mejor (mlp), dentro del margen de 0.0056, y es más sencillo",
   "parametros_hgb": {
    "min_samples_leaf": 20,
    "max_leaf_nodes": 255,
    "max_iter": 300,
    "learning_rate": 0.1,
-   "l2_regularization": 0
+   "l2_regularization": 0.1
   },
-  "mae_validacion": 0.0412975134380821,
-  "mae_desviacion": 0.010149470672551954,
+  "mae_validacion": 0.04102499788809759,
+  "mae_desviacion": 0.010095482093398726,
   "mae_nada_cambia": 0.7418853140198693
  },
  "clasificacion": {
   "elegido": "hgb_ajustado",
   "motivo": "hgb_ajustado tiene la mejor media y ningún modelo más sencillo se le acerca",
   "parametros_hgb": {
-   "min_samples_leaf": 100,
-   "max_leaf_nodes": 255,
+   "min_samples_leaf": 50,
+   "max_leaf_nodes": 127,
    "max_iter": 600,
    "learning_rate": 0.03,
-   "l2_regularization": 0
+   "l2_regularization": 0.1
   },
-  "umbral": 0.17,
-  "roc_auc_validacion": 0.9973040019522041,
-  "f1_validacion": 0.9797238446739536,
+  "umbral": 0.18,
+  "roc_auc_validacion": 0.9972815778186728,
+  "f1_validacion": 0.9796807600839614,
   "f1_persistencia": 0.8578788707524572
  },
  "datos_finales": "data/sample",
- "mejora_con_un_millon": 0.0332557338095435,
+ "mejora_con_un_millon": 0.03762484823000667,
  "modelos": {
   "p4_regresion": {
    "filas": 500000,
-   "mb": 3.65
+   "mb": 3.66
   },
   "p4_clasificacion": {
    "filas": 499270,
-   "mb": 6.9
+   "mb": 3.82
   },
   "p4_regresion_kit": {
    "filas": 300000,
-   "mb": 3.62
+   "mb": 3.63
   },
   "p4_clasificacion_kit": {
    "filas": 299533,
-   "mb": 5.51
+   "mb": 3.77
   }
  },
  "rapido": false

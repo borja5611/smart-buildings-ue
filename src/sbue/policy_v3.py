@@ -119,6 +119,7 @@ class PolicyV3(PoliticaV2):
         # Igual que v2._banda, salvo el desplazamiento k en la regla de arranque.
         p = self.p
         now = obs[self.i_now] > 0.5
+        # Mismo fallo que v2 (D69): siempre cierto, porque `num_occupants` no está normalizado.
         people = obs[self.i_occ] * 126.0 + 125.0 > 0.5
         if now:
             self.abierto = -1 if people or self.abierto < 0 else self.abierto + 1

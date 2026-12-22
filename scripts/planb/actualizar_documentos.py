@@ -53,18 +53,20 @@ def tabla_resultados(n: dict) -> str:
         "| Tarea | Resultado | Referencia sencilla | Dónde |",
         "|---|---|---|---|",
         f"| **Regresión:** cambio de temperatura de una zona en 5 minutos | {n['final_reg_nombre'].capitalize()}: error medio de "
-        f"**{n['test_kit_reg_final_mae']} °C** en el edificio de test ({n['cv_reg_final_mae']} °C en validación) | Suponer que nada cambia: "
-        f"{n['test_kit_reg_nada_mae']} °C | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |",
+        f"**{n['test_nuevo_reg_final_mae']} °C** con edificios y clima nuevos, el test independiente ({n['cv_reg_final_mae']} °C en validación) | "
+        f"Suponer que nada cambia: {n['test_nuevo_reg_nada_mae']} °C | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |",
         f"| **Clasificación:** ¿saldrá la zona de su banda en la hora siguiente? | {n['final_cls_nombre'].capitalize()}: F1 de "
-        f"**{n['test_kit_cls_final_f1']}** y área ROC de {n['test_kit_cls_final_auc']} en el edificio de test | Persistencia: F1 de "
-        f"{n['test_kit_cls_pers_f1']} | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |",
-        f"| **Edificios y clima nuevos a la vez** | Error de {n['test_nuevo_ec_reg_final_mae']} °C y F1 de {n['test_nuevo_ec_cls_final_f1']} | "
-        f"{n['test_nuevo_ec_reg_nada_mae']} °C y F1 de {n['test_nuevo_ec_cls_pers_f1']} | [notebook 09](notebooks/09_evaluacion.ipynb) |",
-        f"| **No supervisado:** grupos de zonas y anomalías | {n['clu_k']} grupos (silueta de {n['clu_silueta']}) y {n['ano_n']} zonas anómalas; "
-        f"usar el grupo como variable cambia el error un {n['var_grupo_cambio_pct']} | — | [notebook 09](notebooks/09_evaluacion.ipynb) |",
+        f"**{n['test_nuevo_cls_final_f1']}** y área ROC de {n['test_nuevo_cls_final_auc']} en el test independiente; F1 de "
+        f"{n['test_alarma_ind_dentro_f1']} contando solo las zonas que aún están dentro de la banda | Persistencia: F1 de "
+        f"{n['test_nuevo_cls_pers_f1']}, y no avisa de ninguna de las que están dentro | [notebook 08](notebooks/08_modelos.ipynb), [09](notebooks/09_evaluacion.ipynb) |",
+        f"| **Comprobación secundaria:** edificio del kit reservado | Error de {n['test_kit_reg_final_mae']} °C y F1 de {n['test_kit_cls_final_f1']} | "
+        f"{n['test_kit_reg_nada_mae']} °C y F1 de {n['test_kit_cls_pers_f1']} | [notebook 09](notebooks/09_evaluacion.ipynb) |",
+        f"| **No supervisado:** grupos de zonas y anomalías | {n['clu_k']} grupos (silueta de {n['clu_silueta']}) y {n['ano_n']} zonas singulares "
+        f"(el 3 % más raro, no averías); usar el grupo como variable cambia el error un {n['var_grupo_cambio_pct']} | — | "
+        f"[notebook 09](notebooks/09_evaluacion.ipynb) |",
         f"| **Control:** política v2 en {n['ctrl_kit_n']} escenarios de 30 días | Puntuación media de **{n['ctrl_kit_v2_media']}** (menor es mejor); "
-        f"gana en {n['ctrl_kit_v2_vs_pidwater_gana']} de {n['ctrl_kit_n']} | Mejor referencia del kit: {n['ctrl_kit_pidwater_media']} | "
-        f"[notebook 07](notebooks/07_politica_v2.ipynb) |",
+        f"gana en {n['ctrl_kit_v2_vs_pidwater_gana']} de {n['ctrl_kit_n']} y cuesta un {n['en_usd_ahorro_pct']} menos en dólares | "
+        f"Mejor referencia del kit: {n['ctrl_kit_pidwater_media']} | [notebook 07](notebooks/07_politica_v2.ipynb) |",
     ])
 
 

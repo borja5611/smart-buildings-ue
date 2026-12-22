@@ -1,0 +1,7 @@
+juego,variables,tarea,mae,mae_desv,f1,roc_auc,roc_auc_desv
+con las dos medidas durante el paso,34,regresion,0.0413342,0.0101498,,,
+con las dos medidas durante el paso,34,clasificacion,,,0.979619,0.997262,0.000621368
+modelo final,32,regresion,0.041025,0.0100955,,,
+modelo final,32,clasificacion,,,0.979681,0.997282,0.000607939
+sin las órdenes del paso,24,regresion,0.0414281,0.0101039,,,
+sin las órdenes del paso,24,clasificacion,,,0.979026,0.996712,0.000611422

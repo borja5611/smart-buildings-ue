@@ -23,8 +23,13 @@ vez, con datos que no han intervenido en nada.
 - **Lee:** `firma_termica.parquet` y las muestras de `data/sample/`; `results/metrics/08_*` y `models/p4_*.joblib`, que escribe el notebook 08
 - **Escribe:** `results/metrics/09_*` y `results/figures/09_*.png`
 
-Las secciones 1 a 5 solo usan datos de desarrollo. **La sección 6 abre los datos de test por primera y única vez**, cuando los modelos, el umbral y las
+Las secciones 1 a 5 solo usan datos de desarrollo. **La sección 6 es la única que lee los datos de test**, cuando los modelos, el umbral y las
 decisiones ya están cerrados. Este notebook no simula y tarda unos minutos.
+
+**Dos aperturas del test, declaradas.** El test se abrió una primera vez el 18/12/2026. Después, una revisión vio que dos variables de los modelos
+se miden mientras se ejecuta el paso y no se conocen en el momento de predecir. Se retiraron (decisión D68, escrita antes de volver a entrenar), el
+notebook 08 se repitió con las mismas reglas y el test se abre por segunda vez, con un sello nuevo. La sección 9 compara las dos versiones; los
+resultados de la primera están en `results/metrics/anterior/`.
 '''),
 ("code", CABECERA + r'''
 import textwrap
@@ -114,6 +119,10 @@ display(Markdown(
 ## 2. Zonas anómalas
 
 Un *isolation forest* marca las zonas cuya firma es rara: las que quedan aisladas con pocas particiones al azar. Se le pide el 3 % más raro.
+
+**Qué significa «anómala» aquí.** El 3 % es una proporción fijada de antemano, no un umbral de avería: el detector siempre marca ese 3 %, haya o no
+algo raro. Las zonas marcadas son **singularidades estadísticas** de la firma (muy pequeñas, muy expuestas o muy aisladas), no fallos comprobados.
+Saber si alguna está averiada exigiría inspeccionarla.
 '''),
 ("code", r'''
 rara, puntuacion, detector = E.anomalias(Z)
@@ -375,6 +384,8 @@ Están registradas en `docs/DECISIONES.md`. A partir de aquí no se cambia ning�
 | Grupo y firma de la zona | No se usan como variables |
 | Cómo se informa | Por separado: edificio de test del kit; edificio y clima nuevos; edificio nuevo con clima conocido; edificio conocido con clima nuevo |
 | Para qué se usa el test | Solo para medir, en la evaluación final. Con él no se elige ni se ajusta nada |
+| Qué test es independiente | Los dos edificios nuevos y Minneapolis: no intervinieron en nada. El edificio del kit reservado (`building_train_7`) se usó para comprobar tres hipótesis del análisis exploratorio (D34), así que es una **comprobación secundaria** (D71) |
+| Segunda apertura | Tras retirar las dos variables medidas durante el paso (D68). Las reglas de selección y de umbral son las mismas y los modelos nuevos se aceptan salgan como salgan |
 """))
 '''),
 ("md", r'''
@@ -385,13 +396,19 @@ modelo después de haber visto el test, el notebook se detendría con un error.
 
 Los datos de test son de dos tipos:
 
-- **El edificio del kit reservado desde el principio** (`building_train_7`), con climas conocidos.
-- **Dos edificios nuevos y el clima de Minneapolis**, que no aparece en ningún dato de desarrollo. Se informa por separado de cada combinación, para saber
-  qué cuesta más: un edificio nuevo, un clima nuevo o las dos cosas.
+- **Evaluación independiente: dos edificios nuevos y el clima de Minneapolis**, que no aparece en ningún dato de desarrollo. Nada de esto intervino en el
+  análisis ni en el modelado. Se informa por separado de cada combinación, para saber qué cuesta más: un edificio nuevo, un clima nuevo o las dos cosas.
+- **Comprobación secundaria: el edificio del kit reservado desde el principio** (`building_train_7`), con climas conocidos. Nunca se usó para elegir
+  modelos, variables ni parámetros, pero sí para confirmar las hipótesis H1, H2 y H4 en el notebook 04 (D34), así que no es del todo independiente.
+
+Las conclusiones sobre Minneapolis valen para ese clima y estos edificios: un solo clima nuevo no basta para hablar de climas nuevos en general.
 '''),
 sellada("Evaluación final: el único punto donde se leen los datos de test", r'''
 sello = E.sellar([M.MODELS / f"{n}.joblib" for n in MODELOS], METRICS / "09_sello.json")
 print(f"Sello del {sello['fecha']}: los cuatro modelos son los mismos que entonces.")
+ANTERIOR = METRICS / "anterior"
+if (ANTERIOR / "09_sello.json").exists():
+    print(f"Primera apertura del test, con los modelos anteriores a D68: {json.loads((ANTERIOR / '09_sello.json').read_text(encoding='utf-8'))['fecha']}.")
 
 PAREJAS = {"final": (MODELOS["p4_regresion"], MODELOS["p4_clasificacion"]),
            "solo kit": (MODELOS["p4_regresion_kit"], MODELOS["p4_clasificacion_kit"])}
@@ -412,11 +429,12 @@ sellada("Lectura de la regresión", r'''
 r = t_reg.set_index(["segmento", "modelo"])
 lineas = [f"- **{s.capitalize()}:** {r.loc[(s, 'final'), 'mae']:.3f} °C, {r.loc[(s, 'nada cambia'), 'mae'] / r.loc[(s, 'final'), 'mae']:.0f} veces menos que "
           f"suponer que nada cambia ({r.loc[(s, 'nada cambia'), 'mae']:.3f} °C). R² de {r.loc[(s, 'final'), 'r2']:.3f}."
-          for s in ("edificio de test del kit", "edificio y clima nuevos", "edificio nuevo, clima conocido", "edificio conocido, clima nuevo")]
+          for s in ("edificio y clima nuevos", "edificio nuevo, clima conocido", "edificio conocido, clima nuevo", "edificio de test del kit")]
+lineas[-1] = lineas[-1].replace("**Edificio de test del kit:**", "**Edificio de test del kit** (comprobación secundaria):")
 kit_final, kit_solo = r.loc[("edificio de test del kit", "final"), "mae"], r.loc[("edificio de test del kit", "solo kit"), "mae"]
 nue_final, nue_solo = r.loc[("todo", "final"), "mae"], r.loc[("todo", "solo kit"), "mae"]
 display(Markdown(
-    "**Regresión: error del modelo final en cada tipo de caso**\n\n" + "\n".join(lineas)
+    "**Regresión: error del modelo final en cada tipo de caso** (primero, los tres de la evaluación independiente)\n\n" + "\n".join(lineas)
     + f"\n\n**No se pueden comparar los errores entre casos:** en unos la temperatura cambia más que en otros. Lo comparable es cuántas veces mejora a la referencia."
       f"\n\n**¿Aporta ver más edificios?** El modelo entrenado solo con los 5 del kit falla {kit_solo:.3f} °C en el edificio de test y {nue_solo:.3f} °C en los "
       f"edificios y clima nuevos. El final, que vio además los 6 de desarrollo, {kit_final:.3f} y {nue_final:.3f} °C: "
@@ -431,7 +449,7 @@ columnas = ["n", "accuracy", "precision", "recall", "f1", "roc_auc", "ap", "fn",
 display(t_cls[t_cls["segmento"].isin(["edificio de test del kit", "todo"])].set_index(["conjunto", "modelo", "umbral"])[columnas])
 c = t_cls.set_index(["segmento", "modelo", "umbral"]).sort_index()
 lineas = []
-for s in ("edificio de test del kit", "edificio y clima nuevos", "edificio nuevo, clima conocido", "edificio conocido, clima nuevo"):
+for s in ("edificio y clima nuevos", "edificio nuevo, clima conocido", "edificio conocido, clima nuevo", "edificio de test del kit"):
     f, p = c.loc[(s, "final", UMBRAL)], c.loc[(s, "persistencia", 0.5)]
     lineas.append(f"- **{s.capitalize()}:** F1 de {f['f1']:.3f} y *recall* de {f['recall']:.3f} (persistencia: {p['f1']:.3f} y {p['recall']:.3f}). "
                   f"Área ROC de {f['roc_auc']:.3f}.")
@@ -439,7 +457,40 @@ k5, ku = c.loc[("edificio de test del kit", "final", 0.5)], c.loc[("edificio de 
 display(Markdown(
     f"**Clasificación: modelo final con el umbral {UMBRAL:.2f}**\n\n" + "\n".join(lineas)
     + f"\n\n**Efecto del umbral** en el edificio de test: con 0,50 se escapan {int(k5['fn'])} zonas que acaban saliendo de la banda y hay {int(k5['fp'])} avisos de "
-      f"más; con {UMBRAL:.2f}, {int(ku['fn'])} y {int(ku['fp'])}. Se cambian fallos graves por avisos de sobra, que es lo que se buscaba."))
+      f"más; con {UMBRAL:.2f}, {int(ku['fn'])} y {int(ku['fp'])}. Se cambian fallos graves por avisos de sobra, que es lo que se buscaba."
+    + "\n\nCada fila de la tabla dice cuántas filas tienen etiqueta válida (`n`): las de la última hora del episodio no la tienen."))
+'''),
+("md", r'''
+**La alarma, donde de verdad anticipa.** Una zona que ya está fuera de la banda casi siempre sigue fuera la hora siguiente: ahí acierta hasta la
+persistencia y las métricas globales se inflan. Lo que importa para una alarma temprana son las zonas que **ahora están dentro** y van a salir. Se
+mide aparte, en el test, con los dos umbrales.
+'''),
+sellada("Alarma en las zonas que ahora están dentro de la banda", r'''
+filas = []
+c_ok = pred[pred["y_cls"].notna()]
+for evaluacion, m_eval in (("independiente (edificios y clima nuevos)", c_ok["conjunto"] != "edificio de test del kit"),
+                           ("secundaria (edificio de test del kit)", c_ok["conjunto"] == "edificio de test del kit")):
+    for zonas_, m_z in (("todas", np.ones(len(c_ok), bool)), ("dentro de la banda ahora", c_ok["dist_to_band_c"] == 0),
+                        ("fuera de la banda ahora", c_ok["dist_to_band_c"] != 0)):
+        g = c_ok[m_eval & m_z]
+        for u in (0.5, UMBRAL):
+            m = E.metricas_clasificacion(g["y_cls"].astype(int), g["prob_final"], u)
+            filas.append({"evaluacion": evaluacion, "zonas": zonas_, "umbral": u, "filas": len(g), "positivos": int(g["y_cls"].sum()),
+                          "sin_aviso": m["fn"], "falsas_alarmas": m["fp"], "precision": m["precision"], "recall": m["recall"],
+                          "f1": m["f1"], "roc_auc": m["roc_auc"]})
+alarma_test = pd.DataFrame(filas)
+escribir(alarma_test, "09_test_alarma_dentro.csv")
+display(alarma_test.set_index(["evaluacion", "zonas", "umbral"]).round(3))
+a_ = alarma_test.set_index(["evaluacion", "zonas", "umbral"])
+miles = lambda v: f"{int(v):,}".replace(",", ".")
+lineas = []
+for ev in alarma_test["evaluacion"].unique():
+    d5, du, todas = a_.loc[(ev, "dentro de la banda ahora", 0.5)], a_.loc[(ev, "dentro de la banda ahora", UMBRAL)], a_.loc[(ev, "todas", UMBRAL)]
+    lineas.append(f"- **Evaluación {ev}:** {miles(du['filas'])} filas dentro de la banda. Con el umbral {UMBRAL:.2f}, precisión {du['precision']:.3f}, "
+                  f"recall {du['recall']:.3f} y F1 {du['f1']:.3f} (con todas las filas, F1 {todas['f1']:.3f}). Pasar de 0,50 a {UMBRAL:.2f} evita "
+                  f"{miles(d5['sin_aviso'] - du['sin_aviso'])} omisiones a cambio de {miles(du['falsas_alarmas'] - d5['falsas_alarmas'])} falsas alarmas más.")
+display(Markdown("**La alarma en las zonas que todavía están dentro de la banda**\n\n" + "\n".join(lineas)
+                 + "\n\nEl F1 baja respecto al de todas las filas, como se esperaba: esta es la cifra honesta de lo que la alarma anticipa."))
 '''),
 ("md", r'''
 ## 7. Dónde falla y por qué
@@ -535,7 +586,8 @@ display(Markdown(
     f"porque hay que anticipar un cambio y no solo constatar un estado. De esas se escapa el {100 * dentro['tasa_no_avisadas']:.1f} %; de las que ya están fuera, "
     f"el {100 * fuera['tasa_no_avisadas']:.1f} %. La persistencia, por definición, no avisa de ninguna de las primeras.\n\n"
     f"**Peores zonas.** Las cinco con más error son de: {', '.join(f'`{b}`' for b in peores['building'].unique())}. "
-    + (f"De las {con_firma} que tienen firma térmica, {int(peores['firma_anomala'].eq(True).sum())} son anómalas según el detector de la sección 2."
+    + (f"Solo {con_firma} de las {len(peores)} tienen firma térmica (la firma no se midió en todos los edificios), así que el detector solo se puede "
+       f"consultar en esas: {int(peores['firma_anomala'].eq(True).sum())} son singularidades según el detector de la sección 2."
        if con_firma else "Ninguna tiene firma térmica, así que no se puede consultar el detector de anomalías.")
     + f" En ellas la temperatura cambia {cambio_peores:.2f} °C de media por paso, frente a {cambio_mediana:.2f} en la zona mediana"
     + (": el error acompaña al tamaño del cambio, igual que en el análisis anterior." if cambio_peores > 1.5 * cambio_mediana else
@@ -555,13 +607,17 @@ gana = lambda s: r.loc[(s, "final"), "mae"] < 0.95 * r.loc[(s, "solo kit"), "mae
 bruscos = cortes.set_index(["corte", "valor"]).loc[("cambio_real_c", "más de 5")]
 parte_filas = bruscos["n"] / cortes.loc[cortes["corte"] == "cambio_real_c", "n"].sum()
 filas = [
-    ("Predecir el cambio de temperatura en el edificio de test", veces(kit) > 2,
-     f"MAE {r.loc[(kit, 'final'), 'mae']:.3f} °C; nada cambia, {r.loc[(kit, 'nada cambia'), 'mae']:.3f} ({veces(kit):.0f} veces menos)"),
-    ("Predecirlo con edificio y clima nuevos a la vez", veces(nuevo) > 2,
+    ("Predecir el cambio de temperatura con edificio y clima nuevos (test independiente)", veces(nuevo) > 2,
      f"MAE {r.loc[(nuevo, 'final'), 'mae']:.3f} °C; nada cambia, {r.loc[(nuevo, 'nada cambia'), 'mae']:.3f} ({veces(nuevo):.0f} veces menos)"),
-    ("Avisar de que una zona saldrá de su banda (edificio de test)",
-     cc.loc[(kit, "final", UMBRAL), "f1"] > cc.loc[(kit, "persistencia", 0.5), "f1"],
-     f"F1 {cc.loc[(kit, 'final', UMBRAL), 'f1']:.3f} y recall {cc.loc[(kit, 'final', UMBRAL), 'recall']:.3f}; persistencia, F1 {cc.loc[(kit, 'persistencia', 0.5), 'f1']:.3f}"),
+    ("Predecirlo en el edificio del kit reservado (comprobación secundaria)", veces(kit) > 2,
+     f"MAE {r.loc[(kit, 'final'), 'mae']:.3f} °C; nada cambia, {r.loc[(kit, 'nada cambia'), 'mae']:.3f} ({veces(kit):.0f} veces menos)"),
+    ("Avisar de que una zona saldrá de su banda (test independiente)",
+     cc.loc[("todo", "final", UMBRAL), "f1"] > cc.loc[("todo", "persistencia", 0.5), "f1"],
+     f"F1 {cc.loc[('todo', 'final', UMBRAL), 'f1']:.3f} y recall {cc.loc[('todo', 'final', UMBRAL), 'recall']:.3f}; persistencia, F1 {cc.loc[('todo', 'persistencia', 0.5), 'f1']:.3f}"),
+    ("Avisar cuando la zona aún está dentro de la banda (test independiente)",
+     alarma_test.set_index(["evaluacion", "zonas", "umbral"]).loc[("independiente (edificios y clima nuevos)", "dentro de la banda ahora", UMBRAL), "f1"] > 0.8,
+     "F1 {:.3f}; la persistencia no avisa de ninguna".format(
+         alarma_test.set_index(["evaluacion", "zonas", "umbral"]).loc[("independiente (edificios y clima nuevos)", "dentro de la banda ahora", UMBRAL), "f1"])),
     ("Usar el aire enviado en los pasos anteriores (retardo del sensor)", ret.loc["hgb_ajustado", "veces_peor_sin"] > 1.5,
      f"Sin esas variables el error se multiplica por {ret.loc['hgb_ajustado', 'veces_peor_sin']:.1f}"),
     ("Entrenar con más edificios", True if gana(kit) and gana("todo") else "a medias" if gana(kit) or gana("todo") else False,
@@ -584,6 +640,38 @@ escribir(resumen, "09_resumen.csv")
 display(resumen.assign(funciona=resumen["funciona"].str.capitalize()).rename(
     columns={"que": "Qué se intentó", "funciona": "¿Funciona?", "cifra": "Con qué cifra"}).style.hide(axis="index"))
 reloj("notebook 09 terminado")
+'''),
+("md", r'''
+## 9. Antes y después de retirar las dos variables medidas durante el paso
+
+La primera versión de los modelos usaba la temperatura de impulsión de la climatizadora y su diferencia con la zona, que se miden mientras se
+ejecuta el paso (D68). Aquí se comparan las cifras de test de las dos versiones. La segunda es la que vale.
+'''),
+sellada("Comparación con la primera apertura del test", r'''
+if not (ANTERIOR / "09_test_regresion.csv").exists():
+    print("No hay resultados anteriores que comparar")
+else:
+    antes_r, antes_c = pd.read_csv(ANTERIOR / "09_test_regresion.csv"), pd.read_csv(ANTERIOR / "09_test_clasificacion.csv")
+    clave_r = ["conjunto", "segmento", "modelo"]
+    comp_r = (antes_r[antes_r["modelo"] == "final"][clave_r + ["mae"]].rename(columns={"mae": "mae_antes"})
+              .merge(t_reg[t_reg["modelo"] == "final"][clave_r + ["mae"]].rename(columns={"mae": "mae_ahora"}), on=clave_r, validate="one_to_one"))
+    u_antes = json.loads((ANTERIOR / "08_modelo_final.json").read_text(encoding="utf-8"))["clasificacion"]["umbral"]
+    clave_c = ["conjunto", "segmento", "modelo"]
+    comp_c = (antes_c[(antes_c["modelo"] == "final") & np.isclose(antes_c["umbral"], u_antes)][clave_c + ["f1", "roc_auc"]]
+              .rename(columns={"f1": "f1_antes", "roc_auc": "auc_antes"})
+              .merge(t_cls[(t_cls["modelo"] == "final") & np.isclose(t_cls["umbral"], UMBRAL)][clave_c + ["f1", "roc_auc"]]
+                     .rename(columns={"f1": "f1_ahora", "roc_auc": "auc_ahora"}), on=clave_c, validate="one_to_one"))
+    comp = comp_r.merge(comp_c, on=clave_c, how="left").drop(columns="modelo")
+    comp["cambio_mae_pct"] = 100 * (comp["mae_ahora"] / comp["mae_antes"] - 1)
+    escribir(comp, "09_antes_despues.csv")
+    display(comp.set_index(["conjunto", "segmento"]).round(4))
+    peor = comp.loc[comp["cambio_mae_pct"].idxmax()]
+    display(Markdown(
+        f"Umbral de aviso: {u_antes:.2f} antes y {UMBRAL:.2f} ahora. El error de regresión cambia entre un {comp['cambio_mae_pct'].min():+.1f} % y un "
+        f"{comp['cambio_mae_pct'].max():+.1f} % según el caso (el mayor cambio, en «{peor['segmento']}»), y el F1 de la alarma entre "
+        f"{(comp['f1_ahora'] - comp['f1_antes']).min():+.3f} y {(comp['f1_ahora'] - comp['f1_antes']).max():+.3f}. "
+        + ("**Las dos variables apenas aportaban: las conclusiones no cambian.**" if comp["cambio_mae_pct"].abs().max() < 10 else
+           "**Las dos variables sí aportaban:** las cifras de la segunda versión son las que valen, porque solo usan lo que se sabe al predecir.")))
 '''),
 ("md", r'''
 Las conclusiones del trabajo, con sus límites y los siguientes pasos, están en el informe (sección 6) y en `entrega/informe/06_conclusiones.md`.

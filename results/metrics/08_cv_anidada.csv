@@ -1,6 +1,6 @@
 edificio,n,mae_exterior,mae_interior,mae_referencia,parametros
-building_train_2,44420,0.0491168,0.0521556,0.0492797,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
-building_train_5,41300,0.0426916,0.051005,0.0426455,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
-building_train_4,28220,0.0328278,0.0522965,0.0323644,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
-building_train_1,20380,0.0451587,0.0506729,0.0449632,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
-building_train_8,15680,0.0677366,0.0451885,0.0676351,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
+building_train_2,88840,0.0450689,0.0446709,0.0450689,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
+building_train_5,82600,0.0354528,0.0445469,0.0354528,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
+building_train_4,56440,0.0249444,0.045082,0.0249444,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
+building_train_1,40760,0.0449015,0.0422666,0.0449015,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"
+building_train_8,31360,0.0547574,0.0397283,0.0547574,"{""l2_regularization"": 0.1, ""learning_rate"": 0.1, ""max_iter"": 300, ""max_leaf_nodes"": 255, ""min_samples_leaf"": 20}"

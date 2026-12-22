@@ -105,6 +105,11 @@ Este notebook no simula. Entero tarda cerca de una hora. Con la variable de ento
 **Se valida dejando fuera un edificio entero cada vez.** El uso real es un edificio que el modelo no conoce. Si se partieran las filas al azar, el
 modelo vería en entrenamiento filas casi idénticas a las de validación (la misma zona, cinco minutos antes) y el resultado saldría falsamente bueno.
 
+**Momento de predecir.** Al principio de cada paso de cinco minutos, con las órdenes de ese paso ya decididas y antes de aplicarlas. Así lo usa un
+controlador: prueba una orden candidata con el modelo antes de enviarla. Por eso solo entran variables que se conocen en ese momento. Dos que se medían
+durante el paso (la temperatura del aire que sale de la climatizadora y su diferencia con la zona) se quitaron (decisión D68); la sección 7 d) mide qué
+pasa con ellas y sin las órdenes del paso.
+
 **Los datos de la evaluación final no se abren en este notebook.** Lo comprueba un test automático (`tests/test_planb_datos.py`).
 
 ## 2. Datos
@@ -129,15 +134,16 @@ TIPOS = {
     "Exterior": ["outside_temp_c", "delta_out_c"],
     "Compuerta y recalentamiento de la zona": ["damper_cmd_frac", "reheat_cmd_frac", "damper_obs_frac", "reheat_obs_frac"],
     "Climatizadora y agua caliente": ["ahu_on_cmd", "ahu_sat_cmd_c", "ahu_pressure_cmd_frac", "ahu_recirc_cmd_frac",
-                                      "ahu_supply_temp_c", "supply_minus_zone_c", "ahu_zone_count", "hw_pump_cmd", "hw_temp_cmd_c"],
+                                      "ahu_zone_count", "hw_pump_cmd", "hw_temp_cmd_c"],
     "Hora, calendario y ocupación": ["hour_sin", "hour_cos", "dow_sin", "dow_cos", "is_weekday", "comfort_now",
                                      "comfort_soon", "occupants"],
 }
 assert sorted(sum(TIPOS.values(), [])) == sorted(X.columns)
+assert not set(M.POSTERIORES) & set(X.columns), "Hay variables que no se conocen al predecir"
 pd.DataFrame([(t, len(c), ", ".join(c)) for t, c in TIPOS.items()], columns=["grupo", "nº", "variables"]).style.hide(axis="index")
 '''),
 ("md", r'''
-Las 34 variables describen la zona, lo que se le ha ordenado y el momento. **Ninguna dice qué edificio, qué ciudad o qué política es:** un modelo que
+Las variables describen la zona, lo que se le ha ordenado y el momento. **Ninguna dice qué edificio, qué ciudad o qué política es:** un modelo que
 memorizara eso no serviría en un edificio nuevo. Todas se conocen en el momento de predecir.
 
 El objetivo de clasificación está bastante equilibrado: algo más de la mitad de las filas acaban fuera de la banda. No hace falta remuestrear.
@@ -372,8 +378,12 @@ curva[["max_leaf_nodes", "mae_train", "mae", "mae_desv"]]
 '''),
 ("md", r'''
 **c) Validación cruzada anidada.** La búsqueda de hiperparámetros elige mirando la validación, así que su mejor resultado puede ser optimista. Para medirlo, se
-repite la búsqueda entera dentro de cada pliegue: el edificio que queda fuera no interviene ni en el entrenamiento ni en la elección de hiperparámetros. Su
+repite la búsqueda dentro de cada pliegue: el edificio que queda fuera no interviene ni en el entrenamiento ni en la elección de hiperparámetros. Su
 error se compara con el que dan, en esos mismos pliegues y con los mismos datos, los hiperparámetros elegidos en la sección 5.
+
+**Alcance, dicho con precisión.** Se hace en los dos objetivos, pero es una versión reducida de la búsqueda de la sección 5: 8 combinaciones por búsqueda
+interior (en lugar de 30 y 20) y, si la estimación de tiempo pasa de 12 minutos, la mitad de los episodios de cada edificio. Mide si elegir mirando la
+validación infla el resultado; no repite la búsqueda completa.
 '''),
 ("code", r'''
 if RAPIDO:
@@ -387,6 +397,10 @@ else:
     escribir(anidada, "08_cv_anidada.csv")
     reloj(f"validación anidada (estimación previa: {minutos:.0f} min; mitad de episodios: {MITAD})")
     display(anidada[["edificio", "n", "mae_exterior", "mae_referencia", "mae_interior"]])
+    anidada_cls = M.cv_anidada_hgb(Xc, yc, gc, "clasificacion", n_iter=8, meta=meta[cls_ok], mitad=MITAD, referencia=MEJOR["clasificacion"])
+    escribir(anidada_cls, "08_cv_anidada_clasificacion.csv")
+    reloj("validación anidada, clasificación")
+    display(anidada_cls[["edificio", "n", "roc_auc_exterior", "roc_auc_referencia", "roc_auc_interior"]])
     fuera, fijo, busqueda = anidada["mae_exterior"].mean(), anidada["mae_referencia"].mean(), -b_hgb["regresion"].best_score_
     distintas = anidada["parametros"].nunique()
     display(Markdown(
@@ -397,7 +411,10 @@ else:
         + (f" En los {len(anidada)} pliegues la búsqueda interior elige la misma combinación." if distintas == 1 else
            f" La búsqueda interior elige {distintas} combinaciones distintas en {len(anidada)} pliegues.")
         + (f" Para acortar se usó la mitad de los episodios de cada edificio; con todos, la sección 5 da {busqueda:.4f} °C." if MITAD else
-           f" La búsqueda de la sección 5 da {busqueda:.4f} °C.")))
+           f" La búsqueda de la sección 5 da {busqueda:.4f} °C.")
+        + f"\n\n**Clasificación.** Área ROC en los edificios que no intervinieron: **{anidada_cls['roc_auc_exterior'].mean():.4f}**, frente a "
+          f"{anidada_cls['roc_auc_referencia'].mean():.4f} con los hiperparámetros de la sección 5 en los mismos pliegues "
+          f"(error 1 − área: {100 * ((1 - anidada_cls['roc_auc_exterior'].mean()) / (1 - anidada_cls['roc_auc_referencia'].mean()) - 1):+.1f} %)."))
 '''),
 ("code", r'''
 fig, (a, b) = plt.subplots(1, 2, figsize=(16 * CM, 7 * CM), constrained_layout=True)
@@ -433,26 +450,34 @@ display(Markdown(
 ### a) ¿Importa el retardo del sensor?
 
 El análisis exploratorio (notebook 04) descubrió que el sensor de cada zona va un paso por detrás: lo que cambia ahora se debe al aire enviado hace cinco
-minutos. Cuatro variables lo resumen. Aquí se mide cuánto aportan: el mismo modelo, con ellas y sin ellas.
+minutos. Cuatro variables salieron de ese análisis: tres resumen el aire enviado en los dos pasos anteriores y la cuarta es la superficie de la zona,
+que escala su efecto. Se mide el mismo modelo sin las tres del aire (el retardo propiamente dicho) y sin las cuatro.
 '''),
 ("code", r'''
 X_sin = X.drop(columns=FISICAS)
+AIRE = [c for c in FISICAS if c != "superficie_m2"]
+X_sin_aire = X.drop(columns=AIRE)
 filas = []
-for nombre, modelo in (("lineal", M.catalogo_regresion(X_sin.columns)["lineal"]), ("hgb_ajustado", AJUSTADO["regresion"])):
-    sin, _, _ = M.medir(nombre, modelo, X_sin, y_reg, grupos, "regresion")
+for nombre in ("lineal", "hgb_ajustado"):
+    modelo = (lambda cols: M.catalogo_regresion(cols)["lineal"]) if nombre == "lineal" else (lambda cols: AJUSTADO["regresion"])
+    sin, _, _ = M.medir(nombre, modelo(X_sin.columns), X_sin, y_reg, grupos, "regresion")
+    sin_aire, _, _ = M.medir(nombre, modelo(X_sin_aire.columns), X_sin_aire, y_reg, grupos, "regresion")
     con = next(f for f in res["regresion"] if f["modelo"] == nombre)
     filas.append({"modelo": nombre, "mae_con": con["mae"], "mae_con_desv": con["mae_desv"], "mae_sin": sin["mae"],
-                  "mae_sin_desv": sin["mae_desv"], "veces_peor_sin": sin["mae"] / con["mae"]})
+                  "mae_sin_desv": sin["mae_desv"], "veces_peor_sin": sin["mae"] / con["mae"],
+                  "mae_sin_aire": sin_aire["mae"], "mae_sin_aire_desv": sin_aire["mae_desv"], "veces_peor_sin_aire": sin_aire["mae"] / con["mae"]})
 retardo = pd.DataFrame(filas)
 escribir(retardo, "08_retardo.csv")
 reloj("experimento del retardo")
 
 fig, a = plt.subplots(figsize=(9 * CM, 6.5 * CM), constrained_layout=True)
 pos = np.arange(len(retardo))
-a.bar(pos - 0.2, retardo["mae_sin"], 0.4, yerr=retardo["mae_sin_desv"], color=viz.GRIS, edgecolor=viz.TINTA, hatch="xx", linewidth=0.6,
-      capsize=2, label="Sin las variables del aire anterior")
-a.bar(pos + 0.2, retardo["mae_con"], 0.4, yerr=retardo["mae_con_desv"], color=viz.AZUL, edgecolor=viz.TINTA, hatch="///", linewidth=0.6,
-      capsize=2, label="Con ellas")
+a.bar(pos - 0.27, retardo["mae_sin"], 0.27, yerr=retardo["mae_sin_desv"], color=viz.GRIS, edgecolor=viz.TINTA, hatch="xx", linewidth=0.6,
+      capsize=2, label="Sin las cuatro")
+a.bar(pos, retardo["mae_sin_aire"], 0.27, yerr=retardo["mae_sin_aire_desv"], color=viz.NARANJA, edgecolor=viz.TINTA, hatch="..", linewidth=0.6,
+      capsize=2, label="Sin las tres del aire")
+a.bar(pos + 0.27, retardo["mae_con"], 0.27, yerr=retardo["mae_con_desv"], color=viz.AZUL, edgecolor=viz.TINTA, hatch="///", linewidth=0.6,
+      capsize=2, label="Con todas")
 a.set(xticks=pos, xticklabels=[CORTO[n] for n in retardo["modelo"]], ylabel="MAE en validación (°C)", title="Efecto del retardo del sensor")
 a.legend()
 guardar(fig, "08_modelos_retardo")
@@ -461,8 +486,10 @@ display(retardo.assign(modelo=retardo["modelo"].map(NOMBRES)))
 ("code", r'''
 l, g = retardo.set_index("modelo").loc["lineal"], retardo.set_index("modelo").loc["hgb_ajustado"]
 display(Markdown(
-    f"**Sí, y mucho.** Sin esas cuatro variables el modelo lineal falla {l['veces_peor_sin']:.1f} veces más ({l['mae_sin']:.2f} frente a "
+    f"**Sí, y mucho.** Sin las cuatro variables el modelo lineal falla {l['veces_peor_sin']:.1f} veces más ({l['mae_sin']:.2f} frente a "
     f"{l['mae_con']:.2f} °C) y el gradient boosting, {g['veces_peor_sin']:.1f} veces más ({g['mae_sin']:.3f} frente a {g['mae_con']:.3f} °C). "
+    f"Casi todo lo explica el retardo: quitando solo las tres del aire, manteniendo la superficie, el gradient boosting falla {g['veces_peor_sin_aire']:.1f} "
+    f"veces más ({g['mae_sin_aire']:.3f} °C) y el lineal, {l['veces_peor_sin_aire']:.1f}. "
     f"Ningún modelo, por flexible que sea, recupera una información que no está en sus variables: el hallazgo del análisis vale más que cambiar de algoritmo."))
 '''),
 ("md", r'''
@@ -524,6 +551,48 @@ else:
         + ("Supera el 5 %: el modelo final se entrena con las muestras grandes." if MEJORA_1M >= 0.05 else
            "No llega al 5 %: más filas de los mismos edificios aportan poco, y el modelo final se entrena con las muestras normales. "
            "Lo que falta no son filas, sino variedad de edificios.")))
+'''),
+("md", r'''
+### d) ¿Qué se sabe en el momento de predecir?
+
+El modelo predice al principio del paso, con las órdenes ya decididas. Aquí se miden tres juegos de variables con el mismo gradient boosting ajustado y los
+mismos pliegues:
+
+- **Con las dos medidas durante el paso** (temperatura del aire que sale de la climatizadora y su diferencia con la zona). Es como se entrenó en una primera
+  versión; se quitaron porque en el momento de predecir no se conocen (D68).
+- **Las del modelo final.**
+- **Sin las órdenes del paso.** Sirve para avisar antes de decidir qué hacer, por ejemplo como alarma independiente del controlador.
+'''),
+("code", r'''
+X_post, _, _, _, _, _ = M.preparar(df, con_posteriores=True)
+JUEGOS = {"con las dos medidas durante el paso": X_post, "modelo final": X, "sin las órdenes del paso": X.drop(columns=list(M.ORDENES))}
+filas = []
+for juego, Xj in JUEGOS.items():
+    for tarea, (Xa, ya, ga) in (("regresion", (Xj, y_reg, grupos)), ("clasificacion", (Xj[cls_ok], yc, gc))):
+        if juego == "modelo final":
+            r = next(f for f in res[tarea] if f["modelo"] == "hgb_ajustado")
+        else:
+            r, _, _ = M.medir("hgb_ajustado", AJUSTADO[tarea], Xa, ya, ga, tarea)
+        filas.append({"juego": juego, "variables": Xj.shape[1], "tarea": tarea}
+                     | {k: r[k] for k in ("mae", "mae_desv", "f1", "roc_auc", "roc_auc_desv") if k in r})
+disponibles = pd.DataFrame(filas)
+escribir(disponibles, "08_variables_disponibles.csv")
+reloj("experimento de las variables disponibles")
+v = disponibles.pivot_table(index=["juego", "variables"], columns="tarea", values=["mae", "f1", "roc_auc"]).dropna(axis=1, how="all")
+v = v.reindex(JUEGOS, level=0)
+display(v)
+r = disponibles[disponibles["tarea"] == "regresion"].set_index("juego")["mae"]
+c = disponibles[disponibles["tarea"] == "clasificacion"].set_index("juego")["roc_auc"]
+cambio = r["modelo final"] / r["con las dos medidas durante el paso"] - 1
+sin_ordenes = r["sin las órdenes del paso"] / r["modelo final"] - 1
+display(Markdown(
+    f"Quitar las dos medidas durante el paso cambia el MAE de {r['con las dos medidas durante el paso']:.4f} a {r['modelo final']:.4f} °C "
+    f"({100 * cambio:+.1f} %) y el área ROC de {c['con las dos medidas durante el paso']:.4f} a {c['modelo final']:.4f}. "
+    + ("**El modelo no dependía de ellas.** " if abs(cambio) < 0.05 else "**Dependía de ellas:** parte de su acierto venía de información que no se tiene al predecir. ")
+    + f"Sin las órdenes del paso, el MAE es {r['sin las órdenes del paso']:.4f} °C ({100 * sin_ordenes:+.1f} %) y el área ROC, {c['sin las órdenes del paso']:.4f}. "
+    + ("Se puede avisar igual de bien antes de decidir la orden: en cinco minutos manda el aire enviado en los pasos anteriores, no la orden nueva, "
+       "que el sensor todavía no nota." if abs(sin_ordenes) < 0.05 else
+       "Las órdenes del paso sí aportan: para avisar antes de decidir, el modelo pierde precisión.")))
 '''),
 ("md", r'''
 ## 8. Qué variables pesan más
@@ -601,6 +670,34 @@ u = umbrales.set_index("umbral")
 display(Markdown(
     f"El umbral elegido es **{UMBRAL:.2f}**. Frente a 0,50, el *recall* pasa de {u.loc[0.5, 'recall']:.3f} a {u.loc[UMBRAL, 'recall']:.3f} y la precisión, "
     f"de {u.loc[0.5, 'precision']:.3f} a {u.loc[UMBRAL, 'precision']:.3f}: se escapan menos zonas a cambio de algunos avisos de más."))
+'''),
+("md", r'''
+**La alarma, donde de verdad anticipa.** El objetivo mezcla dos situaciones: zonas que ahora están dentro de la banda y van a salir, y zonas que ya están
+fuera y seguirán fuera. La segunda es fácil (la persistencia ya la acierta); la que importa para una alarma temprana es la primera. Se mide aparte, con las
+mismas predicciones fuera de pliegue.
+'''),
+("code", r'''
+dentro = (Xc["dist_to_band_c"] == 0).to_numpy()
+prob = oof["clasificacion", ELEGIDO["clasificacion"]]
+filas = []
+for grupo, mascara in (("todas", np.ones(len(yc), bool)), ("dentro de la banda ahora", dentro), ("fuera de la banda ahora", ~dentro)):
+    for u_, etiqueta in ((0.5, "0,50"), (UMBRAL, "elegido")):
+        m = M.metricas("clasificacion", yc[mascara], prob[mascara], umbral=u_)
+        pred = prob[mascara] >= u_
+        filas.append({"zonas": grupo, "umbral": etiqueta, "filas": int(mascara.sum()), "positivos": int(yc[mascara].sum()),
+                      "sin_aviso": int(((yc[mascara] == 1) & ~pred).sum()), "falsas_alarmas": int(((yc[mascara] == 0) & pred).sum())}
+                     | {k: m[k] for k in ("precision", "recall", "f1", "roc_auc")})
+alarma = pd.DataFrame(filas)
+escribir(alarma, "08_alarma_dentro.csv")
+display(alarma.set_index(["zonas", "umbral"]))
+a_ = alarma.set_index(["zonas", "umbral"])
+d50, del_, todas = a_.loc[("dentro de la banda ahora", "0,50")], a_.loc[("dentro de la banda ahora", "elegido")], a_.loc[("todas", "elegido")]
+miles = lambda n: f"{int(n):,}".replace(",", ".")
+display(Markdown(
+    f"En las zonas que ahora están dentro de la banda (el {100 * dentro.mean():.0f} % de las filas), el F1 con el umbral elegido es **{del_['f1']:.3f}** "
+    f"(*recall* {del_['recall']:.3f}, precisión {del_['precision']:.3f}), frente a {todas['f1']:.3f} en todas. Es la medida exigente de la capacidad de "
+    f"anticipar, y la persistencia ahí no avisa nunca. Bajar el umbral de 0,50 a {UMBRAL:.2f} evita {miles(d50['sin_aviso'] - del_['sin_aviso'])} "
+    f"omisiones a cambio de {miles(del_['falsas_alarmas'] - d50['falsas_alarmas'])} falsas alarmas más."))
 '''),
 ("code", r'''
 USAR_AMPLIADO = MEJORA_1M >= 0.05

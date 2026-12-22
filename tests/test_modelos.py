@@ -144,3 +144,19 @@ def test_todas_las_variables_tienen_descripcion():
     faltan = [c for c in FISICAS + CONTINUAS + ESTATICAS + BINARIAS if c not in M.DESCRIPCION]
     assert not faltan, faltan
     assert len(set(M.DESCRIPCION.values())) == len(M.DESCRIPCION), "hay dos variables con la misma descripción"
+
+
+def test_los_modelos_solo_usan_lo_que_se_sabe_al_predecir():
+    """D68: las dos medidas tomadas durante el paso no son variables de los modelos."""
+    df = M.cargar("p4_trainval", rapido=True)
+    X = M.preparar(df)[0]
+    assert not set(M.POSTERIORES) & set(X.columns)
+    assert set(M.POSTERIORES) <= set(M.preparar(df, con_posteriores=True)[0].columns)
+    assert set(M.ORDENES) <= set(X.columns)
+
+
+def test_los_modelos_guardados_no_usan_variables_posteriores():
+    import json
+    descripcion = json.loads((M.MODELS / "p4_modelos.json").read_text(encoding="utf-8"))
+    for nombre, info in descripcion.items():
+        assert not set(M.POSTERIORES) & set(info["variables"]), nombre

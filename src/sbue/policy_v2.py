@@ -49,7 +49,7 @@ class Parametros:
     sesgo: float = 0.3          # rapidez con la que se corrige el modelo (0 = nunca)
     peso_confort: float = 1.0   # 1 = el de la puntuación
     peso_noche: float = 0.3     # peso de la banda nocturna
-    presion_agua: float = 10.0  # 0–20
+    presion_agua: float = 10.0  # presión diferencial de la bomba, en bar (0–20)
     sin_retardo: bool = False   # ablación: cree que el sensor da la temperatura de ahora
     sin_plano: bool = False     # ablación: el mismo modelo medio para todas las zonas
 
@@ -164,6 +164,10 @@ class PoliticaV2:
         """(límite bajo, límite alto, peso del confort) para el próximo paso."""
         p = self.p
         ahora = obs[self.i_now] > 0.5
+        # Fallo conocido (D69): `num_occupants` llega en personas, sin normalizar, así que esta
+        # expresión vale siempre más de 125 y `gente` es siempre cierto. En horario de confort la
+        # política climatiza aunque no haya nadie: sigue el horario, no la ocupación. Se deja como
+        # se evaluó; scripts/energia_politicas.py mide lo que cuesta (4 % del coste de v2 en el kit).
         gente = obs[self.i_occ] * 126.0 + 125.0 > 0.5
         if ahora:
             self.abierto = -1 if gente or self.abierto < 0 else self.abierto + 1

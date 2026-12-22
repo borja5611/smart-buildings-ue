@@ -39,7 +39,7 @@ def planta(om: ObsMap, t, ext, tw, cont, disc):
     ext, tw = np.atleast_1d(ext), np.atleast_1d(tw)
     n = len(t)
     marcha = disc[:, om.K] > 0
-    dp = np.clip((cont[:, om.water_pressure] + 1) * 10.0, 0, 20) * marcha
+    dp = np.clip((cont[:, om.water_pressure] + 1) * 10.0, 0, 20) * marcha     # presión diferencial del agua, en bar
     val = np.clip((cont[:, om.zone_array("act_reheat")] + 1) / 2, 0, 1)
     com = np.clip((cont[:, om.zone_array("act_damper")] + 1) / 2, 0, 1)
     pos = om.zone_array("ahu_pos")
@@ -83,7 +83,7 @@ def potencia(om: ObsMap, p: dict, t_fin, ext_fin):
         ret = (p["pesos"][:, z] * t_fin[:, z]).sum(1)
         mz = p["rec"][:, a.pos] * ret + (1 - p["rec"][:, a.pos]) * np.atleast_1d(ext_fin)
         frio += p["caudal"][:, a.pos] * tm.RHO_CP * np.maximum(mz - p["cons"][:, a.pos], 0) / tm.COP
-    bomba = p["agua"] * p["dp"] * 1e5 / 0.98
+    bomba = p["agua"] * p["dp"] * 1e5 / 0.98     # m³/s · bar · 1e5 Pa/bar / rendimiento = W
     return vent + frio + bomba, vent, frio
 
 

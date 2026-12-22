@@ -1,0 +1,6 @@
+edificio,n,roc_auc_exterior,roc_auc_interior,roc_auc_referencia,parametros
+building_train_2,88702,0.996414,0.997233,0.996424,"{""l2_regularization"": 10, ""learning_rate"": 0.05, ""max_iter"": 600, ""max_leaf_nodes"": 63, ""min_samples_leaf"": 200}"
+building_train_5,82468,0.99754,0.996959,0.997599,"{""l2_regularization"": 10, ""learning_rate"": 0.05, ""max_iter"": 600, ""max_leaf_nodes"": 63, ""min_samples_leaf"": 200}"
+building_train_4,56356,0.997899,0.996909,0.997914,"{""l2_regularization"": 10, ""learning_rate"": 0.05, ""max_iter"": 600, ""max_leaf_nodes"": 63, ""min_samples_leaf"": 200}"
+building_train_1,40692,0.997787,0.996966,0.997787,"{""l2_regularization"": 0.1, ""learning_rate"": 0.03, ""max_iter"": 600, ""max_leaf_nodes"": 127, ""min_samples_leaf"": 50}"
+building_train_8,31315,0.996635,0.997245,0.996684,"{""l2_regularization"": 10, ""learning_rate"": 0.05, ""max_iter"": 600, ""max_leaf_nodes"": 63, ""min_samples_leaf"": 200}"

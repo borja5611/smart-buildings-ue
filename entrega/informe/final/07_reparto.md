@@ -10,4 +10,4 @@ Los apartados del enunciado están en: a, sección 1 y notebook 00; b y c, secci
 
 {{equipo:declaracion_ia}}
 
-El código, los datos de muestra, los notebooks ejecutados y los resultados están en el repositorio público del proyecto: {{equipo:repositorio}}.
+El código, los datos de muestra, los notebooks ejecutados y los resultados van en el ZIP de la entrega, copia del repositorio del proyecto ({{equipo:repositorio}}). Su README explica cómo instalarlo desde el ZIP; nada necesita la historia de git.

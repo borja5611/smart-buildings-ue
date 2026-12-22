@@ -26,14 +26,18 @@ Para cada zona, una ecuación da la temperatura dentro de 5 minutos a partir del
 paredes y el exterior. Sus coeficientes los predice un modelo lineal a partir de la **superficie y la fachada de la zona**, que se leen del
 plano. Por eso funciona en un edificio nuevo desde el primer paso.
 
-| Error medio a 5 min | Validación (5 edificios) | Test (`building_train_7`) |
+| Error medio a 5 min, prospectivo | Validación (5 edificios) | Test (`building_train_7`) |
 |---|---|---|
 | Suponer que nada cambia | 0,496 K | 0,540 K |
-| Mismo modelo medio para todas las zonas | 0,165 K | — |
-| **Lineal con la superficie (el que usa v2)** | **0,048 K** | **0,048 K** |
-| Bosque aleatorio | 0,044 K | — |
+| Mismo modelo medio para todas las zonas | 0,129 K | — |
+| **Lineal con la superficie (el que usa v2)** | **0,037 K** | **0,038 K** |
+| Bosque aleatorio | 0,034 K | — |
 
-La validación deja fuera un edificio cada vez. El bosque acierta algo más, pero el lineal cabe en una tabla de 21 números. Está en `models/termico_v2.json`.
+La validación deja fuera un edificio cada vez, y la escala de los coeficientes se calcula dentro de cada pliegue. El error es **prospectivo**: la
+temperatura se predice con la ecuación despejada, como hace la política, solo con lo que se sabe antes del paso (`scripts/evaluar_termico.py`,
+D70). La primera medida (`train_thermal.py`) era el residuo de la ecuación implícita, con la temperatura final ya conocida: 0,048 K para la lineal.
+El error prospectivo es ese residuo dividido entre 1 + k·G, así que es algo menor. El bosque acierta algo más, pero el lineal cabe en una tabla de
+21 números. Está en `models/termico_v2.json`.
 
 ## Qué hace en cada paso
 
@@ -41,7 +45,9 @@ La validación deja fuera un edificio cada vez. El bosque acierta algo más, per
 2. Para cada climatizadora, prueba 225 combinaciones de presión, temperatura del aire y recirculación, y también apagarla.
 3. En cada combinación abre cada compuerta o batería solo lo necesario para entrar en la banda.
 4. Elige la de menor coste con los mismos pesos que la puntuación: confort 0,6, coste 0,2 y emisiones 0,2.
-5. Sin gente no climatiza, salvo temperaturas extremas. Arranca una hora antes de abrir, o más si el edificio está lejos de la banda.
+5. Fuera del horario de confort no climatiza, salvo temperaturas extremas. Arranca una hora antes de abrir, o más si el edificio está lejos de la banda.
+   En horario de confort climatiza aunque no haya nadie: el código quería mirar la ocupación, pero la lee como si estuviera normalizada y siempre
+   la cree positiva (D69). En el kit, eso es el 4,0 % de su coste (`scripts/energia_politicas.py`).
 
 ## Límites
 

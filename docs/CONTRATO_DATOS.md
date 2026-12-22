@@ -129,7 +129,9 @@ edificios, porque no se simularon apagados.
 
 ## Particiones
 
-- **Test final: `building_train_7`.** Nadie lo usa para elegir modelos, variables ni parámetros.
+- **Test final: `building_train_7`.** Nadie lo usa para elegir modelos, variables ni parámetros. Sí se usó para comprobar las
+  hipótesis H1, H2 y H4 del análisis exploratorio (D34), así que en la evaluación final es una comprobación secundaria (D71).
+- **Test independiente:** `building_0513`, `building_0521` y todo Minneapolis. No intervienen en nada antes de la evaluación final.
 - **Validación:** `GroupKFold(n_splits=5)` con `building` como grupo sobre los otros cinco edificios.
 
 Se parte por edificio porque el objetivo es generalizar a edificios nuevos. Con una partición aleatoria de
@@ -137,16 +139,17 @@ filas, pasos casi idénticos del mismo edificio caerían en entrenamiento y en v
 
 ## Reglas contra la fuga de información
 
-1. Las features solo usan información de **t o anterior**.
+1. **Momento de predecir:** al principio del paso t, con las órdenes de t ya decididas (o como candidatas) y antes de
+   aplicarlas. Las features solo usan lo que se conoce en ese momento.
 2. Nunca son features: `building`, `weather`, `station`, `policy`, `episode_id`, `vav_id`, `ahu_id`,
    `timestamp`, `step`, `zone_temp_next_c`, los dos objetivos y `valid_cls`.
 3. El escalado se ajusta **solo con el entrenamiento**, dentro de un `Pipeline`.
-4. `ahu_supply_temp_c` se mide al ejecutar el paso t. Sirve para el **modelo térmico**, que explica el paso,
-   pero una política no la conoce antes de decidir.
+4. `ahu_supply_temp_c` y `supply_minus_zone_c` se miden al ejecutar el paso t. Sirven para el **modelo térmico**, que
+   explica el paso, pero no se conocen al predecir: los modelos del notebook 08 no las usan (`modelos.POSTERIORES`, D68).
 5. La firma térmica de la tabla C se obtiene simulando cada edificio apagado. Es válida como descripción del
    edificio, pero **no se tendría en un edificio nuevo** sin simularlo antes. Si se usa, hay que decirlo.
 
-`src/sbue/features.py` aplica las reglas 1 y 2.
+`src/sbue/features.py` aplica las reglas 1 y 2, y `src/sbue/modelos.preparar`, la 4.
 
 ## Cómo regenerar los datos
 

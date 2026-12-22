@@ -3,10 +3,11 @@
 ## Requisitos
 
 - **Python 3.12** exactamente. Con 3.13 no funciona, porque numba 0.60.0 no lo admite.
-- git.
+- git, solo para clonar. Con el ZIP de la entrega no hace falta: se descomprime y se empieza en `cd smart-buildings-ue`.
 - 4 GB de RAM libres para una simulación. Para lanzar varias a la vez, ver `docs/PLAN_RECURSOS.md`.
 
-No hace falta GPU ni conexión a Internet una vez instaladas las dependencias.
+No hace falta GPU ni conexión a Internet una vez instaladas las dependencias. La única excepción es
+`scripts/check_kit_version.py`, que descarga la versión de octubre del kit si no encuentra la historia de git.
 
 ## Pasos en Windows (PowerShell)
 

@@ -39,7 +39,8 @@ def temp_impulsion(recirc, t_retorno, t_ext, consigna):
 
 
 def temp_descarga(t_aire, t_agua, valvula, g, raiz_dp):
-    """Temperatura del aire tras la batería. `raiz_dp` es la raíz de la presión del agua."""
+    """Temperatura del aire tras la batería. `raiz_dp` es la raíz de la presión diferencial del agua, en bar
+    (`hot_water_system.py`: Q = Kv·√ΔP). No incluye la resistencia del colector del kit."""
     cw = WATER_RHO_CP * REHEAT_FACTOR * valvula * raiz_dp / 3600.0
     ef = np.minimum(1.0, cw / np.maximum(g, 1e-9))
     salto = t_agua - t_aire

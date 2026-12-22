@@ -1,0 +1,6 @@
+building,vav_id,mae,filas,cambio_medio,firma_anomala
+building_train_8,VAV_28,0.265808,293,1.72453,False
+building_0521,VAV_22,0.176264,624,1.31717,
+building_0521,VAV_43,0.169243,617,1.16599,
+building_train_7,VAV_22,0.147597,2779,1.03401,True
+building_train_7,VAV_35,0.144153,2823,0.774249,True

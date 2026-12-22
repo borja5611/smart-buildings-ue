@@ -11,6 +11,7 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -43,11 +44,26 @@ def kit_commit() -> str:
 
 
 def archivo_kit(commit: str, *rutas: str) -> bytes:
-    """Ficheros del kit oficial en `commit`, en un tar. Lo descarga si no está en el repo."""
-    if not _git("cat-file", "-t", commit):
-        subprocess.run(["git", "fetch", "--quiet", "--no-tags", KIT_URL], cwd=REPO_ROOT, check=True)
-    return subprocess.run(["git", "archive", commit, *rutas], cwd=REPO_ROOT, check=True,
-                          stdout=subprocess.PIPE).stdout
+    """Ficheros del kit oficial en `commit`, en un tar.
+
+    Dentro del repositorio usa su historia (y la descarga si falta). Desde una copia sin `.git`,
+    como el ZIP de la entrega, descarga el kit en un repositorio temporal que se borra al acabar.
+    """
+    if (REPO_ROOT / ".git").exists():
+        if not _git("cat-file", "-t", commit):
+            subprocess.run(["git", "fetch", "--quiet", "--no-tags", KIT_URL], cwd=REPO_ROOT, check=True)
+        return subprocess.run(["git", "archive", commit, *rutas], cwd=REPO_ROOT, check=True,
+                              stdout=subprocess.PIPE).stdout
+    with tempfile.TemporaryDirectory(prefix="kit_git_") as tmp:
+        def git(*args, **kw):
+            return subprocess.run(["git", "-C", tmp, *args], check=True, **kw)
+        try:
+            git("init", "--quiet", "--bare")
+            git("fetch", "--quiet", "--no-tags", KIT_URL, "+refs/heads/*:refs/remotes/kit/*")
+            return git("archive", commit, *rutas, stdout=subprocess.PIPE).stdout
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise RuntimeError(f"No se pudo descargar el kit en el commit {commit} desde {KIT_URL}: "
+                               "hacen falta git y conexión a Internet") from e
 
 
 def ahora() -> str:
